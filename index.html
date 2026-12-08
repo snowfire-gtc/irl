@@ -2,547 +2,2251 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>IRL</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0820">
+<title>IRL — тяжесть выбора</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  html,body{margin:0;padding:0;height:100%;background:#000;color:#eee;font-family:'Georgia',serif;overflow:hidden}
-  #gl{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0}
-  #game{position:fixed;top:0;left:0;width:100%;height:100%;z-index:1}
-  #hud{position:fixed;top:10px;left:10px;z-index:2;font-size:14px;background:rgba(0,0,0,.45);padding:10px 14px;border-radius:8px;backdrop-filter:blur(4px);max-width:320px}
-  #hud h1{margin:0 0 6px 0;font-size:22px;letter-spacing:4px;color:#f5d76e}
-  .bar{height:8px;background:#222;border-radius:4px;margin:3px 0;overflow:hidden}
-  .bar>div{height:100%;transition:width .4s}
-  #age{color:#f5d76e;font-weight:bold}
-  #msg{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;text-align:center;background:rgba(0,0,0,.75);padding:30px 50px;border-radius:14px;border:1px solid #f5d76e;display:none;max-width:600px}
-  #msg h2{color:#f5d76e;margin:0 0 10px 0}
-  #msg p{margin:6px 0;line-height:1.5}
-  #msg button{margin-top:14px;padding:8px 20px;background:#f5d76e;color:#000;border:none;border-radius:6px;cursor:pointer;font-size:15px;font-family:inherit}
-  #msg button:hover{background:#fff}
-  #end{position:fixed;top:0;left:0;width:100%;height:100%;z-index:4;background:rgba(0,0,0,.92);display:none;overflow:auto;padding:40px;box-sizing:border-box}
-  #end .wrap{max-width:720px;margin:0 auto;color:#eee}
-  #end h1{color:#f5d76e;text-align:center;letter-spacing:6px}
-  #end h2{color:#f5d76e;margin-top:24px;border-bottom:1px solid #444;padding-bottom:4px}
-  #end .bio{line-height:1.7;font-style:italic}
-  #end .ach{display:inline-block;background:#222;border:1px solid #f5d76e;padding:4px 10px;margin:3px;border-radius:14px;font-size:13px}
-  #end button{margin:30px auto;display:block;padding:10px 30px;background:#f5d76e;color:#000;border:none;border-radius:6px;cursor:pointer;font-size:16px}
-  .stat-label{display:flex;justify-content:space-between;font-size:12px;margin-top:4px}
+:root{
+  --ink:#0b0820; --ink2:#141031; --surface:rgba(24,18,52,.82); --surface2:rgba(15,11,36,.9);
+  --line:rgba(255,176,32,.22); --line2:rgba(183,156,255,.22);
+  --amber:#ffb020; --saffron:#ff9f43; --rose:#ff4d8d; --cyan:#22d3ee; --violet:#b79cff;
+  --green:#3ddc84; --red:#ff3b30; --red2:#ff5a5f; --blue:#4d7bff; --teal:#2dd4bf;
+  --bone:#f2edff; --muted:#9a93b8; --gold:#ffd166;
+}
+*{margin:0;padding:0;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#8a6fd0 rgba(26,20,54,.7)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:rgba(26,20,54,.75);border-radius:8px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--amber),var(--violet));border-radius:8px;border:2px solid rgba(26,20,54,.75)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--gold),var(--rose))}
+html,body{height:100%;overflow:hidden}
+body{background:var(--ink);color:var(--bone);font-family:Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:8px}
+input{font-family:inherit}
+#stage{position:fixed;inset:0;z-index:0;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+#grain{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+#vig{position:fixed;inset:0;z-index:6;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(5,3,16,.55) 100%)}
+#dmg{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(255,40,40,.5) 100%)}
+#flash{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;background:#fff}
+/* ---------- HUD ---------- */
+#hud{position:fixed;top:0;left:0;right:0;z-index:20;opacity:0;pointer-events:none;transition:opacity .5s}
+body.playing #hud{opacity:1;pointer-events:auto}
+.hudrow{display:flex;align-items:center;gap:12px;padding:9px 14px;background:linear-gradient(180deg,rgba(13,9,32,.92),rgba(13,9,32,.72));backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;min-width:0}
+.wheel{font-size:24px;color:var(--amber);animation:spin 40s linear infinite;display:inline-block;line-height:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.logotxt{font-family:Unbounded;font-weight:900;font-size:20px;letter-spacing:.06em;background:linear-gradient(100deg,var(--amber),var(--rose) 60%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+#stageLabel{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.stats{display:flex;gap:8px;flex:1;justify-content:center;flex-wrap:nowrap;min-width:0}
+.pill{display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:12px;background:var(--surface);border:1px solid var(--line2);min-width:96px;transition:transform .15s}
+.pill.bump{animation:bump .35s}
+@keyframes bump{30%{transform:scale(1.12)}}
+.pill .pic{font-size:15px}
+.pv{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;line-height:1.1}
+.pbar{height:3px;border-radius:2px;background:rgba(255,255,255,.12);margin-top:3px;overflow:hidden;width:52px}
+.pbar i{display:block;height:100%;border-radius:2px;transition:width .4s}
+#pHp .pv{color:var(--red2)} #pHp .pbar i{background:linear-gradient(90deg,var(--red),var(--red2))}
+#pMood .pv{color:var(--gold)} #pMood .pbar i{background:linear-gradient(90deg,var(--saffron),var(--gold))}
+#pCash .pv{color:var(--amber)}
+#pKarma .pv{color:var(--violet)} #pKarma .pbar i{background:linear-gradient(90deg,var(--blue),var(--violet))}
+.hudbtns{display:flex;gap:8px;align-items:center}
+#speedChip{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--cyan);padding:5px 9px;border-radius:10px;border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.08);white-space:nowrap}
+.ibtn{width:38px;height:38px;border-radius:11px;background:var(--surface);border:1px solid var(--line2);font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.ibtn:hover{border-color:var(--amber);transform:translateY(-1px);box-shadow:0 4px 14px rgba(255,176,32,.25)}
+.ibtn:active{transform:scale(.93)}
+.ibtn.off{opacity:.55;border-color:rgba(255,90,95,.4)}
+#timeline{position:relative;height:6px;background:rgba(255,255,255,.06)}
+#timeline .seg{position:absolute;top:0;bottom:0;opacity:.55}
+#tlMarker{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--bone);border:2px solid var(--amber);transform:translate(-50%,-50%);box-shadow:0 0 10px var(--amber),0 0 22px rgba(255,176,32,.6);transition:left .3s linear;z-index:2}
+.tlTick{position:absolute;top:-2px;bottom:-2px;width:1px;background:rgba(255,255,255,.35)}
+/* ---------- toasts / floats ---------- */
+#toasts{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(540px,94vw)}
+.toast{width:100%;display:flex;gap:12px;align-items:center;padding:10px 16px;border-radius:15px;background:var(--surface2);border:1px solid var(--line2);backdrop-filter:blur(10px);box-shadow:0 10px 34px rgba(0,0,0,.5);animation:tin .35s cubic-bezier(.2,1.4,.4,1);transition:opacity .4s,transform .4s}
+@keyframes tin{from{opacity:0;transform:translateY(-16px) scale(.92)}}
+.toast.out{opacity:0;transform:translateY(-10px) scale(.95)}
+.toast .ti{font-size:26px;filter:drop-shadow(0 0 8px rgba(255,255,255,.3))}
+.toast .tt{font-weight:800;font-size:14.5px;line-height:1.25}
+.toast .td{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;margin-top:3px;display:flex;gap:9px;flex-wrap:wrap}
+.toast .tg{font-size:11.5px;color:var(--muted);margin-top:2px;font-weight:600}
+.toast.good{border-color:rgba(61,220,132,.45);box-shadow:0 10px 34px rgba(0,0,0,.5),0 0 18px rgba(61,220,132,.12)}
+.toast.bad{border-color:rgba(255,59,48,.5);box-shadow:0 10px 34px rgba(0,0,0,.5),0 0 18px rgba(255,59,48,.15)}
+.toast.spirit{border-color:rgba(183,156,255,.5)}
+.toast.ach{border-color:var(--amber);background:linear-gradient(120deg,rgba(60,40,10,.92),rgba(24,18,52,.92));box-shadow:0 0 26px rgba(255,176,32,.35)}
+.toast.ach .tt{color:var(--gold)}
+.up{color:var(--green)} .dn{color:var(--red2)}
+#fxlayer{position:fixed;inset:0;z-index:25;pointer-events:none;overflow:hidden}
+.floatn{position:absolute;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;text-shadow:0 2px 8px rgba(0,0,0,.8);white-space:nowrap}
+/* ---------- effects bar ---------- */
+#fxbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;gap:12px;padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(13,9,32,.94),rgba(13,9,32,.7));backdrop-filter:blur(12px);border-top:1px solid var(--line);opacity:0;pointer-events:none;transition:opacity .5s}
+body.playing #fxbar{opacity:1;pointer-events:auto}
+#fxbar .lbl{font-family:Unbounded;font-size:9.5px;font-weight:700;letter-spacing:.18em;color:var(--muted);writing-mode:initial;white-space:nowrap}
+#fxchips{display:flex;gap:8px;overflow-x:auto;padding:3px 2px;flex:1;align-items:center}
+#fxempty{font-size:12.5px;color:var(--muted);font-style:italic;white-space:nowrap}
+.chip{display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:11px;background:var(--surface);border:1px solid var(--line2);white-space:nowrap;animation:chipin .4s cubic-bezier(.2,1.5,.4,1)}
+@keyframes chipin{from{transform:scale(.5);opacity:0}}
+.chip .ci{font-size:15px}
+.chip .cn{font-size:12px;font-weight:800}
+.chip .cd{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted);font-weight:700}
+.chip.good{border-color:rgba(61,220,132,.4)} .chip.good .cn{color:#a8f0c8}
+.chip.bad{border-color:rgba(255,59,48,.45)} .chip.bad .cn{color:#ffb3b0}
+.chip.neutral{border-color:rgba(183,156,255,.4)} .chip.neutral .cn{color:#d9ccff}
+/* ---------- touch / hint ---------- */
+#touchpad{position:fixed;right:14px;bottom:86px;z-index:22;display:none;flex-direction:column;gap:10px}
+@media(pointer:coarse){body.playing #touchpad{display:flex}}
+.tbtn{width:58px;height:58px;border-radius:18px;background:var(--surface2);border:1px solid var(--line);font-size:22px;color:var(--amber);backdrop-filter:blur(8px);touch-action:none;user-select:none;-webkit-user-select:none}
+.tbtn:active{background:rgba(255,176,32,.25);transform:scale(.92)}
+#hintchip{position:fixed;left:14px;bottom:76px;z-index:19;font-size:11.5px;color:var(--muted);background:var(--surface2);border:1px solid var(--line2);padding:6px 12px;border-radius:10px;opacity:0;transition:opacity .5s;pointer-events:none}
+body.playing #hintchip{opacity:.9}
+@media(pointer:coarse){#hintchip{display:none}}
+/* ---------- screens ---------- */
+.screen{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:22px 16px;overflow-y:auto;background:radial-gradient(ellipse at 50% 30%,rgba(20,12,48,.55),rgba(6,4,18,.82));backdrop-filter:blur(7px);animation:scrin .45s}
+@keyframes scrin{from{opacity:0}}
+.screen.hidden{display:none}
+.panel{width:100%;max-width:1080px;margin:auto;background:linear-gradient(165deg,rgba(28,20,60,.88),rgba(12,9,30,.94));border:1px solid var(--line);border-radius:24px;padding:clamp(20px,4vw,44px);box-shadow:0 30px 90px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.07)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 26px;border-radius:14px;font-weight:800;font-size:15px;border:1px solid var(--line2);background:var(--surface);transition:all .16s;letter-spacing:.01em}
+.btn:hover{transform:translateY(-2px);border-color:var(--amber);box-shadow:0 8px 26px rgba(255,176,32,.22)}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:linear-gradient(105deg,var(--amber),var(--saffron) 55%,var(--rose));color:#241300;border:none;box-shadow:0 8px 30px rgba(255,159,67,.35);font-size:16px}
+.btn.primary:hover{box-shadow:0 12px 40px rgba(255,159,67,.55);filter:brightness(1.07)}
+.btn.primary:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;filter:grayscale(.4)}
+.btn.ghost{background:transparent}
+/* title */
+#scrTitle .panel{text-align:center;max-width:860px;position:relative;overflow:hidden}
+.bigwheel{position:absolute;top:-120px;left:50%;transform:translateX(-50%);font-size:380px;color:var(--violet);opacity:.08;animation:spin 90s linear infinite;pointer-events:none;line-height:1}
+.gametitle{font-family:Unbounded;font-weight:900;font-size:clamp(72px,15vw,148px);letter-spacing:.05em;line-height:1;background:linear-gradient(100deg,var(--amber) 5%,var(--rose) 42%,var(--violet) 72%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(255,77,141,.3));position:relative}
+.subtitle{font-size:clamp(15px,2.4vw,19px);font-weight:700;color:var(--bone);margin:14px 0 4px;position:relative}
+.subnote{font-size:13.5px;color:var(--muted);max-width:520px;margin:0 auto;line-height:1.6;position:relative}
+.tchips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0;position:relative}
+.tchip{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:700;padding:7px 14px;border-radius:11px;border:1px solid var(--line2);background:rgba(183,156,255,.07);color:#d9ccff}
+.tchip b{color:var(--amber)}
+.titlerow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px;position:relative}
+.musicnote{margin-top:22px;font-size:12px;color:var(--muted);position:relative}
+.musicnote b{color:var(--teal)}
+#collectionBadge{margin-top:10px;font-size:12px;color:var(--gold);position:relative}
+/* setup */
+.sethead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.sethead h2{font-family:Unbounded;font-weight:700;font-size:clamp(19px,3vw,26px);flex:1}
+#abCount{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;color:var(--amber);padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,176,32,.08)}
+#abGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+@media(max-width:820px){#abGrid{grid-template-columns:repeat(2,1fr)}}
+.abcard{position:relative;text-align:left;padding:14px 13px;border-radius:16px;background:var(--surface);border:1.5px solid var(--line2);transition:all .16s;min-height:128px}
+.abcard:hover{transform:translateY(-3px);border-color:var(--violet)}
+.abcard.sel{border-color:var(--amber);background:linear-gradient(150deg,rgba(70,46,12,.55),rgba(24,18,52,.85));box-shadow:0 0 22px rgba(255,176,32,.25)}
+.abcard .ai{font-size:26px;display:block;margin-bottom:7px}
+.abcard.sel .ai{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.3) rotate(-8deg)}}
+.abcard .an{font-weight:800;font-size:14.5px}
+.abcard .ad{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}
+.abcard .am{font-size:10.5px;font-family:'JetBrains Mono',monospace;margin-top:6px;line-height:1.5;color:var(--teal)}
+.abcard .am .neg{color:var(--red2)}
+.abcard .check{position:absolute;top:9px;right:10px;width:20px;height:20px;border-radius:50%;background:var(--amber);color:#241300;font-size:12px;font-weight:900;display:none;align-items:center;justify-content:center}
+.abcard.sel .check{display:flex}
+.setrow{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;margin-top:18px}
+@media(max-width:820px){.setrow{grid-template-columns:1fr}}
+.fieldlbl{font-family:Unbounded;font-size:10px;font-weight:700;letter-spacing:.16em;color:var(--muted);margin-bottom:8px}
+.namerow{display:flex;gap:8px}
+#nameInput{flex:1;background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:11px 14px;color:var(--bone);font-weight:700;font-size:15px;min-width:0}
+#nameInput::placeholder{color:var(--muted)}
+#diffRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.diffcard{padding:11px 12px;border-radius:13px;background:var(--surface);border:1.5px solid var(--line2);text-align:left;transition:all .15s}
+.diffcard:hover{border-color:var(--violet)}
+.diffcard.sel{border-color:var(--cyan);background:rgba(34,211,238,.09);box-shadow:0 0 16px rgba(34,211,238,.18)}
+.diffcard .dn2{font-weight:800;font-size:13.5px}
+.diffcard.sel .dn2{color:var(--cyan)}
+.diffcard .dd{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+#biasSummary{display:flex;gap:7px;flex-wrap:wrap;margin-top:16px;min-height:26px}
+.biastag{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;padding:4px 10px;border-radius:9px;background:rgba(45,212,191,.09);border:1px solid rgba(45,212,191,.3);color:var(--teal)}
+.biastag.neg{background:rgba(255,90,95,.08);border-color:rgba(255,90,95,.3);color:var(--red2)}
+.setfoot{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;align-items:center}
+#btnBirth{flex:1;min-width:220px;padding:16px}
+/* pause */
+#scrPause .panel{max-width:460px;text-align:center}
+#scrPause h2{font-family:Unbounded;font-weight:900;font-size:34px;margin-bottom:6px}
+#scrPause .pz{color:var(--muted);font-size:13.5px;margin-bottom:20px;font-style:italic}
+#pauseStats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.pcol{display:flex;flex-direction:column;gap:10px}
+/* end */
+#scrEnd .panel{max-width:1120px}
+.endhead{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.endhead .ei{font-size:46px;filter:drop-shadow(0 0 16px rgba(183,156,255,.5))}
+.endhead h2{font-family:Unbounded;font-weight:900;font-size:clamp(22px,4vw,34px);line-height:1.1}
+#endCause{color:var(--muted);font-size:14px;margin-top:5px;font-weight:600}
+#endStats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.estat{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;padding:7px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line2)}
+.estat b{color:var(--amber)}
+.endgrid{display:grid;grid-template-columns:1fr 1.15fr;gap:18px}
+@media(max-width:900px){.endgrid{grid-template-columns:1fr}}
+.secttl{font-family:Unbounded;font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.secttl span{color:var(--gold);font-family:'JetBrains Mono',monospace;letter-spacing:0}
+#achGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:420px;overflow-y:auto;padding:2px}
+@media(max-width:520px){#achGrid{grid-template-columns:repeat(3,1fr)}}
+.ach{padding:10px 8px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);text-align:center;opacity:.38;transition:all .2s}
+.ach .aci{font-size:22px;display:block}
+.ach .acn{font-size:10px;font-weight:800;margin-top:5px;line-height:1.25}
+.ach.got{opacity:1;border-color:var(--amber);background:linear-gradient(150deg,rgba(70,46,12,.5),rgba(24,18,52,.8));box-shadow:0 0 14px rgba(255,176,32,.2)}
+.ach.got .acn{color:var(--gold)}
+.ach.new{animation:achpop .6s cubic-bezier(.2,1.5,.4,1)}
+@keyframes achpop{0%{transform:scale(.4)}60%{transform:scale(1.12)}}
+#bioPanel{max-height:420px;overflow-y:auto;padding:16px 18px;border-radius:16px;background:rgba(10,7,26,.6);border:1px solid var(--line2);border-left:3px solid var(--amber);font-size:14.5px;line-height:1.75}
+#bioPanel h4{font-family:Unbounded;font-size:11.5px;font-weight:700;color:var(--amber);letter-spacing:.1em;margin:16px 0 6px}
+#bioPanel h4:first-child{margin-top:0}
+#bioPanel p{margin-bottom:8px;color:#ded7f2}
+#bioPanel .yr{font-family:'JetBrains Mono',monospace;color:var(--violet);font-weight:700;font-size:12.5px}
+#bioPanel blockquote{margin:14px 0 4px;padding:10px 14px;border-left:3px solid var(--violet);color:var(--violet);font-style:italic;font-size:14px}
+.endfoot{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+#btnAgain{flex:1;min-width:200px}
+/* rules */
+#modalRules{z-index:50}
+#modalRules .panel{max-width:620px}
+#modalRules h2{font-family:Unbounded;font-weight:700;font-size:22px;margin-bottom:16px}
+.rule{display:flex;gap:13px;margin-bottom:13px;font-size:13.5px;line-height:1.6;color:#ded7f2}
+.rule .ri{font-size:21px;flex-shrink:0;width:30px;text-align:center}
+.rule b{color:var(--amber)}
+.keys{font-family:'JetBrains Mono',monospace;font-size:11.5px;background:rgba(255,255,255,.08);padding:2px 7px;border-radius:6px;border:1px solid rgba(255,255,255,.15)}
+#glfail{display:none;margin-top:16px;padding:12px 16px;border-radius:12px;border:1px solid rgba(255,59,48,.5);background:rgba(255,59,48,.1);font-size:13px;color:#ffb3b0;position:relative}
+@media(max-width:760px){
+  .pill{min-width:0;padding:4px 8px}
+  .pbar{display:none}
+  .logotxt{font-size:16px}
+  #stageLabel{font-size:10px}
+  .stats{gap:5px}
+  .pv{font-size:12.5px}
+  #speedChip{display:none}
+  .hudrow{gap:8px;padding:8px 10px}
+  #toasts{top:64px}
+}
+@media(prefers-reduced-motion:reduce){
+  .wheel,.bigwheel{animation:none}
+}
 </style>
 </head>
 <body>
-<canvas id="gl"></canvas>
-<canvas id="game"></canvas>
-<div id="hud">
-  <h1>IRL</h1>
-  <div>Возраст: <span id="age">0</span> · Эпоха: <span id="era">детство</span></div>
-  <div class="stat-label"><span>❤ Здоровье</span><span id="vHealth">100</span></div>
-  <div class="bar"><div id="bHealth" style="width:100%;background:#e74c3c"></div></div>
-  <div class="stat-label"><span>☺ Счастье</span><span id="vHappy">50</span></div>
-  <div class="bar"><div id="bHappy" style="width:50%;background:#f39c12"></div></div>
-  <div class="stat-label"><span>💰 Деньги</span><span id="vMoney">0</span></div>
-  <div class="bar"><div id="bMoney" style="width:0%;background:#2ecc71"></div></div>
-  <div class="stat-label"><span>🧠 Интеллект</span><span id="vInt">50</span></div>
-  <div class="bar"><div id="bInt" style="width:50%;background:#3498db"></div></div>
-  <div class="stat-label"><span>💪 Сила</span><span id="vStr">50</span></div>
-  <div class="bar"><div id="bStr" style="width:50%;background:#9b59b6"></div></div>
-  <div class="stat-label"><span>🍀 Удача</span><span id="vLuck">50</span></div>
-  <div class="bar"><div id="bLuck" style="width:50%;background:#1abc9c"></div></div>
+<div id="stage"></div>
+<div id="grain"></div><div id="vig"></div><div id="dmg"></div><div id="flash"></div>
+
+<header id="hud">
+  <div class="hudrow">
+    <div class="logo"><span class="wheel">☸</span>
+      <div><div class="logotxt">IRL</div><div id="stageLabel">Детство · 6 лет</div></div>
+    </div>
+    <div class="stats">
+      <div class="pill" id="pHp"><span class="pic">❤️</span><div><div class="pv" id="vHp">80</div><div class="pbar"><i id="bHp" style="width:80%"></i></div></div></div>
+      <div class="pill" id="pMood"><span class="pic">😊</span><div><div class="pv" id="vMood">62</div><div class="pbar"><i id="bMood" style="width:62%"></i></div></div></div>
+      <div class="pill" id="pCash"><span class="pic">💰</span><div><div class="pv" id="vCash">0к</div></div></div>
+      <div class="pill" id="pKarma"><span class="pic">☸️</span><div><div class="pv" id="vKarma">0</div><div class="pbar"><i id="bKarma" style="width:50%"></i></div></div></div>
+    </div>
+    <div class="hudbtns">
+      <span id="speedChip">⚡ ×1.0</span>
+      <button class="ibtn" id="btnPause" title="Пауза (Space)">⏸</button>
+      <button class="ibtn" id="btnSound" title="Звук (M)">🔊</button>
+    </div>
+  </div>
+  <div id="timeline"><div id="tlMarker" style="left:0%"></div></div>
+</header>
+
+<div id="toasts"></div>
+<div id="fxlayer"></div>
+
+<footer id="fxbar">
+  <span class="lbl">СОСТОЯНИЯ</span>
+  <div id="fxchips"><span id="fxempty">Пока чисто — ни привязанностей, ни тревог</span></div>
+</footer>
+
+<div id="touchpad">
+  <button class="tbtn" id="tUp" aria-label="Вверх">▲</button>
+  <button class="tbtn" id="tDown" aria-label="Вниз">▼</button>
 </div>
-<div id="msg"><h2 id="msgTitle"></h2><p id="msgBody"></p><button id="msgBtn">OK</button></div>
-<div id="end"><div class="wrap" id="endWrap"></div></div>
+<div id="hintchip">↑/↓ или W/S — сменить путь · клик по пути — тоже · Space — пауза</div>
 
+<!-- TITLE -->
+<div class="screen" id="scrTitle">
+  <div class="panel">
+    <div class="bigwheel">☸</div>
+    <div class="gametitle">IRL</div>
+    <div class="subtitle">Тяжесть выбора на жизненном пути</div>
+    <p class="subnote">Семь путей несут тебе события — всё быстрее и быстрее. Переползай между ними, выбирай, что прожить, а что обойти. Колода помнит каждый твой выбор. Жизнь — одна.</p>
+    <div class="tchips">
+      <span class="tchip"><b>7</b> путей</span>
+      <span class="tchip"><b id="deckCount">…</b> событий</span>
+      <span class="tchip"><b>1</b> жизнь</span>
+      <span class="tchip">карма <b>☸</b></span>
+    </div>
+    <div class="titlerow">
+      <button class="btn primary" id="btnPlay">Прожить жизнь ☸</button>
+      <button class="btn ghost" id="btnRules0">Как играть</button>
+    </div>
+    <div id="collectionBadge"></div>
+    <div class="musicnote">🎧 играет буддийская медитация: <b>храмовые чаши, ом и ветер</b> · звук включён, кнопка 🔊 сверху</div>
+    <div id="glfail">⚠️ WebGL недоступен — включён запасной 2D-режим, игра полностью работает.</div>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div class="screen hidden" id="scrSetup">
+  <div class="panel">
+    <div class="sethead">
+      <button class="btn ghost" id="btnBackTitle" style="padding:9px 16px">←</button>
+      <h2>Настройка души</h2>
+      <span id="abCount">Выбрано 0/3</span>
+    </div>
+    <div class="fieldlbl">БАЗОВЫЕ СПОСОБНОСТИ — ОНИ МЕНЯЮТ ВЕРОЯТНОСТИ СОБЫТИЙ</div>
+    <div id="abGrid"></div>
+    <div class="setrow">
+      <div>
+        <div class="fieldlbl">ИМЯ</div>
+        <div class="namerow">
+          <input id="nameInput" maxlength="18" placeholder="Странник">
+          <button class="ibtn" id="btnNameDice" title="Случайное имя">🎲</button>
+        </div>
+        <div class="fieldlbl" style="margin-top:14px">ТВОИ СКЛОННОСТИ</div>
+        <div id="biasSummary"></div>
+      </div>
+      <div>
+        <div class="fieldlbl">СЛОЖНОСТЬ БЫТИЯ</div>
+        <div id="diffRow"></div>
+      </div>
+    </div>
+    <div class="setfoot">
+      <button class="btn ghost" id="btnRandomAb">🎲 Случайная душа</button>
+      <button class="btn primary" id="btnBirth" disabled>Родиться ☸</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSE -->
+<div class="screen hidden" id="scrPause">
+  <div class="panel">
+    <h2>Пауза</h2>
+    <div class="pz">жизнь подождёт — но не слишком долго</div>
+    <div id="pauseStats"></div>
+    <div class="pcol">
+      <button class="btn primary" id="btnResume">Продолжить жизнь</button>
+      <button class="btn" id="btnRulesP">Как играть</button>
+      <button class="btn ghost" id="btnRestartP">Начать заново</button>
+    </div>
+  </div>
+</div>
+
+<!-- END -->
+<div class="screen hidden" id="scrEnd">
+  <div class="panel">
+    <div class="endhead">
+      <span class="ei" id="endIcon">🪷</span>
+      <div style="flex:1;min-width:200px">
+        <h2 id="endTitle">Жизнь завершена</h2>
+        <div id="endCause"></div>
+      </div>
+    </div>
+    <div id="endStats"></div>
+    <div class="endgrid">
+      <div>
+        <div class="secttl">ДОСТИЖЕНИЯ <span id="achCount"></span></div>
+        <div id="achGrid"></div>
+      </div>
+      <div>
+        <div class="secttl">БИОГРАФИЯ</div>
+        <div id="bioPanel"></div>
+      </div>
+    </div>
+    <div class="endfoot">
+      <button class="btn primary" id="btnAgain">Прожить ещё раз ☸</button>
+      <button class="btn" id="btnCopy">Скопировать биографию</button>
+      <button class="btn ghost" id="btnToTitle">На титул</button>
+    </div>
+  </div>
+</div>
+
+<!-- RULES -->
+<div class="screen hidden" id="modalRules">
+  <div class="panel">
+    <h2>Как играть в IRL</h2>
+    <div class="rule"><span class="ri">🛤</span><div>Справа налево по <b>семи путям</b> летят карты событий. Твоя душа — светящаяся точка слева. Она <b>медленно переползает</b> между путями: <span class="keys">↑/↓</span> <span class="keys">W/S</span>, клик или тап по пути, стрелки на экране. Планируй заранее.</div></div>
+    <div class="rule"><span class="ri">🎴</span><div>Карта срабатывает, когда долетает до тебя на твоём пути. Подсказки внизу карты: <b>❤️ здоровье · 😊 счастье · 💰 деньги · ☸️ карма</b>. Способность «Чутьё» подсвечивает карты по исходу: зелёные — благо, красные — беда.</div></div>
+    <div class="rule"><span class="ri">💀</span><div>Карты со знаком смерти <b>могут убить</b>. Уходи с их пути. Инфаркт, ДТП, старость — всё реально. Прожить до 96 — уже победа.</div></div>
+    <div class="rule"><span class="ri">🧠</span><div>Колода <b>помнит тебя</b>: встретил первую любовь — её карты исчезают навсегда; женился — появляются измены и дети; учишься — растут шансы экзаменов. Способности и прошлые выборы меняют вероятности более 1000 событий.</div></div>
+    <div class="rule"><span class="ri">🏷</span><div>Внизу экрана — <b>активные состояния</b>: влюблённость, ипотека, служба, медитация… Они капают каждый год и меняют колоду. Жизнь стоит денег каждый год — работай.</div></div>
+    <div class="rule"><span class="ri">⏩</span><div>Время <b>ускоряется с возрастом</b>. Фон меняется вместе с эпохами жизни и твоим контекстом. В конце — достижения и написанная биография.</div></div>
+    <div class="rule"><span class="ri">🔔</span><div><span class="keys">Space</span> — пауза · <span class="keys">M</span> — звук. Играют храмовые чаши и ом — всё синтезируется вживую.</div></div>
+    <div style="text-align:right;margin-top:8px"><button class="btn primary" id="btnRulesClose">Понятно ☸</button></div>
+  </div>
+</div>
+
+<noscript><div style="position:fixed;inset:0;background:#0b0820;color:#f2edff;display:flex;align-items:center;justify-content:center;z-index:99">IRL нужен JavaScript.</div></noscript>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-/* =========================================================
-   1. WebGL-фон: плавные градиенты, зависящие от эпохи жизни
-   ========================================================= */
-const glc = document.getElementById('gl');
-const gl = glc.getContext('webgl');
-const vs = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
-const fs = `
-precision mediump float;
-uniform vec2 u_res;
-uniform float u_t;
-uniform vec3 u_c1, u_c2, u_c3;
-void main(){
-  vec2 uv = (gl_FragCoord.xy - .5*u_res)/u_res.y;
-  float d = length(uv);
-  // мягкие волны
-  float w = sin(uv.x*3.0 + u_t*0.3)*0.08 + sin(uv.y*2.0 - u_t*0.2)*0.08;
-  float m = smoothstep(0.0, 1.2, d + w);
-  vec3 col = mix(u_c1, u_c2, m);
-  col = mix(col, u_c3, smoothstep(0.6, 1.4, d - w*0.5));
-  // лёгкая зернистость
-  float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453);
-  col += (n-0.5)*0.03;
-  gl_FragColor = vec4(col, 1.0);
-}`;
-function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;}
-const prog = gl.createProgram();
-gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs));
-gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
-gl.linkProgram(prog); gl.useProgram(prog);
-const buf = gl.createBuffer();
-gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
-const pLoc = gl.getAttribLocation(prog,'p');
-gl.enableVertexAttribArray(pLoc);
-gl.vertexAttribPointer(pLoc,2,gl.FLOAT,false,0,0);
-const uRes = gl.getUniformLocation(prog,'u_res');
-const uT = gl.getUniformLocation(prog,'u_t');
-const uC1 = gl.getUniformLocation(prog,'u_c1');
-const uC2 = gl.getUniformLocation(prog,'u_c2');
-const uC3 = gl.getUniformLocation(prog,'u_c3');
+'use strict';
+/* ============================== UTILS ============================== */
+const $=id=>document.getElementById(id);
+const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function plural(n,a,b,c){const m=n%10,h=n%100;if(m===1&&h!==11)return a;if(m>=2&&m<=4&&(h<12||h>14))return b;return c;}
+function fmtCash(k){const s=k<0?'−':'';const a=Math.abs(k);return a>=1000?s+(a/1000).toFixed(a>=10000?0:1)+'М':s+Math.round(a)+'к';}
+function hx(h){return{r:parseInt(h.slice(1,3),16)/255,g:parseInt(h.slice(3,5),16)/255,b:parseInt(h.slice(5,7),16)/255};}
+function mixc(a,b,t){return{r:lerp(a.r,b.r,t),g:lerp(a.g,b.g,t),b:lerp(a.b,b.b,t)};}
+function css(c,a=1){return`rgba(${Math.round(c.r*255)},${Math.round(c.g*255)},${Math.round(c.b*255)},${a})`;}
+function lerpTo(c,t,k){c.r=lerp(c.r,t.r,k);c.g=lerp(c.g,t.g,k);c.b=lerp(c.b,t.b,k);}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 
-// Палитры эпох (плавная интерполяция)
-const palettes = {
-  baby:    [[0.95,0.85,0.75],[0.75,0.85,0.95],[0.55,0.65,0.85]],
-  child:   [[0.98,0.80,0.55],[0.95,0.55,0.45],[0.55,0.35,0.65]],
-  teen:    [[0.85,0.45,0.55],[0.55,0.35,0.75],[0.20,0.15,0.45]],
-  young:   [[0.35,0.55,0.75],[0.25,0.35,0.55],[0.10,0.15,0.30]],
-  adult:   [[0.25,0.35,0.45],[0.15,0.25,0.35],[0.05,0.10,0.20]],
-  mid:     [[0.40,0.35,0.50],[0.25,0.25,0.40],[0.08,0.08,0.18]],
-  old:     [[0.35,0.30,0.35],[0.20,0.18,0.25],[0.05,0.05,0.10]],
-  end:     [[0.10,0.10,0.15],[0.05,0.05,0.08],[0.00,0.00,0.02]]
+/* ============================== CATEGORIES / ABILITIES / DIFFICULTY ============================== */
+const CATS={
+  love:{n:'Любовь',c:'#ff4d8d'},family:{n:'Семья',c:'#ff8a3d'},career:{n:'Карьера',c:'#4d7bff'},
+  study:{n:'Учёба',c:'#22d3ee'},money:{n:'Деньги',c:'#ffb020'},health:{n:'Здоровье',c:'#3ddc84'},
+  danger:{n:'Риск',c:'#ff3b30'},spirit:{n:'Дух',c:'#b79cff'},social:{n:'Люди',c:'#2dd4bf'},
+  life:{n:'Быт',c:'#8fa3b8'},death:{n:'Смерть',c:'#efe9dc'}
 };
-let currentPal = palettes.baby.map(c=>[...c]);
-let targetPal  = palettes.baby.map(c=>[...c]);
-function setPalette(name){ targetPal = palettes[name].map(c=>[...c]); }
-function lerpPal(){
-  for(let i=0;i<3;i++)for(let j=0;j<3;j++)
-    currentPal[i][j] += (targetPal[i][j]-currentPal[i][j])*0.01;
-}
-function resizeGL(){
-  glc.width = innerWidth; glc.height = innerHeight;
-  gl.viewport(0,0,glc.width,glc.height);
-  gl.uniform2f(uRes, glc.width, glc.height);
-}
-addEventListener('resize', resizeGL); resizeGL();
-
-/* =========================================================
-   2. Буддийская музыка — Web Audio API (поющие чаши + дрон)
-   ========================================================= */
-let audioCtx = null;
-function initAudio(){
-  if(audioCtx) return;
-  audioCtx = new (window.AudioContext||window.webkitAudioContext)();
-  // Дрон (ом) — два низких синуса с лёгкой расстройкой
-  const drone1 = audioCtx.createOscillator();
-  const drone2 = audioCtx.createOscillator();
-  const droneGain = audioCtx.createGain();
-  drone1.frequency.value = 110; drone2.frequency.value = 110.7;
-  drone1.type = 'sine'; drone2.type = 'sine';
-  droneGain.gain.value = 0.05;
-  drone1.connect(droneGain); drone2.connect(droneGain);
-  droneGain.connect(audioCtx.destination);
-  drone1.start(); drone2.start();
-  // Пятая сверху для гармонии
-  const fifth = audioCtx.createOscillator();
-  const fifthG = audioCtx.createGain();
-  fifth.frequency.value = 165; fifth.type='sine';
-  fifthG.gain.value = 0.025;
-  fifth.connect(fifthG); fifthG.connect(audioCtx.destination);
-  fifth.start();
-  // Периодические поющие чаши
-  function bowl(){
-    if(!audioCtx) return;
-    const notes = [261.63, 329.63, 392.00, 523.25, 659.25]; // C E G C E
-    const f = notes[Math.floor(Math.random()*notes.length)];
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.frequency.value = f; o.type='sine';
-    const t = audioCtx.currentTime;
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.08, t+1.5);
-    g.gain.exponentialRampToValueAtTime(0.0001, t+6);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(t); o.stop(t+6.2);
-    setTimeout(bowl, 3500 + Math.random()*4000);
-  }
-  setTimeout(bowl, 2000);
-}
-
-/* =========================================================
-   3. Игровая логика
-   ========================================================= */
-const gc = document.getElementById('game');
-const ctx = gc.getContext('2d');
-function resizeGame(){ gc.width = innerWidth; gc.height = innerHeight; }
-addEventListener('resize', resizeGame); resizeGame();
-
-const TRACKS = 7;
-const player = {
-  track: 3,
-  y: 0, targetY: 0,
-  age: 0,
-  stats: { health:100, happy:50, money:0, int:50, str:50, luck:50 },
-  bio: [],
-  achievements: new Set(),
-  alive: true,
-  flags: {},
-  name: randomName()
+const ABILS=[
+  {id:'mind',n:'Ум',ic:'🧠',d:'Учёба даётся легче. Экзамены, наука, технологии.',m:{study:1.7,mind:1.6,examfail:.5,scam:.5},lines:['+ учёба и наука','− провалы и обман']},
+  {id:'charm',n:'Харизма',ic:'✨',d:'Люди тянутся к тебе. Любовь, дружба, сцена.',m:{love:1.6,social:1.5,fame:1.6},lines:['+ любовь и люди','+ слава']},
+  {id:'body',n:'Здоровье',ic:'💪',d:'Крепкое тело: +15 здоровья на старте, спорт и долголетие.',m:{body:1.7,sport:1.6,illness:.55},lines:['+ спорт и долголетие','− болезни'],hp:15},
+  {id:'luck',n:'Удача',ic:'🍀',d:'Монетка падает нужной стороной.',m:{luck:1.9,danger:.7,death:.6},lines:['+ счастливые случаи','− смертельные риски']},
+  {id:'will',n:'Воля',ic:'🗿',d:'Стержень внутри. Зависимости обходят стороной.',m:{vice:.5,spirit:1.35,career:1.2,will:1.3},lines:['− зависимости и пороки','+ дух и карьера']},
+  {id:'art',n:'Талант',ic:'🎭',d:'Ты видишь красоту и создаёшь её.',m:{art:1.8,fame:1.4},lines:['+ творчество','+ слава']},
+  {id:'rich',n:'Наследство',ic:'💰',d:'Старт с капиталом +300к. Деньги знают дорогу к деньгам.',m:{money:1.5,buy:1.5},lines:['старт: +300к','+ деньги и покупки'],cash:300},
+  {id:'sense',n:'Чутьё',ic:'🧿',d:'Карты подсвечиваются по исходу: зелёное — благо, красное — беда.',m:{danger:.6,death:.5,luck:1.35},lines:['видит исход карт','− опасность']}
+];
+const DIFFS={
+  easy:{id:'easy',n:'Созерцание',d:'медленнее поток, мягче мир',spd:.85,bad:.75,drain:.7,nat:.75,fatal:.7,year:1.12},
+  norm:{id:'norm',n:'Жизнь',d:'как есть, без скидок',spd:1,bad:1,drain:1,nat:1,fatal:1,year:1},
+  hard:{id:'hard',n:'Сансара',d:'быстрее, злее, без пощады',spd:1.22,bad:1.3,drain:1.25,nat:1.3,fatal:1.25,year:.88}
 };
+const TAGLABEL={study:'учёба',mind:'наука',love:'любовь',social:'люди',fame:'слава',body:'тело',sport:'спорт',illness:'болезни',luck:'удача',danger:'риск',death:'смерть',vice:'пороки',spirit:'дух',career:'карьера',will:'воля',art:'творчество',money:'деньги',buy:'покупки',scam:'обман',examfail:'провалы'};
 
-function randomName(){
-  const m = ['Иван','Дмитрий','Алексей','Сергей','Михаил','Андрей','Николай','Павел','Олег','Виктор'];
-  const f = ['Анна','Мария','Елена','Ольга','Татьяна','Наталья','Ирина','Светлана','Юлия','Екатерина'];
-  const all = [...m,...f];
-  return all[Math.floor(Math.random()*all.length)];
-}
+/* ============================== EFFECTS REGISTRY ============================== */
+const EFFS={};
+function ef(id,name,ic,kind,o){EFFS[id]=Object.assign({id,name,ic,kind,dur:1e9,tick:{},mods:{}},o);}
+ef('love_first','Первая любовь','💘','good',{dur:3,tick:{m:4},mods:{love:1.5},slot:'romance',flags:['hadlove'],onEnd:{t:'Первая любовь угасла',ic:'🥀',fx:{m:-6}}});
+ef('partner','Отношения','💞','good',{tick:{m:2},mods:{love:.4,affair:1.3},slot:'romance',flags:['partner']});
+ef('married','В браке','💍','good',{tick:{m:2,c:-3},mods:{affair:1.3,family:1.5},slot:'romance',flags:['married','partner']});
+ef('heartbreak','Разбитое сердце','💔','bad',{dur:3,tick:{m:-4},mods:{love:.5,spirit:1.4},slot:'romance',flags:['heartbreak']});
+ef('student','Студент','🎓','neutral',{dur:5,tick:{c:-8,m:1},mods:{study:1.9},flags:['student'],onEnd:{t:'Выпустился из института!',ic:'🎓',fx:{m:8,k:2},give:['graduate_b']}});
+ef('graduate_b','Выпускник','🎓','good',{mods:{career:1.3},flags:['graduate']});
+ef('army','Служба','🪖','neutral',{dur:2,tick:{h:-2,m:-3},mods:{will:1.4},flags:['serving'],onEnd:{t:'Дембель! Свобода!',ic:'🎖',fx:{m:10,h:3},give:['veteran_b']}});
+ef('veteran_b','Ветеран','🎖','good',{mods:{will:1.2},flags:['veteran']});
+ef('mortgage','Ипотека','🏠','bad',{dur:20,tick:{c:-110,m:-1},flags:['homeowner'],onEnd:{t:'Ипотека выплачена!',ic:'🎉',fx:{m:12}}});
+ef('credit','Кредит','💳','bad',{dur:5,tick:{c:-45,m:-1},slot:'credit'});
+ef('debt','Долги','🕳','bad',{tick:{m:-3},mods:{scam:1.2}});
+ef('business','Своё дело','🚀','neutral',{tick:{c:90,m:-2},mods:{money:1.4,burnout:1.4},slot:'job',flags:['business','employed']});
+ef('freelance','Фриланс','🧑‍💻','neutral',{tick:{c:70,m:1},slot:'job',flags:['employed','freelance']});
+ef('pension','Пенсия','🌅','good',{tick:{c:38,m:1},flags:['retired']});
+ef('depression','Депрессия','🌧','bad',{dur:4,tick:{m:-4,h:-1},mods:{love:.6,spirit:1.3},slot:'mind'});
+ef('burnout','Выгорание','🔥','bad',{dur:3,tick:{m:-3,h:-2},slot:'mind'});
+ef('therapy','Терапия','🛋','good',{dur:3,tick:{m:3,c:-15},slot:'mind',cures:['depression','burnout']});
+ef('meditation','Медитация','🧘','good',{tick:{m:2,k:2,h:1},mods:{spirit:1.7,vice:.6},flags:['meditating']});
+ef('mindful','Осознанность','🌿','good',{dur:6,tick:{m:2,k:1},mods:{vice:.7}});
+ef('retreat','Ретрит','🪷','good',{dur:1,tick:{k:6,m:4},onEnd:{t:'Вернулся с ретрита другим',ic:'🪷',fx:{k:4,m:4}}});
+ef('smoking','Курение','🚬','bad',{tick:{h:-2,c:-6},mods:{death:1.5,illness:1.25},flags:['smoking']});
+ef('addicted','Зависимость','🍺','bad',{tick:{h:-3,m:-2,c:-20},mods:{vice:1.5,death:1.2},flags:['addicted']});
+ef('gambling','Азарт','🎰','bad',{tick:{c:-25,m:-1},mods:{luck:.8},flags:['gambler']});
+ef('runner','Бегун','🏃','good',{tick:{h:2,m:1},mods:{sport:1.3},flags:['runner']});
+ef('healthy','ЗОЖ','🥦','good',{tick:{h:2,m:1},mods:{illness:.7}});
+ef('home','Своё жильё','🏡','good',{tick:{m:2},slot:'home',flags:['homeowner']});
+ef('hospital','Больница','🏥','bad',{dur:1,tick:{h:6,c:-20,m:-3},onEnd:{t:'Выписался!',ic:'🌤',fx:{h:6,m:4}}});
+ef('battle','Борьба с болезнью','🎗','bad',{dur:3,tick:{h:-4,m:-4,c:-30},onEndRoll:{deathP:.3,cause:'болезнь',win:{t:'Ремиссия! Жизнь продолжается',ic:'🌅',fx:{h:12,m:10}}}});
+ef('lockdown','Локдаун','😷','bad',{dur:1,tick:{m:-4,c:-10},onEnd:{t:'Карантин снят',ic:'🕊',fx:{m:5}}});
+ef('fame','Известность','🌟','neutral',{tick:{m:1,c:30},mods:{fame:1.9,scam:1.4},flags:['fame']});
+ef('bff','Лучший друг','🤝','good',{tick:{m:2},flags:['bff']});
+ef('volunteer','Волонтёр','💚','good',{tick:{k:3,m:1,c:-3},flags:['volunteer']});
+ef('club','Клуб по интересам','🎲','good',{dur:5,tick:{m:2,c:-3},mods:{social:1.4}});
+ef('grandkids','Внуки','👶','good',{tick:{m:4},flags:['grandkids']});
+ef('parent','Родитель','🍼','neutral',{tick:{c:-12,m:3,h:-1},mods:{family:1.8,love:.7},flags:['parent']});
+ef('insight','Инсайт','✨','good',{dur:2,tick:{k:3,m:3},mods:{spirit:1.4}});
+ef('memoir','Мемуарист','✍️','good',{dur:3,tick:{m:2},flags:['memoir']});
+ef('car','Машина','🚗','neutral',{tick:{c:-15,m:1},mods:{danger:1.25},slot:'vehicle',flags:['car']});
+ef('moto','Мотоцикл','🏍','neutral',{tick:{c:-10,m:2},mods:{death:1.35,danger:1.4},slot:'vehicle',flags:['moto']});
 
-function eraName(age){
-  if(age<3) return 'младенчество';
-  if(age<12) return 'детство';
-  if(age<18) return 'юность';
-  if(age<25) return 'молодость';
-  if(age<40) return 'зрелость';
-  if(age<60) return 'средний возраст';
-  if(age<80) return 'старость';
-  return 'глубокая старость';
-}
-function eraPalette(age){
-  if(age<3) return 'baby';
-  if(age<12) return 'child';
-  if(age<18) return 'teen';
-  if(age<25) return 'young';
-  if(age<40) return 'adult';
-  if(age<60) return 'mid';
-  if(age<80) return 'old';
-  return 'end';
-}
+/* ============================== EVENTS ============================== */
+const EVENTS=[];let _id=0;
+function ev(t,ic,cat,o){o=o||{};o.t=t;o.ic=ic;o.cat=cat;o.id=_id++;o.tags=o.tags||[cat];o.age=o.age||[6,96];o.w=o.w==null?10:o.w;o.fx=o.fx||{};EVENTS.push(o);return o;}
+const F=c=>c.f, SCH=c=>c.f('school')||c.f('student');
 
-/* --- События --- */
-/* Каждое событие: id, minAge, maxAge, prob, cond(s), effect, text, track(опц), choice(опц) */
-const EVENTS = [
-  // ДЕТСТВО
-  {id:'fall', minAge:2, maxAge:10, prob:0.04, text:'Ты упал{f:а} с велосипеда.', effect:{health:-5,happy:-3}, bio:'Упал{f:а} с велосипеда в детстве.', ach:'Первая царапина'},
-  {id:'firstfriend', minAge:3, maxAge:8, prob:0.03, text:'Ты нашёл{f:} первого друга.', effect:{happy:10}, bio:'Нашёл{f:} первого друга в песочнице.', ach:'Первый друг'},
-  {id:'school', minAge:6, maxAge:7, prob:0.9, once:true, text:'Ты пошёл{f:} в первый класс.', effect:{int:5,happy:-5}, bio:'Пошёл{f:} в первый класс.'},
-  {id:'bully', minAge:7, maxAge:14, prob:0.03, cond:s=>s.str<50, text:'Тебя обидели в школе.', effect:{happy:-10,health:-3}, bio:'Пережил{f:} школьную травлю.'},
-  {id:'mathwin', minAge:8, maxAge:15, prob:0.02, cond:s=>s.int>60, text:'Ты победил{f:} на олимпиаде по математике.', effect:{int:10,happy:10,money:50}, bio:'Победил{f:} в олимпиаде по математике.', ach:'Вундеркинд'},
-  {id:'pet', minAge:5, maxAge:12, prob:0.03, text:'У тебя появился щенок.', effect:{happy:15}, bio:'Завёл{f:} щенка.', ach:'Друг человека'},
-  {id:'petdied', minAge:7, maxAge:20, prob:0.015, cond:s=>player.flags.pet, text:'Твой пёс умер{f:}.', effect:{happy:-20}, bio:'Потерял{f:} любимого пса.'},
-  // ЮНОСТЬ
-  {id:'firstlove', minAge:12, maxAge:20, prob:0.05, text:'Первая любовь! Сердце бьётся.', effect:{happy:20}, bio:'Испытал{f:} первую любовь.', ach:'Первая любовь'},
-  {id:'heartbreak', minAge:14, maxAge:25, prob:0.04, cond:s=>player.flags.firstlove, text:'Тебя бросили.', effect:{happy:-25}, bio:'Первое расставание.', ach:'Разбитое сердце'},
-  {id:'examfail', minAge:16, maxAge:22, prob:0.05, cond:s=>s.int<50, text:'Ты не сдал{f:} экзамен.', effect:{happy:-15,int:-3}, bio:'Провалил{f:} важный экзамен.'},
-  {id:'exampass', minAge:16, maxAge:22, prob:0.08, cond:s=>s.int>=50, text:'Ты сдал{f:} экзамен на отлично!', effect:{happy:15,int:5}, bio:'Сдал{f:} экзамен на отлично.'},
-  {id:'uni', minAge:17, maxAge:20, prob:0.15, once:true, cond:s=>s.int>55, text:'Ты поступил{f:} в институт!', effect:{int:10,happy:10}, bio:'Поступил{f:} в институт.', ach:'Студент'},
-  {id:'dropout', minAge:18, maxAge:25, prob:0.02, cond:s=>player.flags.uni && s.happy<30, text:'Ты бросил{f:} учёбу.', effect:{happy:5,int:-10}, bio:'Бросил{f:} институт.'},
-  {id:'party', minAge:16, maxAge:30, prob:0.04, text:'Дикая вечеринка.', effect:{happy:10,health:-5,money:-30}, bio:'Устроил{f:} безумную вечеринку.'},
-  {id:'firstjob', minAge:16, maxAge:22, prob:0.06, once:true, text:'Первая подработка.', effect:{money:100,int:3}, bio:'Заработал{f:} первые деньги.'},
-  {id:'army', minAge:18, maxAge:27, prob:0.08, once:true, cond:s=>!player.flags.uni && s.str>40, text:'Тебя призвали в армию.', effect:{str:15,health:-10,happy:-10}, bio:'Служил{f:} в армии.', ach:'Служивый'},
-  {id:'travel', minAge:18, maxAge:40, prob:0.03, cond:s=>s.money>200, text:'Поездка за границу.', effect:{happy:15,int:5,money:-150}, bio:'Путешествовал{f:} по миру.'},
-  // ЗРЕЛОСТЬ
-  {id:'marriage', minAge:22, maxAge:50, prob:0.03, once:true, cond:s=>player.flags.firstlove && s.happy>40, text:'Ты женился{f:}.', effect:{happy:20,money:-100}, bio:'Создал{f:} семью.', ach:'Семьянин'},
-  {id:'child', minAge:24, maxAge:45, prob:0.04, once:true, cond:s=>player.flags.marriage, text:'У тебя родился{f:} ребёнок!', effect:{happy:25,money:-80}, bio:'Стал{f:} родителем.', ach:'Родитель'},
-  {id:'cheat', minAge:25, maxAge:55, prob:0.015, cond:s=>player.flags.marriage && s.happy<40, text:'Ты изменил{f:} супругу.', effect:{happy:-10}, bio:'Изменил{f:} супругу.', ach:'Грешок'},
-  {id:'divorce', minAge:26, maxAge:60, prob:0.02, cond:s=>player.flags.marriage && (player.flags.cheat || s.happy<25), text:'Развод.', effect:{happy:-30,money:-200}, bio:'Развёлся{f:}.', ach:'Свобода?..'},
-  {id:'career', minAge:25, maxAge:55, prob:0.04, cond:s=>s.int>60, text:'Тебя повысили!', effect:{money:200,happy:10,int:5}, bio:'Получил{f:} повышение.', ach:'Карьерист'},
-  {id:'fired', minAge:25, maxAge:60, prob:0.02, cond:s=>s.happy<30, text:'Тебя уволили.', effect:{money:-100,happy:-20}, bio:'Потерял{f:} работу.'},
-  {id:'business', minAge:28, maxAge:55, prob:0.02, cond:s=>s.int>55 && s.money>300, text:'Ты открыл{f:} своё дело.', effect:{money:-200}, bio:'Открыл{f:} бизнес.'},
-  {id:'rich', minAge:30, maxAge:70, prob:0.01, cond:s=>player.flags.business && s.luck>60, text:'Бизнес выстрелил! Ты богат{f:}!', effect:{money:2000,happy:30}, bio:'Разбогател{f:}.', ach:'Миллионер'},
-  {id:'bankrupt', minAge:30, maxAge:70, prob:0.015, cond:s=>player.flags.business && s.luck<40, text:'Бизнес прогорел.', effect:{money:-500,happy:-30}, bio:'Разорился{f:}.'},
-  {id:'midcrisis', minAge:38, maxAge:50, prob:0.03, cond:s=>s.happy<35, text:'Кризис среднего возраста.', effect:{happy:-15,money:-100}, bio:'Пережил{f:} кризис среднего возраста.', ach:'Кризис'},
-  {id:'hobby', minAge:20, maxAge:70, prob:0.03, text:'Ты нашёл{f:} новое хобби.', effect:{happy:10}, bio:'Нашёл{f:} хобби по душе.'},
-  // ЗДОРОВЬЕ / НЕСЧАСТЬЯ
-  {id:'flu', minAge:1, maxAge:90, prob:0.05, text:'Ты подхватил{f:} грипп.', effect:{health:-5}},
-  {id:'accident', minAge:16, maxAge:70, prob:0.01, text:'ДТП. Ты в больнице.', effect:{health:-25,happy:-15,money:-100}, bio:'Попал{f:} в аварию.', ach:'Выжил в ДТП'},
-  {id:'cancer', minAge:40, maxAge:90, prob:0.008, text:'Диагноз: рак. Но ты борешься.', effect:{health:-40,happy:-20}, bio:'Победил{f:} рак.', ach:'Боец'},
-  {id:'recover', minAge:40, maxAge:90, prob:0.02, cond:s=>player.flags.cancer && s.luck>50, text:'Ремиссия! Ты справился{f:}.', effect:{health:30,happy:20}},
-  {id:'heartattack', minAge:50, maxAge:95, prob:0.01, cond:s=>s.health<40 || s.str<30, text:'Инфаркт...', effect:{health:-60}, bio:'Перенёс{f:} инфаркт.', ach:'На волосок', death:true},
-  {id:'stroke', minAge:60, maxAge:99, prob:0.015, cond:s=>s.health<35, text:'Инсульт.', effect:{health:-50,int:-20}, bio:'Перенёс{f:} инсульт.', death:true},
-  // СТАРОСТЬ
-  {id:'retire', minAge:60, maxAge:70, prob:0.3, once:true, text:'Ты вышел{f:} на пенсию.', effect:{happy:10}, bio:'Вышел{f:} на пенсию.'},
-  {id:'grandkid', minAge:50, maxAge:80, prob:0.03, cond:s=>player.flags.child, text:'У тебя родился{f:} внук!', effect:{happy:20}, bio:'Стал{f:} бабушкой/дедушкой.', ach:'Внук'},
-  {id:'wisdom', minAge:65, maxAge:99, prob:0.04, text:'Ты обрёл{f:} мудрость.', effect:{int:10,happy:10}, bio:'Обрёл{f:} мудрость.', ach:'Мудрец'},
-  {id:'peace', minAge:75, maxAge:99, prob:0.05, text:'Ты чувствуешь покой.', effect:{happy:15}, bio:'Обрёл{f:} внутренний покой.', ach:'Просветление'},
+/* ---- A. Детство и школа ---- */
+ev('Первая пятёрка','💯','study',{age:[7,13],tags:['study','mind'],fx:{m:5,k:1},w:9});
+ev('Двойка по поведению','😈','study',{age:[7,14],tags:['study','examfail'],fx:{m:-3},w:7});
+ev('Вызвали родителей к директору','🏫','study',{age:[7,15],tags:['study'],fx:{m:-5},w:5});
+ev('Пел в школьном хоре','🎶','study',{age:[7,13],tags:['art','study'],fx:{m:4},w:5});
+ev('Драка во дворе','👊','danger',{age:[7,14],tags:['danger','body'],fx:{h:-4,m:-2,k:-2},w:6});
+ev('Нашёл котёнка','🐈','family',{age:[6,13],tags:['family','pet','deed'],fx:{m:7,k:3},give:['pet_0'],w:5,cd:8});
+ev('Потерялся в торговом центре','🏬','life',{age:[6,10],fx:{m:-5},w:5});
+ev('Научился плавать','🏊','health',{age:[6,12],tags:['body','sport'],fx:{h:4,m:5},w:7,once:true});
+ev('Сломал руку на качелях','🦴','danger',{age:[6,12],tags:['danger','illness'],fx:{h:-7,m:-3},w:5});
+ev('Выиграл школьную олимпиаду','🏆','study',{age:[9,16],tags:['study','mind'],fx:{m:8,k:2},w:5,mod:c=>c.a('mind')?1.6:1});
+ev('Появился первый друг','🧒','social',{age:[6,11],tags:['social'],fx:{m:6},w:8,once:true});
+ev('Травили в классе','😢','social',{age:[8,15],tags:['social'],fx:{m:-9,h:-2},w:4,cd:6});
+ev('Заступился за одноклассника','🛡','social',{age:[8,15],tags:['deed','social'],fx:{k:5,m:3,h:-2},w:5});
+ev('Учительница похвалила перед всеми','🌟','study',{age:[7,15],tags:['study'],fx:{m:5},w:6});
+ev('Летний лагерь','⛺','life',{age:[8,15],tags:['social','life'],fx:{m:8,h:2},w:7,cd:3});
+ev('Лето у бабушки в деревне','🏡','family',{age:[6,14],tags:['family','spirit'],fx:{m:6,h:3,k:2},w:8,cd:3});
+ev('Первый велосипед','🚲','life',{age:[6,11],tags:['body'],fx:{m:7,h:2},w:6,once:true});
+ev('Упал с дерева','🌳','danger',{age:[6,12],tags:['danger'],fx:{h:-5,m:-2},w:6});
+ev('Забыл слова на утреннике','🎤','social',{age:[6,11],tags:['social'],fx:{m:-5},w:5});
+ev('Собрал коллекцию карточек','🃏','life',{age:[7,13],fx:{m:4},w:5});
+ev('Читал под одеялом с фонариком','🔦','life',{age:[8,15],tags:['book','mind'],fx:{m:4,h:-1},w:6});
+ev('Написал первый стишок','🪶','study',{age:[8,14],tags:['art'],fx:{m:4,k:1},w:5});
+ev('Переболел ветрянкой','🤒','health',{age:[6,11],tags:['illness'],fx:{h:-4,m:-2},w:6,once:true});
+ev('Поход всем классом','🥾','life',{age:[9,16],tags:['social','body'],fx:{m:6,h:2},w:6});
+ev('Списал контрольную','📝','study',{age:[8,16],tags:['study','vice'],fx:{m:2,k:-3},w:6});
+ev('Забыл сменку','👟','study',{age:[7,14],tags:['study'],fx:{m:-3},w:6});
+ev('Выиграл забег школы','🏅','health',{age:[8,16],tags:['sport','body'],fx:{m:6,h:2},w:5});
+ev('Ухаживал за классным аквариумом','🐠','life',{age:[7,12],tags:['deed'],fx:{m:3,k:2},w:4});
+ev('Посадил дерево с папой','🌳','family',{age:[6,12],tags:['family','deed','spirit'],fx:{m:5,k:4},w:5,once:true});
+ev('Рыбалка с дедом','🎣','family',{age:[6,14],tags:['family','spirit'],fx:{m:6,k:2},w:6,cd:4});
+ev('Первый поход в кино','🎬','life',{age:[6,12],tags:['film'],fx:{m:5},w:6});
+ev('Снежная крепость','🏰','life',{age:[6,12],tags:['social'],fx:{m:5,h:1},w:6});
+ev('Нашёл «клад» — банку монет','🪙','money',{age:[6,12],tags:['luck','money'],fx:{c:2,m:6},w:4});
+ev('Застрял в лифте','🛗','danger',{age:[6,90],tags:['danger'],fx:{m:-5},w:4});
+ev('Выучил фокус с монетой','🎩','life',{age:[8,14],tags:['art'],fx:{m:4},w:4});
+
+/* ---- B. Юность и любовь ---- */
+const EV_LOVE=ev('Первая любовь','💘','love',{age:[13,20],once:true,star:true,w:13,tags:['love'],fx:{m:14,k:2},give:['love_first']});
+ev('Первый поцелуй','💋','love',{age:[14,22],tags:['love'],fx:{m:10},w:8,cond:c=>c.f('hadlove')||c.age>=16,once:true});
+ev('Признался в чувствах','💌','love',{age:[14,30],tags:['love'],w:8,roll:{p:c=>.5+(c.a('charm')?.25:0),win:{t:'Взаимно! Начались отношения',ic:'💞',fx:{m:12},give:['partner']},lose:{t:'Отвергли. Больно',ic:'💔',fx:{m:-9},give:['heartbreak']}}});
+ev('Начал встречаться','💞','love',{age:[15,45],tags:['love'],fx:{m:9},give:['partner'],cond:c=>!c.f('partner'),w:8});
+ev('Расстались','🥀','love',{age:[15,50],tags:['love'],fx:{m:-10},rm:['partner','married'],give:['heartbreak'],cond:c=>c.f('partner'),w:5});
+ev('Измена','🗡','love',{age:[18,60],tags:['love','affair','vice'],fx:{m:-8,k:-14},cond:c=>c.f('partner'),w:4,cd:6,roll:{p:c=>.5,win:{t:'Тайна вскрылась. Всё кончено',ic:'💔',fx:{m:-10},rm:['partner','married'],give:['heartbreak']},lose:{t:'Тайна пока хранится. Тяжесть растёт',ic:'🌫',fx:{m:-4}}}});
+ev('Тебе изменили','💔','love',{age:[16,60],tags:['love','affair'],fx:{m:-14,k:2},rm:['partner','married'],give:['heartbreak'],cond:c=>c.f('partner'),w:4,cd:6});
+const EV_WED=ev('Свадьба','💒','love',{age:[19,55],star:true,w:12,tags:['love','family'],fx:{m:15,c:-120,k:4},give:['married'],rm:['love_first'],cond:c=>c.f('partner')&&!c.f('married'),once:true});
+ev('Развод','📄','love',{age:[22,65],tags:['love','family'],fx:{m:-14,c:-150},rm:['married','partner'],give:['heartbreak'],cond:c=>c.f('married'),w:4,cd:8});
+ev('Медовый месяц','🏝','love',{age:[19,55],tags:['love','trip'],fx:{m:12,c:-90},cond:c=>c.f('married')&&c.s.c>=90,w:6,cd:8});
+ev('Родился первый ребёнок','🍼','family',{age:[19,45],star:true,w:11,tags:['family'],fx:{m:16,k:5,c:-60},give:['parent'],cnt:['kids'],cond:c=>c.f('partner')&&c.n('kids')===0,once:true});
+ev('Родился второй ребёнок','👶','family',{age:[22,46],w:8,tags:['family'],fx:{m:12,k:4,c:-50},give:['parent'],cnt:['kids'],cond:c=>c.f('partner')&&c.n('kids')===1,once:true});
+ev('Родилась тройня','👶👶','family',{age:[22,44],w:1.2,tags:['family','luck'],fx:{m:14,k:6,c:-140},give:['parent'],cnt:['kids','kids','kids'],cond:c=>c.f('partner')&&c.n('kids')>=1,once:true});
+ev('Ссора с подростком-ребёнком','🚪','family',{age:[34,60],tags:['family'],fx:{m:-7},cond:c=>c.n('kids')>0,w:6});
+ev('Гордость за ребёнка','🌟','family',{age:[30,70],tags:['family'],fx:{m:9,k:2},cond:c=>c.n('kids')>0,w:7});
+ev('Ребёнок сделал первые шаги','👣','family',{age:[20,48],tags:['family'],fx:{m:10},cond:c=>c.n('kids')>0,w:6,cd:3});
+const EV_EGE=ev('ЕГЭ: день истины','📝','study',{age:[16,19],once:true,star:true,w:15,tags:['study','mind'],roll:{p:c=>.5+(c.a('mind')?.28:0)+(c.a('will')?.08:0),win:{t:'ЕГЭ сдан! Дороги открыты',ic:'🎉',fx:{m:9},set:['exams_ok']},lose:{t:'ЕГЭ провален. Пересдача через год',ic:'😞',fx:{m:-8},set:['exams_failed']}}});
+const EV_INST=ev('Поступил в институт','🎓','study',{age:[17,24],star:true,w:13,tags:['study','mind'],fx:{m:10,c:-30},give:['student'],cond:c=>c.f('exams_ok')&&!c.f('student')&&!c.f('graduate'),once:true});
+ev('Пересдал экзамены','📚','study',{age:[17,25],tags:['study','will'],fx:{m:6,c:-15},set:['exams_ok'],unset:['exams_failed'],cond:c=>c.f('exams_failed'),w:9,once:true});
+ev('Не сдал сессию','📉','study',{age:[17,25],tags:['study','examfail'],fx:{m:-7},cond:c=>c.f('student'),w:6});
+ev('Отчислился','🚪','study',{age:[17,26],tags:['study','examfail'],fx:{m:-10},rm:['student'],cond:c=>c.f('student'),w:2.5,cd:10});
+ev('Получил стипендию','🧾','study',{age:[17,25],tags:['study','money'],fx:{c:12,m:4},cond:c=>c.f('student'),w:7,mod:c=>c.a('mind')?1.5:1});
+ev('Общага: лучшая пора','🛏','study',{age:[17,24],tags:['social','study'],fx:{m:7,h:-1},cond:c=>c.f('student'),w:6,cd:4});
+ev('Студенческая вечеринка','🪩','study',{age:[17,25],tags:['social','vice'],fx:{m:6,h:-2},cond:c=>c.f('student'),w:7});
+ev('Прогулял пару','🛋','study',{age:[17,24],tags:['vice','study'],fx:{m:3,k:-1},cond:c=>c.f('student'),w:6});
+ev('Влюбился в преподавателя','📖','love',{age:[17,24],tags:['love'],fx:{m:5,m2:0},cond:c=>c.f('student'),w:4,cd:6});
+const EV_ARMY=ev('Повестка: армия','🪖','career',{age:[18,27],star:true,w:14,tags:['career','will'],cond:c=>!c.f('student')&&!c.f('veteran')&&!c.e('army'),once:true,roll:{p:c=>c.f('student')?0:1,win:{t:'Год службы. Стрижка под ноль',ic:'🪖',fx:{m:-6,h:2},give:['army']},lose:{t:'Отсрочка по учёбе',ic:'📋',fx:{m:2}}}});
+ev('Альтернативная служба','🏥','career',{age:[18,27],tags:['will','spirit','career'],fx:{k:5,m:-3},cond:c=>!c.f('veteran')&&!c.e('army'),w:3,once:true,set:['veteran']});
+ev('Уклонился от армии','🕳','danger',{age:[18,27],tags:['vice','danger'],fx:{k:-4,c:-25,m:2},cond:c=>!c.f('veteran')&&!c.f('student'),w:3,once:true,set:['veteran']});
+ev('Первая подработка','🧾','money',{age:[14,20],tags:['money','career'],fx:{c:15,m:4,h:-1},w:8,once:true});
+ev('Первая зарплата','💵','money',{age:[16,30],tags:['money','career'],fx:{m:8},cond:c=>c.f('employed'),w:6,once:true});
+ev('Школьная дискотека','🪩','social',{age:[13,17],tags:['social'],fx:{m:6},w:7});
+ev('Прыщ перед свиданием','😖','love',{age:[13,20],tags:['love'],fx:{m:-4},w:5});
+ev('Накачался к лету','💪','health',{age:[15,30],tags:['body','sport'],fx:{h:5,m:6},w:6});
+ev('Сделал татуировку','🐉','life',{age:[16,35],tags:['art'],fx:{m:6,c:-12,k:-1},w:5,cd:5});
+ev('Покрасил волосы в синее','💙','life',{age:[14,25],tags:['art'],fx:{m:5},w:4});
+ev('Сдал на права','🚗','life',{age:[18,40],star:true,fx:{m:7,c:-25},set:['license'],w:8,once:true,roll:{p:c=>.7+(c.a('luck')?.15:0),win:{t:'Права в кармане!',ic:'🚗',fx:{m:7,c:-25},set:['license']},lose:{t:'Не сдал вождение. Опять',ic:'😤',fx:{m:-5,c:-10}}}});
+ev('Ночной побег из дома','🌃','danger',{age:[14,18],tags:['danger','vice'],fx:{m:5,k:-2,h:-1},w:4});
+ev('Первый музыкальный фестиваль','🎪','social',{age:[15,28],tags:['social','concert'],fx:{m:9,c:-10,h:-1},w:6});
+ev('Первый алкоголь','🍺','danger',{age:[14,20],tags:['vice'],fx:{m:4,h:-3,k:-1},w:6,once:true});
+ev('Поссорился с родителями','🚪','family',{age:[13,25],tags:['family'],fx:{m:-7},w:6});
+ev('Помирился с родителями','🫂','family',{age:[14,40],tags:['family','deed'],fx:{m:7,k:3},w:6});
+ev('Съехал от родителей','📦','life',{age:[17,28],star:true,fx:{m:8,c:-40},set:['independent'],w:8,once:true});
+ev('Выпускной вечер','🎓','study',{age:[16,18],tags:['study','social'],fx:{m:9,c:-15},w:9,once:true});
+ev('Разбитое сердце залечилось','🌤','love',{age:[15,40],tags:['love','spirit'],fx:{m:7,k:3},rm:['heartbreak'],cond:c=>c.e('heartbreak'),w:7});
+ev('Свидание вслепую','🍷','love',{age:[18,45],tags:['love','social'],cond:c=>!c.f('partner'),w:6,roll:{p:c=>.45+(c.a('charm')?.25:0),win:{t:'Искра! Начались отношения',ic:'💞',fx:{m:10},give:['partner']},lose:{t:'Неловкий вечер и счёт пополам',ic:'🙃',fx:{m:-3,c:-8}}}});
+
+/* ---- C. Карьера и деньги ---- */
+ev('Провалил собеседование','📉','career',{age:[17,60],tags:['career','examfail'],fx:{m:-6},w:6});
+ev('Оффер мечты','📨','career',{age:[20,50],star:true,tags:['career','mind'],fx:{m:12,c:60},cond:c=>c.f('graduate'),w:4,cd:8});
+ev('Основал стартап','🚀','career',{age:[22,50],star:true,tags:['career','money'],fx:{m:8,c:-200},give:['business'],cond:c=>c.s.c>=200&&!c.f('business'),w:5,once:true});
+ev('Стартап взлетел','🦄','money',{age:[23,55],star:true,tags:['money','luck','career'],fx:{c:800,m:15},give:['fame'],cond:c=>c.f('business'),w:2.5,once:true,mod:c=>c.a('luck')?1.8:1});
+ev('Стартап сгорел','🔥','money',{age:[23,55],tags:['money','burnout'],fx:{c:-250,m:-15},rm:['business'],cond:c=>c.f('business'),w:3.5,once:true});
+ev('Партнёр кинул бизнес','🗡','money',{age:[23,60],tags:['money','scam'],fx:{c:-200,m:-10,k:-2},cond:c=>c.f('business'),w:2.5,cd:8});
+ev('Первый миллион','💎','money',{age:[22,70],star:true,tags:['money'],fx:{m:12},cond:c=>c.s.c>=1000,w:10,once:true});
+ev('Банкротство','🕳','money',{age:[25,70],tags:['money'],fx:{m:-15,k:-2},dyn:c=>({c:-Math.max(0,c.s.c)}),rm:['business','home'],give:['debt'],cond:c=>c.s.c<-300,w:8,once:true});
+const EV_MORT=ev('Взял ипотеку','🏠','money',{age:[24,50],star:true,tags:['money','buy'],fx:{c:-250,m:6},give:['mortgage','home'],cond:c=>c.s.c>=250&&!c.f('homeowner'),w:9,once:true});
+ev('Новоселье','🔑','family',{age:[20,70],tags:['family','social'],fx:{m:8,c:-20},cond:c=>c.f('homeowner'),w:6,once:true});
+ev('Корпоратив','🥂','career',{age:[18,63],tags:['career','social'],fx:{m:5,h:-1},cond:c=>c.f('employed'),w:7});
+ev('Тимбилдинг в верёвочном парке','🧗','career',{age:[18,60],tags:['career','sport'],fx:{m:4,h:1},cond:c=>c.f('employed'),w:5});
+ev('Офисный роман','📎','love',{age:[18,60],tags:['love','career'],fx:{m:8},cond:c=>c.f('employed')&&!c.f('partner'),w:4,give:['partner'],cd:8});
+ev('Начальник-самодур','😤','career',{age:[18,63],tags:['career','burnout'],fx:{m:-7},cond:c=>c.f('employed'),w:6});
+ev('Уволился по собственному','🚪','career',{age:[18,62],tags:['career','will'],fx:{m:6,c:-20},dyn:c=>({}),rm:[],cond:c=>c.f('employed')&&!c.f('business'),w:4,special:'quitjob'});
+ev('Перешёл на удалёнку','🏝','career',{age:[20,62],tags:['career','mind'],fx:{m:6,h:2},cond:c=>c.f('employed'),w:5,once:true});
+ev('Годовая премия','🧧','money',{age:[18,63],tags:['money','career'],fx:{c:60,m:6},cond:c=>c.f('employed'),w:6});
+ev('Задержали зарплату','⏳','money',{age:[18,63],tags:['money','career'],fx:{m:-5,c:-10},cond:c=>c.f('employed'),w:5});
+ev('Подработка таксистом','🚕','money',{age:[19,65],tags:['money','career'],fx:{c:40,h:-2,m:-1},cond:c=>c.f('car'),w:6});
+ev('Продал старый гараж','🚪','money',{age:[38,75],tags:['money'],fx:{c:150,m:2},w:4,once:true});
+ev('Выиграл суд','⚖️','money',{age:[22,70],tags:['money','will'],fx:{c:100,m:5,k:2},w:3,cd:8});
+ev('Налоговая проверка','🧾','money',{age:[25,65],tags:['money','scam'],fx:{m:-6,c:-40},cond:c=>c.f('business'),w:4});
+ev('Инфляция съела сбережения','📉','money',{age:[25,90],tags:['money'],dyn:c=>({c:-Math.round(Math.max(0,c.s.c)*.1),m:-3}),w:5,cd:5});
+ev('Джекпот лотереи','🎰','money',{age:[18,90],star:true,tags:['luck','money'],fx:{c:500,m:15},w:.8,mod:c=>c.a('luck')?2.2:1});
+ev('Нашёл инвестора','🤝','money',{age:[22,55],tags:['money','career'],fx:{c:250,m:8},cond:c=>c.f('business'),w:3,once:true});
+ev('Продал бизнес','💼','money',{age:[30,65],star:true,tags:['money','career'],fx:{c:600,m:8},rm:['business'],cond:c=>c.f('business'),w:3,once:true});
+ev('Попал под сокращение','📉','career',{age:[22,62],tags:['career','burnout'],fx:{m:-10,c:30},cond:c=>c.f('employed')&&!c.f('business'),w:4,special:'quitjob2'});
+ev('Ушёл во фриланс','🧑‍💻','career',{age:[20,55],tags:['career','mind','art'],fx:{m:6},give:['freelance'],cond:c=>!c.f('retired'),w:5,once:true});
+ev('Выиграл творческий грант','🎨','money',{age:[18,55],tags:['art','money'],fx:{c:120,m:8},w:3,mod:c=>c.a('art')?1.8:1});
+ev('Оформил патент','📜','money',{age:[22,60],tags:['mind','money'],fx:{c:200,m:8},w:2,once:true,mod:c=>c.a('mind')?2:1});
+ev('Взял кредит','💳','money',{age:[20,65],tags:['money'],fx:{c:200,m:3},give:['credit'],cond:c=>!c.e('credit'),w:5});
+ev('Кредит выплачен досрочно','✅','money',{age:[20,65],tags:['money','will'],fx:{m:6,c:-100},rm:['credit'],cond:c=>c.e('credit')&&c.s.c>=100,w:5});
+ev('Коллекторы звонят','📞','danger',{age:[20,70],tags:['danger','scam'],fx:{m:-8},cond:c=>c.e('debt'),w:6});
+ev('Финансовая подушка собрана','🛟','money',{age:[22,70],tags:['money'],fx:{m:6},cond:c=>c.s.c>=500,w:6,once:true});
+ev('Дауншифтинг: уехал к морю','🌊','spirit',{age:[30,55],star:true,tags:['spirit','trip'],fx:{m:14,k:5,c:-150},special:'quitjob2',w:3,once:true});
+ev('Мелкий выигрыш в лотерею','🎟','money',{age:[18,90],tags:['luck','money'],fx:{c:20,m:4},w:4});
+ev('Вернул старый долг','💸','money',{age:[20,70],tags:['money','luck'],fx:{c:35,m:4},w:4});
+ev('Вложился в гаражи и прогорел','🚪','money',{age:[25,65],tags:['money','scam'],fx:{c:-80,m:-7},w:3});
+ev('Нашёл работу мечты','🌠','career',{age:[20,50],star:true,tags:['career','luck'],fx:{m:14,c:40},w:2,mod:c=>c.a('luck')?2:1,once:true});
+ev('Освоил новую профессию','🧠','career',{age:[25,50],tags:['career','mind','study'],fx:{m:7,c:-40},w:4});
+ev('Выгорел дотла','🔥','career',{age:[22,60],tags:['burnout','career'],fx:{m:-10,h:-4},give:['burnout'],cond:c=>c.f('employed'),w:5});
+ev('Стал наставником','🧓','career',{age:[35,65],tags:['career','deed','social'],fx:{k:5,m:5},cond:c=>c.f('employed'),w:5});
+ev('Вышел на пенсию','🌅','life',{age:[60,70],star:true,fx:{m:6},special:'retire',w:10,once:true});
+ev('Подработал на ярмарке','🎪','money',{age:[16,70],tags:['money','social'],fx:{c:12,m:3},w:5});
+
+/* ---- D. Здоровье, риск, смерть ---- */
+ev('Инфаркт','💀','death',{age:[48,96],w:5,tags:['death','illness'],death:{p:.55},mod:c=>(c.s.h<40?1.8:1)*(c.f('smoking')?1.5:1)*(c.e('burnout')?1.4:1),bio:'пережил инфаркт'});
+ev('Инсульт','💀','death',{age:[58,96],w:4,tags:['death','illness'],death:{p:.5},mod:c=>c.s.h<40?1.7:1,bio:'пережил инсульт'});
+ev('ДТП','💀','death',{age:[16,90],w:4.5,tags:['death','danger'],death:{p:.45},mod:c=>(c.f('car')?1.7:1)*(c.f('moto')?1.5:1),bio:'попал в ДТП'});
+ev('Авария на мотоцикле','💀','death',{age:[18,70],w:5,tags:['death','danger'],death:{p:.5},cond:c=>c.f('moto'),bio:'разбился на мотоцикле'});
+ev('Несчастный случай','💀','death',{age:[8,90],w:1.6,tags:['death','danger'],death:{p:.4},bio:'чудом пережил несчастный случай'});
+ev('Пожар','💀','death',{age:[8,90],w:1.4,tags:['death','danger'],death:{p:.42},bio:'выбрался из огня'});
+ev('Утонул бы в шторм','💀','death',{age:[12,80],w:2,tags:['death','danger'],death:{p:.4},mod:c=>c.n('trip')>2?1.5:1,bio:'едва не утонул'});
+ev('Срыв на скалодроме','💀','death',{age:[14,60],w:3,tags:['death','danger','sport'],death:{p:.35},cond:c=>c.n('sport')>3,bio:'сорвался со скалы'});
+ev('Онкология','🎗','health',{age:[45,85],star:true,w:4,tags:['illness'],fx:{h:-30,m:-14},give:['battle'],once:true,bio:'услышал страшный диагноз'});
+ev('Диспансеризация','🩺','health',{age:[40,80],star:true,w:8,tags:['health'],fx:{h:8,m:2,c:-10},cd:5});
+ev('Лёг в больницу','🏥','health',{age:[10,90],tags:['illness'],fx:{h:-10,m:-5},give:['hospital'],w:5,cd:4});
+ev('Успешная операция','🔬','health',{age:[15,85],tags:['health','illness'],fx:{h:14,c:-80,m:4},cond:c=>c.s.h<50&&c.s.c>=80,w:5,cd:6});
+ev('Бросил пить','🕊','health',{age:[20,70],tags:['will','health'],fx:{h:8,m:6,k:4},rm:['addicted'],cond:c=>c.e('addicted'),w:8,mod:c=>c.a('will')?1.8:1});
+ev('Бросил курить','🚭','health',{age:[16,70],tags:['will','health'],fx:{h:6,m:4,k:3},rm:['smoking'],cond:c=>c.e('smoking'),w:8,mod:c=>c.a('will')?1.8:1});
+ev('Начал бегать по утрам','🏃','health',{age:[14,60],tags:['sport','body'],fx:{h:4,m:4},give:['runner'],w:7,once:true});
+const EV_MARA=ev('Пробежал марафон','🏅','health',{age:[18,55],star:true,w:7,tags:['sport','body'],fx:{h:5,m:12},cond:c=>c.f('runner'),once:true});
+ev('Травма на марафоне','🩹','health',{age:[18,60],tags:['sport','illness'],fx:{h:-8,m:-5},cond:c=>c.f('runner'),w:3});
+ev('Перешёл на ЗОЖ','🥦','health',{age:[18,65],tags:['health','will'],fx:{h:5,m:3},give:['healthy'],w:6,once:true});
+ev('Неделя фастфуда','🍟','health',{age:[14,70],tags:['vice','food'],fx:{h:-4,m:3},w:6});
+ev('Бессонная неделя','🌙','health',{age:[16,75],tags:['illness'],fx:{h:-4,m:-4},w:6});
+ev('Выжил после шторма','⛈','danger',{age:[14,80],tags:['danger','luck'],fx:{m:-6,h:-3,k:3},cond:c=>c.n('trip')>0,w:3});
+ev('Отравился в отпуске','🤢','health',{age:[16,80],tags:['illness','trip'],fx:{h:-6,m:-4},cond:c=>c.n('trip')>0,w:4});
+const EV_PAND=ev('Пандемия: локдаун','😷','life',{age:[6,96],star:true,w:6,fx:{m:-8,h:-3},give:['lockdown'],once:true});
+ev('Привился и защитил других','💉','health',{age:[16,90],tags:['health','deed'],fx:{h:4,k:3},w:5,cd:6});
+ev('Отказался от лечения','🙅','danger',{age:[30,85],tags:['danger','vice'],fx:{h:-10,k:-2},cond:c=>c.s.h<50,w:4});
+ev('Курс психотерапии','🛋','health',{age:[18,70],tags:['health','mind'],fx:{m:6,c:-40},give:['therapy'],cond:c=>c.s.c>=40,w:6,cd:5});
+ev('Выспался впервые за год','😴','health',{age:[16,80],tags:['health'],fx:{h:3,m:5},w:6});
+ev('Закаливание','🧊','health',{age:[14,60],tags:['body','will'],fx:{h:4,m:2},w:5});
+ev('Мелкое ДТП','🚗','danger',{age:[18,85],tags:['danger'],fx:{h:-6,c:-40,m:-5},cond:c=>c.f('car'),w:5});
+ev('Ограбили на улице','🌃','danger',{age:[14,85],tags:['danger','scam'],fx:{m:-8,c:-30,h:-3},w:4});
+ev('Обокрали квартиру','🪟','danger',{age:[20,90],tags:['danger','scam'],fx:{c:-80,m:-10},cond:c=>c.f('homeowner'),w:3});
+ev('Мошенники по телефону','📞','danger',{age:[20,95],tags:['scam','danger'],fx:{c:-50,m:-6},w:5,mod:c=>(c.age>55?1.8:1)*(c.a('mind')?.5:1)});
+ev('Чуть не сбила машина','😱','danger',{age:[10,90],tags:['danger','luck'],fx:{m:-4,h:-1},w:5});
+ev('Спас утопающего','🛟','heroic',{age:[16,60],star:true,tags:['deed','body'],fx:{k:10,h:-4,m:8},w:1.5,mod:c=>c.a('body')?2:1,cat:'social'});
+ev('Пережил землетрясение','🌍','danger',{age:[14,85],tags:['danger','trip'],fx:{m:-8,k:3},cond:c=>c.n('trip')>1,w:2});
+ev('Удар током','⚡','danger',{age:[10,80],tags:['danger'],fx:{h:-8,m:-4},w:2});
+ev('Старое колено воспалилось','🦵','health',{age:[45,90],tags:['illness'],fx:{h:-4,m:-3},w:6});
+ev('Зрение село','👓','health',{age:[35,85],tags:['illness'],fx:{h:-2,c:-15,m:-2},w:5,cd:8});
+ev('Спину прихватило','🛋','health',{age:[32,90],tags:['illness'],fx:{h:-5,m:-4},w:6});
+ev('Первая седина','🪞','life',{age:[34,60],fx:{m:-2,k:2},w:6,once:true,bio:'нашёл первый седой волос'});
+ev('Сердце не выдержало горя','💀','death',{age:[40,96],w:4,tags:['death'],death:{p:.4},cond:c=>c.s.m<15,bio:'сердце ослабло от горя'});
+ev('Вечный сон','🕊','death',{age:[92,96],w:8,tags:['death'],death:{p:1,gentle:true},bio:'тихо уснул навсегда'});
+
+/* ---- E. Дух и смысл ---- */
+const EV_CR27=ev('Кризис четверти жизни','🌫','spirit',{age:[25,30],star:true,w:11,tags:['spirit'],fx:{m:-10,k:3},once:true});
+const EV_CR40=ev('Кризис среднего возраста','🌪','spirit',{age:[38,48],star:true,w:11,tags:['spirit'],fx:{m:-12,k:3},once:true});
+ev('Кризис смысла','🕳','spirit',{age:[50,75],tags:['spirit'],fx:{m:-10,k:4},w:6,cd:6});
+ev('Встретил своего учителя','🧙','spirit',{age:[16,70],star:true,tags:['spirit','mind'],fx:{k:8,m:8},w:3,once:true});
+ev('Десять дней молчания: ретрит','🪷','spirit',{age:[18,75],tags:['spirit'],fx:{k:10,c:-30},give:['retreat'],w:5,cd:4});
+ev('Сатори: вспышка ясности','☀️','spirit',{age:[20,90],star:true,tags:['spirit'],fx:{k:10,m:15},give:['insight'],cond:c=>c.s.k>=70,w:6,once:true});
+ev('Принял непостоянство','🍂','spirit',{age:[35,95],tags:['spirit'],fx:{k:8,m:6},w:6,cd:5});
+ev('Отпустил первую любовь','🎈','spirit',{age:[18,60],tags:['spirit','love'],fx:{k:8,m:8},rm:['heartbreak'],cond:c=>c.f('hadlove'),w:6,once:true});
+ev('Простил отца','🕊','spirit',{age:[25,70],tags:['spirit','family'],fx:{k:8,m:6},w:5,once:true});
+ev('Простил мать','🕊','spirit',{age:[25,70],tags:['spirit','family'],fx:{k:8,m:6},w:5,once:true});
+ev('Помирился со старым другом','🫂','social',{age:[20,75],tags:['social','deed'],fx:{k:5,m:6},w:5});
+ev('Позвонил родителям','📞','family',{age:[20,60],tags:['family','deed'],fx:{m:5,k:3},cond:c=>!c.f('parents_gone'),w:7});
+ev('Родители ушли','🕯','family',{age:[52,80],star:true,w:8,fx:{m:-15,k:4},set:['parents_gone'],once:true,bio:'проводил родителей'});
+ev('Похороны друга','🕯','social',{age:[40,90],tags:['spirit','social'],fx:{m:-10,k:4},w:5,cd:5});
+ev('Написал завещание','📜','spirit',{age:[58,95],tags:['spirit'],fx:{k:4,m:3},w:5,once:true});
+ev('Разбил сад у дома','🌸','spirit',{age:[30,80],tags:['spirit','deed'],fx:{k:6,m:6},cond:c=>c.f('homeowner'),w:5,once:true});
+ev('Месяц в монастыре','🛕','spirit',{age:[25,75],star:true,tags:['spirit'],fx:{k:12,m:8,c:-50},w:3,once:true});
+ev('Стал волонтёром','💚','social',{age:[14,75],tags:['deed','social'],fx:{k:6,m:5},give:['volunteer'],w:6,once:true});
+ev('Крупная благотворительность','💝','spirit',{age:[25,85],tags:['deed','money'],fx:{c:-200,k:12,m:6},cond:c=>c.s.c>=400,w:4,cd:5});
+ev('Анонимный дар','🤫','spirit',{age:[20,85],tags:['deed'],fx:{c:-100,k:10,m:4},cond:c=>c.s.c>=150,w:4,cd:4});
+ev('Осознанное утро','🌅','spirit',{age:[14,95],tags:['spirit'],fx:{m:4,k:2},w:7});
+ev('День без телефона','📵','spirit',{age:[14,90],tags:['spirit','will'],fx:{m:4,h:2},w:6});
+ev('Благодарил жизнь вслух','🙏','spirit',{age:[12,95],tags:['spirit'],fx:{m:5,k:3},w:6});
+ev('Увидел монаха в городе','🧡','spirit',{age:[10,90],tags:['spirit'],fx:{k:3,m:2},w:5});
+ev('Зашёл в тихий храм','🛕','spirit',{age:[10,95],tags:['spirit'],fx:{k:4,m:4},w:6});
+ev('Поставил свечу за близких','🕯','spirit',{age:[12,95],tags:['spirit','family'],fx:{k:2,m:3},w:6});
+ev('Отпустил амбиции','🍃','spirit',{age:[48,90],tags:['spirit'],fx:{k:8,m:6},w:5,once:true});
+ev('Принял себя целиком','🪞','spirit',{age:[18,90],tags:['spirit','mind'],fx:{k:7,m:7},w:5,once:true});
+ev('Понял: счастье не в деньгах','💭','spirit',{age:[25,85],tags:['spirit','money'],fx:{k:8,m:-3},cond:c=>c.s.c>=1000,w:5,once:true});
+ev('Нашёл своё дело жизни','🧭','spirit',{age:[22,60],star:true,tags:['spirit','career'],fx:{m:10,k:5},w:3,once:true});
+ev('Помолился за незнакомца','📿','spirit',{age:[12,95],tags:['spirit','deed'],fx:{k:4},w:5});
+ev('Отпустил старую обиду','🎈','spirit',{age:[16,90],tags:['spirit'],fx:{k:6,m:6},w:6,cd:4});
+ev('Слушал тишину час','🌌','spirit',{age:[12,95],tags:['spirit'],fx:{k:3,m:3},w:6});
+ev('Записал сны в дневник','🌙','spirit',{age:[12,80],tags:['spirit','dream','mind'],fx:{m:3,k:2},w:5});
+ev('Прочёл сутру о пустоте','📿','spirit',{age:[16,90],tags:['spirit','book','mind'],fx:{k:5,m:2},w:5});
+
+/* ---- F. Люди и социум ---- */
+ev('Появился лучший друг','🤝','social',{age:[8,40],star:true,w:7,tags:['social'],fx:{m:9},give:['bff'],once:true});
+ev('Друг предал','🗡','social',{age:[14,70],tags:['social','scam'],fx:{m:-12,k:2},rm:['bff'],cond:c=>c.f('bff'),w:3,once:true});
+ev('Друг попросил в долг','💸','social',{age:[18,70],tags:['social','money'],fx:{c:-50,k:3,m:2},cond:c=>c.f('bff')&&c.s.c>=50,w:4,set:['lent']});
+ev('Друг вернул долг','💰','money',{age:[18,70],tags:['money','social'],fx:{c:50,m:4},cond:c=>c.f('lent'),w:6,unset:['lent']});
+ev('Отказал другу в помощи','🚪','social',{age:[16,70],tags:['social','vice'],fx:{k:-5,m:-3},cond:c=>c.f('bff'),w:3});
+ev('Сосед-скандалист','🔊','life',{age:[18,90],tags:['social'],fx:{m:-4},w:5});
+ev('Помирился с соседом','🫖','social',{age:[18,90],tags:['social','deed'],fx:{m:3,k:2},w:4});
+ev('Стал душой компании','🪩','social',{age:[15,60],tags:['social','fame'],fx:{m:6},w:5,mod:c=>c.a('charm')?1.7:1});
+ev('Выступил с речью','🎤','social',{age:[14,80],tags:['social','fame'],w:5,roll:{p:c=>.55+(c.a('charm')?.25:0),win:{t:'Овации! Тебя запомнили',ic:'👏',fx:{m:7}},lose:{t:'Голос дрогнул. Зал молчал',ic:'😳',fx:{m:-5}}}});
+ev('Помог другу спасти брак','💍','social',{age:[25,65],tags:['social','deed','love'],fx:{k:5,m:4},w:3});
+ev('Стал крёстным','⛪','family',{age:[22,60],tags:['family','spirit'],fx:{m:5,k:4},w:4,once:true});
+ev('Наставник для молодого','🧓','social',{age:[38,80],tags:['deed','social','career'],fx:{k:6,m:5},w:5});
+ev('Вступил в клуб по интересам','🎲','social',{age:[12,80],tags:['social'],fx:{m:5,c:-8},give:['club'],w:5,once:true});
+ev('Собрал всех друзей','🍻','social',{age:[16,80],tags:['social'],fx:{m:7,c:-10},w:6});
+ev('Организовал фестиваль','🎪','social',{age:[20,60],star:true,tags:['social','fame','art'],fx:{m:10,c:-50},give:['fame'],w:2,once:true});
+ev('Дал показания в суде','⚖️','social',{age:[20,80],tags:['deed','will'],fx:{k:4,m:-3},w:3});
+ev('Заступился в метро','🛡','social',{age:[14,70],tags:['deed','danger'],fx:{k:5,h:-3,m:3},w:4});
+ev('Стал старостой','📋','study',{age:[17,24],tags:['study','social'],fx:{m:3,k:2},cond:c=>c.f('student'),w:4,once:true});
+ev('Председатель ТСЖ','🏢','life',{age:[30,80],tags:['social'],fx:{m:-3,k:2},cond:c=>c.f('homeowner'),w:3,once:true});
+ev('Выиграл спор','😏','social',{age:[12,85],tags:['social'],fx:{m:3},w:5});
+ev('Проиграл спор','🤝','social',{age:[12,85],tags:['social'],fx:{m:-2,c:-5,k:1},w:5});
+ev('Соврал другу','🤥','social',{age:[12,70],tags:['vice','social'],fx:{k:-4},set:['lied'],w:4});
+ev('Признался во лжи','🕊','social',{age:[12,70],tags:['deed','will'],fx:{k:5,m:-3},unset:['lied'],cond:c=>c.f('lied'),w:5});
+ev('Тайна вскрылась','📢','social',{age:[14,70],tags:['scam','social'],fx:{m:-8,k:-3},unset:['lied'],cond:c=>c.f('lied'),w:5});
+ev('Стал мемом','🐸','social',{age:[12,60],tags:['fame','luck'],fx:{m:4},give:['fame'],w:2});
+ev('Интервью местной газете','📰','social',{age:[18,80],tags:['fame','social'],fx:{m:5},w:3,mod:c=>c.a('charm')?1.6:1});
+ev('Хейт в сети','👹','social',{age:[14,70],tags:['fame','scam'],fx:{m:-7},cond:c=>c.f('fame'),w:5});
+ev('Ушёл из соцсетей','📵','spirit',{age:[16,80],tags:['spirit','will'],fx:{m:5,k:2},rm:['fame'],w:4});
+
+/* ---- G. Зрелость и закат ---- */
+const EV_GRAND=ev('Родились внуки','👶','family',{age:[52,80],star:true,w:10,tags:['family'],fx:{m:14,k:4},give:['grandkids'],cond:c=>c.n('kids')>0,once:true});
+ev('Учил внука рыбачить','🎣','family',{age:[55,90],tags:['family','spirit'],fx:{m:7,k:3},cond:c=>c.f('grandkids'),w:7});
+ev('Внук спросил о смысле жизни','💭','spirit',{age:[55,90],tags:['spirit','family'],fx:{k:5,m:5},cond:c=>c.f('grandkids'),w:6});
+const EV_MEM=ev('Пишет мемуары','✍️','life',{age:[60,90],star:true,w:9,tags:['art','mind'],fx:{m:8},give:['memoir'],once:true});
+ev('Мемуары издали','📚','money',{age:[62,92],tags:['art','money','fame'],fx:{c:80,m:8},give:['fame'],cond:c=>c.f('memoir'),w:6,once:true});
+ev('Юбилей: 50','🎂','life',{age:[50,50],w:14,fx:{m:6,c:-20},once:true});
+ev('Юбилей: 60','🎂','life',{age:[60,60],w:14,fx:{m:7,c:-20},once:true});
+ev('Юбилей: 70','🎂','life',{age:[70,70],w:14,fx:{m:8,c:-15},once:true});
+ev('Юбилей: 80','🎂','life',{age:[80,80],star:true,w:14,fx:{m:10},once:true});
+ev('Подсел на сериалы','📺','life',{age:[55,95],fx:{m:3,h:-1},w:7});
+ev('Начал ворчать','😤','life',{age:[55,95],fx:{m:-2,k:-1},w:6,bio:'стал ворчать на молодёжь'});
+ev('Помирился со всеми','🕊','spirit',{age:[65,95],star:true,tags:['spirit','deed'],fx:{k:10,m:8},w:6,once:true});
+ev('Раздал имущество','🎁','spirit',{age:[70,95],tags:['spirit','deed'],fx:{c:-300,k:12,m:6},cond:c=>c.s.c>=300,w:5,once:true});
+ev('Ушёл на покой осознанно','🍵','spirit',{age:[60,85],tags:['spirit'],fx:{k:8,m:6},w:5,once:true});
+ev('Посадил именное дерево','🌳','spirit',{age:[60,90],tags:['spirit','deed'],fx:{k:6,m:5},w:5,once:true});
+ev('Встретил школьного друга','🫂','social',{age:[50,90],tags:['social'],fx:{m:8},w:6});
+ev('Встреча выпускников','🏫','social',{age:[35,75],tags:['social'],fx:{m:5,c:-10},w:5,cd:8});
+ev('Старый друг умер','🕯','social',{age:[60,95],tags:['spirit','social'],fx:{m:-10,k:4},w:6,cd:4});
+ev('Первый правнук','👼','family',{age:[76,96],star:true,tags:['family'],fx:{m:12,k:3},cond:c=>c.f('grandkids'),w:7,once:true});
+ev('Освоил смартфон','📱','life',{age:[55,90],fx:{m:4},w:6,once:true,mod:c=>c.a('mind')?1.5:.7,bio:'наконец освоил смартфон'});
+ev('Забыл, зачем зашёл в комнату','🚪','life',{age:[50,95],fx:{m:-2},w:7,bio:'забыл, зачем зашёл в комнату'});
+ev('Нашёл старые фотографии','📷','life',{age:[45,95],tags:['family'],fx:{m:6,k:2},w:6});
+ev('Перечитал дневник юности','📔','spirit',{age:[45,90],tags:['spirit','book'],fx:{m:5,k:2},w:5,once:true});
+ev('Отпустил сожаления','🍃','spirit',{age:[55,95],tags:['spirit'],fx:{k:8,m:6},w:6,once:true});
+ev('Благословил молодых','🙏','spirit',{age:[65,95],tags:['spirit','deed'],fx:{k:6,m:3},w:6});
+ev('Смотрел на закат','🌇','spirit',{age:[60,96],tags:['spirit'],fx:{m:6,k:4},w:9});
+ev('Тихая радость без причины','🌤','spirit',{age:[55,96],tags:['spirit'],fx:{m:5,k:3},w:8});
+ev('Научил внука медитации','🧘','family',{age:[58,95],tags:['spirit','family','deed'],fx:{k:6,m:6},cond:c=>c.f('grandkids')&&c.f('meditating'),w:6});
+
+/* ---- H. Цепочки и странное ---- */
+ev('Нашёл чемодан денег','💼','money',{age:[16,80],tags:['luck','money'],fx:{c:300,m:8,k:-4},set:['case'],w:1.5,once:true});
+ev('Вернул чемодан владельцу','🕊','spirit',{age:[16,80],tags:['deed'],fx:{c:-300,k:14,m:6},unset:['case'],cond:c=>c.f('case'),w:10,once:true});
+ev('Потерял телефон','📱','life',{age:[12,90],fx:{m:-5,c:-30},set:['lostphone'],w:6});
+ev('Телефон нашёлся','📱','life',{age:[12,90],tags:['luck'],fx:{m:5},unset:['lostphone'],cond:c=>c.f('lostphone'),w:7});
+ev('Выиграл творческий конкурс','🏆','art',{age:[12,70],star:true,tags:['art','fame'],fx:{c:50,m:8},w:3,cat:'social',mod:c=>c.a('art')?1.8:1});
+ev('Проиграл конкурс','📉','social',{age:[12,70],tags:['art'],fx:{m:-4},w:4});
+ev('Гороскоп сбылся','🔮','life',{age:[14,90],tags:['luck'],fx:{m:5},w:2,mod:c=>c.a('luck')?2:1});
+ev('Чёрная кошка перебежала дорогу','🐈‍⬛','life',{age:[8,90],fx:{m:-1},w:3,bio:'уступил дорогу чёрной кошке'});
+ev('Наступил на лего','🧱','life',{age:[22,60],fx:{h:-1,m:-3},cond:c=>c.n('kids')>0,w:5,bio:'наступил на лего в темноте'});
+ev('Собрал шкаф без инструкции','🪑','life',{age:[18,70],tags:['will','mind'],fx:{m:4},w:4,bio:'собрал шкаф без инструкции'});
+ev('Остался лишний болт','🔩','life',{age:[18,70],fx:{m:-3},w:4,bio:'не смог понять, откуда лишний болт'});
+ev('Обыграл гроссмейстера','♟','study',{age:[12,80],star:true,tags:['mind','luck'],fx:{m:10},w:1,mod:c=>c.a('mind')?2.5:1});
+ev('Участвовал во флешмобе','🕺','social',{age:[12,50],tags:['social'],fx:{m:3},w:4});
+ev('Снялся в массовке','🎬','social',{age:[14,70],tags:['art','fame'],fx:{m:4,c:5},w:4});
+ev('Нашёл грибное место','🍄','life',{age:[10,85],tags:['spirit'],fx:{m:4},w:5});
+ev('Белый гриб-гигант','🍄','life',{age:[10,85],tags:['luck'],fx:{m:5},w:3});
+ev('Укусил клещ','🕷','danger',{age:[8,85],tags:['danger','illness'],fx:{h:-6,m:-4},w:4});
+ev('Выиграл конкурс на радио','📻','money',{age:[14,80],tags:['luck','money'],fx:{c:15,m:4},w:3});
+ev('Закопал капсулу времени','📦','spirit',{age:[20,50],tags:['spirit'],fx:{k:3,m:4},set:['capsule'],w:4,once:true});
+ev('Откопал капсулу времени','⏳','spirit',{age:[40,90],star:true,tags:['spirit'],fx:{m:9,k:3},cond:c=>c.f('capsule')&&c.age>=40,w:8,once:true});
+ev('Загадал желание на 11:11','✨','life',{age:[10,80],tags:['luck','spirit'],fx:{m:3,k:1},w:5});
+ev('Проспал важный рейс','✈️','life',{age:[18,80],tags:['trip'],fx:{m:-6,c:-25},w:4});
+ev('Случайно попал на чужую свадьбу','💒','social',{age:[16,70],tags:['social','luck'],fx:{m:6},w:3,bio:'гулял на чужой свадьбе по ошибке'});
+ev('Нашёл четырёхлистный клевер','🍀','life',{age:[6,90],tags:['luck'],fx:{m:4,k:1},w:3});
+ev('Разговаривал с луной','🌕','spirit',{age:[10,95],tags:['spirit'],fx:{m:3,k:2},w:4});
+
+/* ============================== EVENT FAMILIES (generators) ============================== */
+/* Профессии: [instr, nom, icon, salary, stress, needsGrad, minAge, extraTag] */
+const PROFS=[
+['поваром','Повар','👨‍🍳',90,2,0,18],['бариста','Бариста','☕',70,1,0,17],['курьером','Курьер','🚴',80,2,0,16],['таксистом','Таксист','🚕',100,2,0,18],
+['продавцом','Продавец','🛒',75,1,0,17],['кассиром','Кассир','🧾',65,1,0,17],['грузчиком','Грузчик','📦',70,3,0,18],['охранником','Охранник','🛡',75,1,0,18],
+['уборщиком','Уборщик','🧹',60,2,0,16],['дворником','Дворник','🍂',55,1,0,16],['няней','Няня','🍼',80,2,0,18],['парикмахером','Парикмахер','💇',95,1,0,18],
+['флористом','Флорист','💐',85,1,0,18,'art'],['пекарем','Пекарь','🥖',90,2,0,18],['автомехаником','Автомеханик','🔧',110,2,0,18],['электриком','Электрик','⚡',115,2,0,18],
+['сантехником','Сантехник','🚿',105,2,0,18],['строителем','Строитель','🏗',110,3,0,18,'body'],['сварщиком','Сварщик','🔥',120,3,0,18],['водителем автобуса','Водитель автобуса','🚌',100,2,0,21],
+['машинистом','Машинист','🚆',130,2,0,21],['пилотом','Пилот','✈️',320,3,1,23],['бортпроводником','Бортпроводник','🛫',150,2,0,20],['полицейским','Полицейский','👮',120,3,0,20,'will'],
+['пожарным','Пожарный','🚒',130,3,0,20,'body'],['военным по контракту','Военный','🪖',140,3,0,19,'will'],['врачом','Врач','🩺',200,3,1,24,'mind'],['медбратом','Медбрат','💉',110,3,0,20],
+['фармацевтом','Фармацевт','💊',130,1,1,22],['учителем','Учитель','📚',100,2,1,22,'mind'],['профессором','Профессор','🎓',180,2,1,30,'mind'],['программистом','Программист','💻',240,2,0,18,'mind'],
+['тестировщиком','Тестировщик','🐞',150,1,0,18,'mind'],['сисадмином','Сисадмин','🖥',160,2,0,18,'mind'],['дизайнером','Дизайнер','🎨',150,2,0,18,'art'],['архитектором','Архитектор','📐',190,3,1,23,'art'],
+['юристом','Юрист','⚖️',210,3,1,22],['нотариусом','Нотариус','📜',180,1,1,25],['бухгалтером','Бухгалтер','🧮',130,2,0,20,'mind'],['банкиром','Банкир','🏦',260,3,1,23,'money'],
+['экономистом','Экономист','📈',170,2,1,22,'money'],['журналистом','Журналист','📰',120,2,0,19],['фотографом','Фотограф','📷',110,1,0,17,'art'],['музыкантом','Музыкант','🎸',100,2,0,16,'art'],
+['актёром','Актёр','🎭',90,3,0,17,'art'],['писателем','Писатель','✍️',80,2,0,18,'art'],['блогером','Блогер','📱',130,2,0,16,'fame'],['стримером','Стример','🎮',140,2,0,16,'fame'],
+['спортсменом','Спортсмен','🏅',160,3,0,16,'sport'],['тренером','Тренер','🏋️',120,1,0,20,'sport'],['ветеринаром','Ветеринар','🐾',130,2,1,24],['учёным','Учёный','🔬',150,2,1,24,'mind'],
+['инженером','Инженер','⚙️',170,2,1,22,'mind'],['переводчиком','Переводчик','🗣',120,1,0,19,'mind'],['экскурсоводом','Экскурсовод','🗺',90,1,0,18],['риелтором','Риелтор','🏘',160,2,0,20,'money']
+];
+PROFS.forEach((p,i)=>{
+  const jid='job_'+i;
+  ef(jid,'Работа · '+p[1],p[2],'neutral',{tick:{c:p[3],m:-p[4]},slot:'job',flags:['employed'],mods:{burnout:1+p[4]*.3}});
+  const tags=['career'];if(p[7])tags.push(p[7]);if(p[5])tags.push('mind');
+  ev('Стал '+p[0],p[2],'career',{age:[p[6],62],w:p[5]?7:10,tags,cond:c=>!c.e(jid)&&!c.f('retired')&&(p[5]?(c.f('graduate')||c.a('mind')):true),mod:c=>c.f('employed')?.4:1,give:[jid],fx:{m:4},cd:3,bio:'стал '+p[0]});
+  ev('Повышение · '+p[1],'📈','career',{age:[p[6],63],w:6,tags:['career'],cond:c=>c.e(jid),give:[{id:jid,mul:1.5}],fx:{m:8,c:20},cd:6,bio:'получил повышение (профессия: '+lc(p[1])+')'});
+  ev('Увольнение · '+p[1],'📉','career',{age:[p[6],62],w:3.5,tags:['career','burnout'],cond:c=>c.e(jid),rm:[jid],fx:{m:-12,c:15},cd:8,bio:'потерял работу (профессия: '+lc(p[1])+')'});
+});
+/* Страны: [acc, prep, icon, cost, mood, extraTag] */
+const LANDS=[
+['Японию','Японии','🗾',180,14],['Италию','Италии','🍕',140,12],['Францию','Франции','🥐',150,12],['Испанию','Испании','💃',130,12],['Грецию','Греции','🏛',120,11],['Турцию','Турции','🕌',90,9],
+['Египет','Египте','🐪',90,9],['Таиланд','Таиланде','🛕',110,12,'spirit'],['Индию','Индии','🕉',100,13,'spirit'],['Непал','Непале','🏔',120,14,'spirit'],['Тибет','Тибете','☸️',160,16,'spirit'],['Китай','Китае','🏮',130,11],
+['Корею','Корее','🎎',140,11],['Вьетнам','Вьетнаме','🍜',100,10],['Грузию','Грузии','🍷',80,10],['Армению','Армении','⛰',80,10],['Казахстан','Казахстане','🐎',70,8],['Узбекистан','Узбекистане','🕌',75,9],
+['Исландию','Исландии','🌋',220,15],['Норвегию','Норвегии','🏔',230,14],['Швецию','Швеции','🛷',190,12],['Финляндию','Финляндии','🎅',170,11],['Германию','Германии','🥨',150,10],['Англию','Англии','🎡',180,11],
+['Шотландию','Шотландии','🏴',170,12],['Ирландию','Ирландии','☘️',160,12],['Португалию','Португалии','🏄',130,12],['Бразилию','Бразилии','🦜',200,14],['Аргентину','Аргентине','🥩',190,13],['Мексику','Мексике','🌮',180,13],
+['Перу','Перу','🦙',210,15],['Канаду','Канаде','🍁',200,12],['США','США','🗽',220,12],['Австралию','Австралии','🦘',260,15],['Новую Зеландию','Новой Зеландии','🥝',280,16],['Марокко','Марокко','🐫',120,12]
+];
+LANDS.forEach(l=>{
+  const tags=['trip','life'];if(l[5])tags.push(l[5]);
+  ev('Поехал в '+l[0],l[2],'life',{age:[16,80],w:7,tags,cond:c=>c.s.c>=l[3],fx:{c:-l[3],m:l[4]},cd:5,bio:'побывал в '+l[1]});
+  ev('Выиграл тур в '+l[0],'🎁','life',{age:[16,80],w:1.2,tags:['trip','luck'],fx:{m:l[4]+2},cd:10,bio:'выиграл поездку в '+l[0]});
+});
+/* Покупки: [acc, icon, cost, mood, giveId?, extraTag?] */
+const ITEMS=[
+['гитару','🎸',40,8,null,'art'],['пианино','🎹',120,9,null,'art'],['велосипед','🚲',35,7,null,'body'],['мотоцикл','🏍',250,10,'moto','danger'],['машину','🚗',450,10,'car'],
+['квартиру','🏢',2500,14,'home'],['дом','🏡',4000,15,'home'],['дачу','🌳',900,10,null,'spirit'],['игровую приставку','🎮',45,8],['мощный ПК','🖥',120,9,null,'mind'],
+['новый телефон','📱',80,6],['камеру','📷',90,8,null,'art'],['телескоп','🔭',70,9,null,'mind'],['кофемашину','☕',50,6],['робот-пылесос','🤖',40,5],
+['аквариум','🐠',30,5],['картину','🖼',60,7,null,'art'],['виниловый проигрыватель','🎵',55,7,null,'art'],['самокат','🛴',25,5],['лыжи','⛷',45,7,null,'sport'],
+['сёрфборд','🏄',60,8,null,'sport'],['палатку','⛺',25,6],['лодку','🚤',300,9],['золотое кольцо','💍',90,8,null,'love'],['брендовые кроссовки','👟',35,6],
+['коллекционную фигурку','🦄',25,5],['электросамокат','🛴',55,6],['проектор','📽',70,7],['VR-шлем','🥽',60,8],['домашнюю библиотеку','📚',30,7,null,'book']
+];
+ITEMS.forEach(it=>{
+  const tags=['buy','money'];if(it[5])tags.push(it[5]);
+  ev('Купил '+it[0],it[1],'money',{age:[14,85],w:6,tags,cond:c=>c.s.c>=it[3],fx:{c:-it[3],m:it[4]},give:it[4]?[it[4]]:[],cd:6,bio:'купил '+it[0]});
+});
+/* Хобби: [instr, nom, icon, tag] */
+const HOBBIES=[
+['йогой','Йога','🧘','spirit'],['медитацией','Медитация','🪷','spirit'],['шахматами','Шахматы','♟','mind'],['покером','Покер','🃏','luck'],['бегом','Бег','🏃','sport'],['плаванием','Плавание','🏊','sport'],
+['скалолазанием','Скалолазание','🧗','sport'],['танцами','Танцы','💃','art'],['рисованием','Рисование','🎨','art'],['гончарным делом','Гончарное дело','🏺','art'],['фотографией','Фотография','📸','art'],['садоводством','Садоводство','🌱','spirit'],
+['рыбалкой','Рыбалка','🎣','spirit'],['кулинарией','Кулинария','🍳','food'],['вязанием','Вязание','🧶','life'],['астрономией','Астрономия','🌌','mind'],['программированием','Программирование','👨‍💻','mind'],['блогингом','Блогинг','📹','fame'],
+['стендапом','Стендап','🎤','fame'],['каллиграфией','Каллиграфия','🖌','art'],['икебаной','Икебана','🌸','spirit'],['пением','Пение','🎶','art'],['настолками','Настолки','🎲','social'],['карате','Карате','🥋','sport']
+];
+HOBBIES.forEach((h,i)=>{
+  const hid='hobby_'+i;
+  ef(hid,'Увлечение · '+h[1],h[2],'good',{dur:4,tick:{m:2},mods:{[h[3]]:1.5},slot:'hobby'});
+  ev('Увлёкся '+h[0],h[2],'life',{age:[8,75],w:6,tags:[h[3],'life'],give:[hid],fx:{m:4},cd:4,bio:'увлёкся '+h[0]});
+  ev('Забросил '+h[0],'🗑','life',{age:[8,80],w:3,tags:['life'],cond:c=>c.e(hid),rm:[hid],fx:{m:-2},cd:6,bio:'забросил '+h[0]});
+});
+/* Блюда */
+[['борщ','🍲'],['плов','🍛'],['пасту карбонара','🍝'],['пиццу','🍕'],['суши','🍣'],['рамен','🍜'],['том ям','🌶'],['хинкали','🥟'],['пельмени','🥟'],['шашлык','🍢'],['стейк','🥩'],['бургеры','🍔'],['салат цезарь','🥗'],['тыквенный суп','🎃'],['сырники','🥞'],['блины','🥞'],['шарлотку','🥧'],['тирамису','🍰'],['медовик','🍯'],['фо бо','🍜'],['пад тай','🍝'],['долму','🫔'],['хачапури','🧀'],['смузи','🥤']].forEach(d=>{
+  ev('Приготовил '+d[0],d[1],'life',{age:[10,85],w:6,tags:['food','life'],fx:{m:3,h:1,c:-2},cd:2,bio:'приготовил '+d[0]});
+});
+/* Встречи */
+[['философом','🦉',{m:4,k:2},['mind','spirit']],['монахом','☸️',{k:5,m:3},['spirit']],['поэтом','🪶',{m:4},['art']],['уличным музыкантом','🎻',{m:3,c:-2,k:1},['art','deed']],['попутчиком в поезде','🚆',{m:4},['social','trip']],['соседом сверху','🏢',{m:2},['social']],['барменом','🍸',{m:3},['social']],['таксистом-болтуном','🚕',{m:3},['social']],['врачом старой школы','🩺',{h:3,m:2},['health','mind']],['учителем жизни','🧓',{k:4,m:2},['spirit']],['стартапером','🚀',{m:3},['career','money']],['инвестором','📈',{c:20,m:2},['money']],['мошенником','🎭',{c:-25,m:-5},['scam','danger']],['доброй бабушкой','👵',{k:3,m:3},['spirit','deed']],['ветераном','🎖',{k:3,m:2},['spirit','will']],['путешественником','🎒',{m:4},['trip','social']],['буддистом','🪷',{k:4,m:2},['spirit']],['йогом','🧘',{k:3,m:2},['spirit','body']],['художником','🎨',{m:4},['art']],['программистом-фрилансером','💻',{m:3},['mind','career']],['спортсменом','🏅',{m:3,h:1},['sport','body']],['книжным продавцом','📚',{m:3,k:1},['book','mind']],['садовником','🌿',{k:2,m:3},['spirit']],['рыбаком','🎣',{m:3},['life','spirit']],['волонтёром','🤝',{k:3,m:2},['deed','social']],['коллекционером','🗃',{m:3},['life']],['астрологом','🔮',{m:2},['luck','spirit']],['скептиком','🤨',{m:2,k:1},['mind']],['ребёнком во дворе','🧒',{m:4,k:1},['social','deed']],['незнакомцем в кафе','☕',{m:3},['love','social']]].forEach(p=>{
+  ev('Познакомился с '+p[0],'🫱','social',{age:[10,90],w:5,tags:p[3].concat(['social']),fx:p[2],cd:3,bio:'познакомился с '+p[0]});
+});
+/* Болезни */
+[['грипп','🤒',{h:-6,m:-3},[6,90],1],['простуду','🤧',{h:-3,m:-2},[6,90],1.3],['ангину','😷',{h:-5,m:-3},[6,70],1],['отравление','🤢',{h:-5,m:-4},[6,90],1],['мигрень','🌩',{h:-3,m:-3},[12,80],1],['бессонницу','🌙',{h:-3,m:-4},[16,90],1],['гастрит','🍽',{h:-5,m:-2},[16,85],1],['аллергию','🌼',{h:-3,m:-2},[6,80],1],['бронхит','🫁',{h:-6,m:-3},[6,90],.9],['пневмонию','🏥',{h:-12,m:-6},[6,95],.7],['аппендицит','🔪',{h:-10,c:-40,m:-5},[8,60],.6],['перелом руки','🦴',{h:-8,m:-4},[6,80],.7],['растяжение','🩹',{h:-4,m:-2},[10,70],.9],['зубную боль','🦷',{h:-3,m:-4,c:-15},[6,90],1],['солнечный удар','☀️',{h:-4,m:-2},[6,85],.7],['сезонную хандру','🍂',{h:-2,m:-6},[14,90],1],['повышенное давление','🩺',{h:-6,m:-2},[42,95],1.2],['артрит','🦵',{h:-5,m:-3},[50,95],1.2],['диабет','🍬',{h:-8,m:-4},[42,90],.9],['выгорание','🔥',{h:-4,m:-12},[20,65],1],['паническую атаку','😰',{h:-3,m:-10},[14,70],.8],['кофейную зависимость','☕',{h:-2,m:1},[16,80],.8],['прострел спины','🛋',{h:-6,m:-4},[30,90],1],['укачала дорога','🚌',{h:-1,m:-2},[6,85],.8],['воспаление лёгких','🫁',{h:-11,m:-5},[40,95],.7],['ветрянку во взрослом возрасте','🤒',{h:-7,m:-5},[20,60],.4]].forEach(s=>{
+  const o={age:s[3],w:5*s[4],tags:['illness'],fx:s[2],cd:3,bio:'подхватил '+s[0]};
+  if(s[0]==='выгорание'){o.give=['burnout'];o.cond=c=>c.f('employed');o.tags=['illness','burnout'];}
+  ev('Подхватил '+s[0],s[1],'health',o);
+});
+ev('Депрессия накрыла','🌧','health',{age:[14,85],w:4,tags:['illness'],fx:{m:-14,h:-4},give:['depression'],cd:6});
+ev('Игромания затянула','🎰','health',{age:[18,70],w:2.5,tags:['vice','illness'],fx:{m:-4,c:-30},give:['gambling'],once:true});
+ev('Пристрастился к выпивке','🍺','health',{age:[16,65],w:3,tags:['vice','illness'],fx:{h:-6,m:2},give:['addicted'],once:true});
+/* Спорт */
+[['бокс','🥊'],['футбол','⚽'],['баскетбол','🏀'],['волейбол','🏐'],['теннис','🎾'],['хоккей','🏒'],['лыжи','⛷'],['сноуборд','🏂'],['сёрфинг','🏄'],['дайвинг','🤿'],['паркур','🤸'],['марафон','🏃'],['триатлон','🏊'],['кроссфит','🏋️'],['йога-челлендж','🧘'],['скалодром','🧗'],['велогонка','🚴'],['коньки','⛸'],['гребля','🚣'],['стрельба','🎯']].forEach(s=>{
+  ev('Тренировка · '+s[0],s[1],'health',{age:[10,70],w:8,tags:['sport','body'],fx:{h:3,m:3},cd:2,bio:'тренировался ('+s[0]+')'});
+  ev('Травма · '+s[0],'🩹','health',{age:[10,70],w:3,tags:['sport','danger','illness'],fx:{h:-7,m:-4},cd:4,bio:'получил травму ('+s[0]+')'});
+});
+/* Экзамены */
+[['математику','📐'],['физику','⚛️'],['химию','🧪'],['биологию','🧬'],['историю','🏛'],['географию','🗺'],['литературу','📖'],['английский','🇬🇧'],['информатику','💻'],['обществознание','👥'],['экономику','📊'],['философию','🦉'],['музыку','🎼'],['ИЗО','🎨'],['физкультуру','🏃'],['ОБЖ','🧯'],['астрономию','🌌'],['черчение','📏']].forEach(s=>{
+  ev('Сдал '+s[0],'✅','study',{age:[7,25],w:8,tags:['study','mind'],cond:SCH,fx:{m:4,k:1},cd:2,bio:'сдал '+s[0]});
+  ev('Провалил '+s[0],'❌','study',{age:[7,25],w:6,tags:['study','examfail'],cond:SCH,fx:{m:-5},cd:2,bio:'не сдал '+s[0]});
+});
+/* Книги */
+[['Мастер и Маргарита','🐈',0],['Преступление и наказание','🪓',0],['Война и мир','⚔️',0],['1984','👁',0],['Маленький принц','🌹',1],['Гарри Поттер','⚡',0],['Властелин колец','💍',0],['Дюна','🏜',0],['Сто лет одиночества','🦋',0],['Портрет Дориана Грея','🖼',0],['Три товарища','🚗',0],['Над пропастью во ржи','🌾',0],['Алхимик','🐑',1],['Сиддхартха','🪷',2],['Тибетская книга мёртвых','☸️',2],['Дао дэ цзин','🌀',2],['Дхаммапада','🛕',2],['Игра в бисер','📿',0],['Солярис','🌊',0],['Братья Карамазовы','⛪',0],['Анна Каренина','🚂',0],['Евгений Онегин','💌',0],['Шантарам','🌆',0],['Книга джунглей','🐺',0]].forEach(b=>{
+  const tags=['book','mind'];if(b[2])tags.push('spirit');
+  ev('Прочитал «'+b[0]+'»',b[1],'life',{age:[8,90],w:6,tags,fx:{m:3,k:b[2]?3:1},cd:2,bio:'прочитал «'+b[0]+'»'});
+});
+/* Фильмы */
+[['Побег из Шоушенка','⛓'],['Форрест Гамп','🏓'],['Матрица','💊'],['Интерстеллар','🌌'],['Начало','🌀'],['Крёстный отец','🌹'],['Криминальное чтиво','💼'],['Бойцовский клуб','🧼'],['Зелёная миля','🐭'],['Амели','🍮'],['Достучаться до небес','🌊'],['1+1','🤝'],['ВАЛЛ-И','🤖'],['Унесённые призраками','🐉'],['Мой сосед Тоторо','🌳'],['Весна, лето, осень, зима… и снова весна','🛕'],['Семь жизней','💗'],['Облачный атлас','☄️'],['Трасса 60','🛣'],['День сурка','⏰']].forEach(f=>{
+  const spirit=f[0].indexOf('весна')>=0;
+  ev('Посмотрел «'+f[0]+'»',f[1],'life',{age:[8,90],w:6,tags:spirit?['film','spirit']:['film','life'],fx:{m:3,k:spirit?3:0},cd:2,bio:'посмотрел «'+f[0]+'»'});
+});
+/* Переезды */
+[['Москву','🏙',60,4],['Петербург','🌉',60,5],['Казань','🕌',45,4],['Сочи','🌴',55,6],['Владивосток','🌊',60,5],['Калининград','🏰',50,5],['Новосибирск','❄️',40,2],['Екатеринбург','🏭',40,2],['Иркутск','🏔',45,4],['Мурманск','🌌',45,3],['Алтай','⛰',35,7],['Байкал','🏞',40,8],['Камчатку','🌋',90,8],['Сахалин','🐋',80,6],['Крым','🏖',45,6],['Карелию','🌲',40,7]].forEach(ct=>{
+  ev('Переехал в '+ct[0],ct[1],'life',{age:[18,70],w:4,tags:['trip','life'],cond:c=>c.s.c>=ct[2],fx:{c:-ct[2],m:ct[3]},cd:8,bio:'переехал в '+ct[0]});
+});
+/* Питомцы */
+[['кота','🐈'],['собаку','🐕'],['попугая','🦜'],['хомяка','🐹'],['рыбок','🐠'],['черепаху','🐢'],['кролика','🐇'],['хорька','🦦'],['енота','🦝'],['паука','🕷'],['змею','🐍'],['корги','🐶']].forEach((p,i)=>{
+  const pid='pet_'+i;
+  ef(pid,'Питомец · '+p[0],p[1],'good',{tick:{m:2,c:-4},flags:['pet']});
+  ev('Завёл '+p[0],p[1],'family',{age:[6,80],w:5,tags:['pet','family'],cond:c=>c.n('pet')<3,give:[pid],fx:{m:6,k:2,c:-8},cnt:['pet'],cd:5,bio:'завёл '+p[0]});
+});
+/* Инвестиции */
+[['акции','📈',80],['облигации','📜',60],['криптовалюту','₿',50],['золото','🥇',100],['вклад','🏦',70],['стартап друга','🚀',90],['NFT','🖼',30],['гараж','🚪',60],['землю','🌍',120],['индексный фонд','📊',80],['бизнес друга','🤝',100],['лотерейные билеты','🎟',10],['ставки на спорт','⚽',20],['мемкоины','🐸',15]].forEach((v,i)=>{
+  const iid='inv_'+i;
+  ef(iid,'Инвестиция · '+v[0],v[1],'neutral',{dur:2,roll:true});
+  ev('Вложился · '+v[0],v[1],'money',{age:[18,85],w:5,tags:['money','invest'],cond:c=>c.s.c>=v[2],give:[{id:iid,amt:v[2]}],fx:{m:1},cd:4,bio:'вложился в '+v[0]});
+  ev('Вышел из инвестиции · '+v[0],'💹','money',{age:[18,85],w:6,tags:['money','will'],cond:c=>c.e(iid),rm:[iid],dyn:c=>{const inst=c.inst(iid);return{c:Math.round((inst?inst.amt:v[2])*1.25),m:3};},cd:4,bio:'вовремя вышел из инвестиции ('+v[0]+')'});
+});
+/* Кухни */
+[['итальянском','🍝',18,5],['японском','🍣',25,6],['грузинском','🧀',14,6],['мексиканском','🌮',13,5],['индийском','🍛',12,5],['тайском','🌶',14,5],['китайском','🥡',11,4],['корейском','🥢',15,5],['французском','🥐',28,6],['турецком','🥙',10,4],['вьетнамском','🍜',11,5],['узбекском','🍢',10,5],['армянском','🍖',13,5],['ливанском','🧆',15,5],['испанском','🥘',18,5],['греческом','🫒',14,5],['американском','🍔',12,4],['веганском','🥗',16,4]].forEach(r=>{
+  ev('Ужин в '+r[0]+' ресторане',r[1],'life',{age:[14,85],w:5,tags:['food','life'],cond:c=>c.s.c>=r[2],fx:{c:-r[2],m:r[3]},cd:2,bio:'ужинал в '+r[0]+' ресторане'});
+});
+/* Концерты */
+[['рок-концерт','🎸',12,6],['джазовый вечер','🎷',10,5],['классический концерт','🎻',14,5],['техно-рейв','🎛',13,6],['хип-хоп фестиваль','🎤',15,6],['поп-концерт','🎶',14,5],['метал-концерт','🤘',12,6],['инди-гиг','🌿',8,5],['фолк-фестиваль','🪕',8,5],['регги-вечер','🌴',9,5],['блюзовый вечер','🎺',10,5],['панк-сходку','🧷',7,5],['эмбиент-сессию','🌌',9,6],['оперу','🎭',20,6],['хор монахов','☸️',6,7],['барабаны тайко','🥁',11,6]].forEach(cn=>{
+  const spirit=cn[0]==='хор монахов';
+  ev('Сходил на '+cn[0],cn[1],'social',{age:[12,85],w:5,tags:spirit?['concert','spirit']:['concert','social'],cond:c=>c.s.c>=cn[2],fx:{c:-cn[2],m:cn[3],k:spirit?4:0},cd:3,bio:'сходил на '+cn[0]});
+});
+/* Добрые дела */
+[['помог бабушке с сумками','👵',{k:4,m:2}],['сдал кровь','🩸',{k:5,h:-1}],['перевёл приюту','🐕',{k:4,c:-5}],['посадил дерево','🌳',{k:5,m:2}],['убрал мусор в парке','🧹',{k:4,m:2}],['вернул кошелёк владельцу','👛',{k:6,m:3}],['записался в доноры','🦴',{k:8}],['приютил котёнка с улицы','🐈',{k:5,m:4}],['оплатил чужой кофе','☕',{k:3,c:-3}],['помог туристу с картой','🗺',{k:2,m:2}],['научил ребёнка плавать','🏊',{k:4,m:3}],['простил старого врага','🕊',{k:7,m:4}],['тайно помог другу','🤫',{k:6,c:-10}],['отдал место в автобусе','🚌',{k:2,m:1}]].forEach(d=>{
+  ev(d[0].charAt(0).toUpperCase()+d[0].slice(1),'💚','social',{age:[8,90],w:5,tags:['deed','social'],fx:d[1],cd:2,bio:d[0]});
+});
+/* Пороки */
+[['сорвался на близкого','😠',{k:-5,m:-3}],['соврал на работе','🤥',{k:-4,m:-1}],['прогулял работу','🛋',{m:3,k:-2,c:-5}],['объелся фастфудом','🍟',{h:-3,m:2}],['залип в ленте до утра','📱',{h:-2,m:-3}],['проиграл в казино','🎰',{c:-40,m:-5}],['напился на вечеринке','🍻',{h:-4,m:4,k:-2}],['выкурил первую сигарету','🚬',{h:-3,m:1}],['посплетничал','🗣',{k:-3,m:1}],['украл мелочь в магазине','🪙',{k:-6,c:2}],['подрался в баре','👊',{h:-7,k:-3,m:-2}],['проехал без билета','🚌',{k:-2,c:1}],['кинул друга на деньги','💸',{k:-8,c:20,m:-3}],['троллил в интернете','👹',{k:-4,m:2}]].forEach(v=>{
+  const o={age:[12,80],w:4.5,tags:['vice'],fx:v[1],cd:2,bio:v[0]};
+  if(v[0].indexOf('сигарету')>=0){o.give=['smoking'];o.once=true;o.age=[12,30];}
+  if(v[0].indexOf('казино')>=0){o.tags=['vice','luck'];o.mod=c=>c.f('gambler')?2:1;}
+  ev(v[0].charAt(0).toUpperCase()+v[0].slice(1),v[1]&&'😈','danger',o);
+});
+/* Сны */
+[['океан','🌊',{m:3,k:1}],['полёт','🕊',{m:4}],['монастырь','🛕',{k:3,m:2}],['умершего родственника','🕯',{k:2,m:-2}],['погоню','😨',{m:-3}],['экзамен','😰',{m:-2}],['чистый свет','✨',{k:4,m:2}],['гору','🏔',{k:2,m:1}],['цветущий сад','🌸',{m:3}],['пустоту','🕳',{k:5}],['будду','☸️',{k:6,m:3}],['поезд','🚂',{m:2}],['детство','🧸',{m:3}],['змею','🐍',{k:-1,m:-2}],['дождь','🌧',{m:2}],['зеркало','🪞',{k:2}]].forEach(d=>{
+  const tags=['dream','spirit'];const o={age:[6,95],w:4,tags,fx:d[1],cd:2,bio:'увидел во сне '+d[0]};
+  if(d[0]==='будду'){o.w=1;o.mod=c=>c.f('meditating')?3:1;}
+  if(d[0]==='экзамен')o.cond=SCH;
+  ev('Приснился '+d[0],d[1],'spirit',o);
+});
+/* Праздники */
+[['Отметил Новый год','🎄',{m:6,c:-10},[6,95]],['Отпраздновал день рождения','🎂',{m:5,c:-5},[7,95]],['Гулял на свадьбе друга','💒',{m:4,c:-8},[18,70]],['Сходил на фестиваль огней','🏮',{m:5,c:-6},[12,85]],['Отметил день города','🎆',{m:3},[10,90]],['Встретил первомай','🌷',{m:3},[8,90]],['Провёл День Победы','🎖',{m:3,k:2},[10,95]],['Отметил хэллоуин','🎃',{m:3,c:-3},[12,60]],['Провёл 14 февраля вдвоём','💘',{m:6,c:-8},[14,80]],['Провёл 14 февраля в одиночестве','🖤',{m:-4},[16,80]],['Съездил на ретрит выходного дня','🧘',{k:4,m:3,c:-8},[16,80]],['Отметил фестиваль холи','🎨',{m:5,c:-5},[12,70]],['Любовался сакурой','🌸',{m:5},[10,90]],['Встретил рассвет нового года','🌅',{m:5,k:2},[10,95]]].forEach(h=>{
+  const o={age:h[3],w:6,tags:['holiday','life'],fx:h[2],cd:3,bio:lc(h[0])};
+  if(h[0].indexOf('вдвоём')>=0)o.cond=c=>c.f('partner');
+  if(h[0].indexOf('одиночестве')>=0)o.cond=c=>!c.f('partner');
+  ev(h[0],h[1],'life',o);
+});
+/* Новости */
+[['космос','🚀',{m:2},['mind']],['открытие храма','🛕',{k:2,m:1},['spirit']],['пандемию','🦠',{m:-4,h:-1},['illness']],['футбол','⚽',{m:2},['sport']],['выборы','🗳',{m:-1},[]],['научный прорыв','🔬',{m:2},['mind']],['искусство','🖼',{m:2},['art']],['криптовалюты','₿',{m:1},['money']],['экологию','🌍',{k:1},['spirit']],['рекорд долголетия','🐢',{m:2},['health']],['войну','🕊',{m:-5,k:-1},[]],['НЛО','🛸',{m:2},['luck']],['археологию','🏺',{m:2},['mind']],['океан','🌊',{m:1},[]],['вулкан','🌋',{m:1},[]],['искусственный интеллект','🤖',{m:1},['mind']],['спорт','🏅',{m:1},['sport']],['моду','👗',{m:1},['fame']],['кино','🎬',{m:1},['film']],['погоду','☔',{m:-1},[]]].forEach(n=>{
+  ev('Прочитал новость про '+n[0],n[1],'life',{age:[10,95],w:4,tags:['news'].concat(n[3]),fx:n[2],cd:2,bio:'читал новости про '+n[0]});
+});
+/* Мелочи жизни */
+[['Увидел радугу','🌈',{m:4}],['Попал под ливень','🌧',{m:-2,h:-1}],['Встретил рассвет','🌅',{m:4,k:1}],['Проводил закат','🌇',{m:3}],['Услышал пение птиц','🐦',{m:2}],['Застрял в пробке','🚗',{m:-3}],['Потерял ключи','🔑',{m:-3,c:-2}],['Нашёл 500 рублей','💵',{c:1,m:2},['luck']],['Получил комплимент','😊',{m:4},['social']],['Уступили место','🚌',{m:2}],['Наступил в лужу','💦',{m:-2}],['Застрял в лифте с незнакомцем','🛗',{m:-2}],['Увидел падающую звезду','🌠',{m:4,k:1},['luck']],['Обнял друга','🤗',{m:4},['social']],['Выспался','😴',{h:3,m:2}],['Гулял под снегом','❄️',{m:3}],['Кормил уток','🦆',{m:3,k:1},['deed']],['Услышал любимую песню','🎧',{m:3}],['Сделал селфи на память','🤳',{m:2}],['Написал старому другу','💌',{m:3,k:1},['social']]].forEach(s=>{
+  ev(s[0],s[1],'life',{age:[6,95],w:5,tags:(s[3]||[]).concat(['life']),fx:s[2],cd:2,bio:lc(s[0])});
+});
+/* Практики */
+ev('Попробовал медитацию','🧘','spirit',{age:[12,85],w:7,tags:['spirit','practice'],fx:{k:4,m:3},give:['meditation'],once:true});
+ev('Сходил в монастырь','🛕','spirit',{age:[12,90],w:5,tags:['spirit','practice'],fx:{k:5,m:4},cd:4});
+ev('Поговорил с монахом','☸️','spirit',{age:[12,90],w:5,tags:['spirit','practice'],fx:{k:5,m:2},cd:3});
+ev('День полного молчания','🤫','spirit',{age:[14,85],w:4,tags:['spirit','will'],fx:{k:4,m:2},cd:3});
+ev('Практиковал благодарность','🙏','spirit',{age:[10,95],w:5,tags:['spirit','practice'],fx:{m:4,k:2},cd:2});
+ev('Простил себя','🕊','spirit',{age:[14,90],w:4,tags:['spirit'],fx:{k:5,m:5},cd:4});
+ev('Цифровой детокс','📵','spirit',{age:[12,85],w:5,tags:['spirit','will'],fx:{m:3,h:2},cd:2});
+ev('Випассана: десять дней','🪷','spirit',{age:[18,80],w:4,tags:['spirit','practice'],fx:{k:8},give:['retreat'],cd:5});
+ev('Читал сутры утром','📿','spirit',{age:[12,90],w:5,tags:['spirit','book','mind'],fx:{k:4,m:1},cd:2});
+ev('Крутил молитвенный барабан','🌀','spirit',{age:[10,90],w:4,tags:['spirit'],fx:{k:3,m:1},cd:3});
+ev('Зажёг благовония','🕯','spirit',{age:[12,90],w:5,tags:['spirit'],fx:{m:2,k:1},cd:2});
+ev('Слушал мантры','🎶','spirit',{age:[10,90],w:5,tags:['spirit','practice'],fx:{m:3,k:2},cd:2});
+ev('Помогал в монастыре','🧹','spirit',{age:[14,85],w:4,tags:['spirit','deed'],fx:{k:6,c:-5,m:3},cd:4});
+ev('Практиковал осознанность','🌿','spirit',{age:[12,90],w:6,tags:['spirit','practice'],fx:{m:2,k:2},give:['mindful'],cd:3});
+ev('Холодный душ по утрам','🚿','health',{age:[12,70],w:5,tags:['body','will'],fx:{h:3,m:2},cd:2});
+ev('Час цигун в парке','🌬','spirit',{age:[16,95],w:5,tags:['spirit','body'],fx:{h:2,k:3,m:2},cd:2});
+
+const DECK_N=EVENTS.length;
+
+/* ============================== ACHIEVEMENTS ============================== */
+const ACH=[
+ {id:'first',n:'Первый шаг',ic:'🐣',d:'Пережить первое событие',c:g=>g.log.length>=1},
+ {id:'love',n:'Первая любовь',ic:'💘',d:'Встретить первую любовь',c:g=>g.flags.has('hadlove')},
+ {id:'grad',n:'Выпускник',ic:'🎓',d:'Закончить институт',c:g=>g.flags.has('graduate')},
+ {id:'vet',n:'Служивый',ic:'🪖',d:'Отслужить',c:g=>g.flags.has('veteran')},
+ {id:'parent',n:'Родитель',ic:'🍼',d:'Родить ребёнка',c:g=>(g.cnt.kids||0)>=1},
+ {id:'family',n:'Семьянин',ic:'👨‍👩‍👧',d:'Двое и больше детей',c:g=>(g.cnt.kids||0)>=2},
+ {id:'rich',n:'Магнат',ic:'💰',d:'Капитал 2М на пике',c:g=>g.maxCash>=2000},
+ {id:'tycoon',n:'Богач',ic:'🤑',d:'Капитал 5М на пике',c:g=>g.maxCash>=5000},
+ {id:'light',n:'Просветлённый',ic:'☸️',d:'Карма +80',c:g=>g.karma>=80},
+ {id:'dark',n:'Тёмная карма',ic:'🌑',d:'Карма −60',c:g=>g.karma<=-60},
+ {id:'elder',n:'Долгожитель',ic:'🐢',d:'Дожить до 85',c:g=>g.age>=85},
+ {id:'century',n:'Век живи',ic:'🌳',d:'Дожить до 95',c:g=>g.age>=95},
+ {id:'trip',n:'Путешественник',ic:'🧳',d:'6 поездок',c:g=>(g.cnt.trip||0)>=6},
+ {id:'book',n:'Книжный червь',ic:'📚',d:'8 книг',c:g=>(g.cnt.book||0)>=8},
+ {id:'sport',n:'Атлет',ic:'🏅',d:'10 тренировок',c:g=>(g.cnt.sport||0)>=10},
+ {id:'food',n:'Гурман',ic:'🍽',d:'8 гастрономий',c:g=>(g.cnt.food||0)>=8},
+ {id:'music',n:'Меломан',ic:'🎧',d:'6 концертов',c:g=>(g.cnt.concert||0)>=6},
+ {id:'social',n:'Друг людей',ic:'🤝',d:'12 встреч',c:g=>(g.cnt.social||0)>=12},
+ {id:'kind',n:'Добряк',ic:'😇',d:'10 добрых дел',c:g=>(g.cnt.deed||0)>=10},
+ {id:'edge',n:'На волоске',ic:'🩸',d:'Выжить с ❤️<8',c:g=>g.flags.has('survived_edge')},
+ {id:'dodge',n:'Танцующий со смертью',ic:'💀',d:'Обойти 3 карты смерти',c:g=>(g.cnt.dodgedDeath||0)>=3},
+ {id:'zen',n:'Дзен-мастер',ic:'🧘',d:'8 лет медитации',c:g=>(g.cnt.medYears||0)>=8},
+ {id:'full',n:'Хозяин жизни',ic:'🏡',d:'Дом, работа и любовь разом',c:g=>g.flags.has('homeowner')&&g.flags.has('employed')&&g.flags.has('partner')},
+ {id:'heart',n:'Сердцеед',ic:'💞',d:'5 событий любви',c:g=>(g.cnt.love||0)>=5},
+ {id:'samsara',n:'Сансара пройдена',ic:'🌀',d:'Прожить жизнь на «Сансаре»',c:g=>g.finished&&g.diff.id==='hard'}
 ];
 
-/* --- Спавн событий на треках --- */
-const cards = []; // {x, track, ev, w, h}
-let spawnTimer = 0;
-let speed = 2; // пикселей за кадр, растёт с возрастом
+/* ============================== GAME STATE ============================== */
+const GAP=2.15,HREQ=18.8,FOV=52;
+let W=innerWidth,H=innerHeight,aspect=W/H,halfW=9,spawnX=11,killX=-11,playerX=-5,travel=16;
+const laneY=i=>(3-i)*GAP;
+let G=null,C=null,deck=[];
+const CNT0=()=>({kids:0,pet:0,dodgedDeath:0,medYears:0,survived:0});
+function newCtx(){
+  C={f:f=>G.flags.has(f),e:id=>G.effs.some(x=>x.def.id===id),a:k=>G.abil.includes(k),n:k=>G.cnt[k]||0,
+     inst:id=>G.effs.find(x=>x.def.id===id),
+     s:{get h(){return G.hp;},get m(){return G.mood;},get c(){return G.cash;},get k(){return G.karma;}},
+     get age(){return G.age;}};
+}
+function rebuildFlags(){
+  G.flags=new Set(G.pflags);
+  G.effs.forEach(x=>(x.def.flags||[]).forEach(f=>G.flags.add(f)));
+}
+const BADTAGS=['danger','illness','death','vice','examfail','scam'];
+function weightOf(e){
+  let w=e.w;
+  for(const t of e.tags){w*=G.abMult[t]||1;if(BADTAGS.includes(t)){w*=G.diff.bad;break;}}
+  for(const x of G.effs){const m=x.def.mods;if(m)for(const t of e.tags)if(m[t])w*=m[t];}
+  if(e.mod)w*=e.mod(C);
+  return Math.max(.02,w);
+}
+function rebuildDeck(){
+  if(!G)return;
+  deck=EVENTS.filter(e=>G.age>=e.age[0]&&G.age<=e.age[1]&&!(e.once&&G.done.has(e.id))&&(G.cd.get(e.id)||0)<=G.age&&(!e.cond||e.cond(C)));
+}
+function pickEvent(){
+  if(!deck.length)return null;
+  let tot=0;const ws=deck.map(e=>{const w=weightOf(e);tot+=w;return w;});
+  let r=Math.random()*tot;
+  for(let i=0;i<deck.length;i++){r-=ws[i];if(r<=0)return deck[i];}
+  return deck[deck.length-1];
+}
+function score(e){const f=e.fx||{};return(f.h||0)+(f.m||0)+(f.k||0)*1.2+(f.c||0)/40+(e.star?6:0)+(e.death?-8:0);}
+function applyFx(fx){
+  if(!fx)return;
+  if(fx.h)G.hp=clamp(G.hp+fx.h,0,100);
+  if(fx.m)G.mood=clamp(G.mood+fx.m,0,100);
+  if(fx.c){G.cash+=fx.c;if(G.cash>G.maxCash)G.maxCash=G.cash;}
+  if(fx.k)G.karma=clamp(G.karma+fx.k,-100,100);
+}
+function addEffect(g){
+  const id=typeof g==='string'?g:g.id;const def=EFFS[id];if(!def)return;
+  (def.cures||[]).forEach(cid=>removeEffect(cid,true));
+  if(def.slot)G.effs=G.effs.filter(x=>x.def.slot!==def.slot);
+  const ex=G.effs.find(x=>x.def.id===id);
+  if(ex){ex.left=def.dur;if(g.mul)ex.mul=g.mul;if(g.amt)ex.amt=g.amt;}
+  else G.effs.push({def,left:def.dur,mul:g.mul||1,amt:g.amt||0});
+  rebuildFlags();renderChips();rebuildDeck();
+}
+function removeEffect(id,silent){
+  const i=G.effs.findIndex(x=>x.def.id===id);
+  if(i>=0){G.effs.splice(i,1);rebuildFlags();renderChips();rebuildDeck();}
+}
+function expireEffect(x){
+  const d=x.def;
+  if(d.roll){
+    const win=Math.random()<(.5+(G.abil.includes('luck')?.12:0)+(G.abil.includes('mind')?.06:0));
+    const mult=win?1.4+rnd(1.2):.15+rnd(.45);
+    const gain=Math.round(x.amt*mult);
+    applyFx({c:gain,m:win?5:-6});
+    toast(win?'📈':'📉',d.name+(win?' выросла!':' сгорела'),{c:gain},win?'good':'bad');
+    sfxGood(win?4:0);if(!win)sfxBad();
+  }else if(d.onEndRoll){
+    if(Math.random()<d.onEndRoll.deathP*(G.abil.includes('body')?.75:1)*G.diff.fatal){G.lastDamage=d.onEndRoll.cause;startDeath(d.onEndRoll.cause);return;}
+    const w=d.onEndRoll.win;toast(w.ic,w.t,w.fx,'good');applyFx(w.fx);sfxBell();
+  }else if(d.onEnd){
+    toast(d.onEnd.ic||d.ic,d.onEnd.t,d.onEnd.fx,'spirit');applyFx(d.onEnd.fx);
+    (d.onEnd.give||[]).forEach(gg=>addEffect(gg));
+  }
+}
+function yearTick(){
+  const a=G.age;
+  for(let i=G.effs.length-1;i>=0;i--){
+    const x=G.effs[i];const t=x.def.tick;
+    applyFx({h:(t.h||0),m:(t.m||0),c:Math.round((t.c||0)*x.mul),k:(t.k||0)});
+    if(x.def.id==='meditation')G.cnt.medYears++;
+    x.left--;
+    if(x.left<=0){G.effs.splice(i,1);expireEffect(x);if(G.state!=='play')return;}
+  }
+  rebuildFlags();renderChips();
+  if(a>=18)applyFx({c:-(22+(G.flags.has('parent')?10:0)+(G.flags.has('homeowner')?4:14))});
+  if(a>45)applyFx({h:-(a-45)*.085*G.diff.drain});
+  applyFx({m:G.mood>50?-.8:.8,k:G.karma>0?-.6:.6});
+  if(G.mood<15)applyFx({h:-2});
+  if(G.cash<-150&&!G.effs.some(x=>x.def.id==='debt')){addEffect('debt');toast('🕳','Долги давят',{},'bad');}
+  if(G.cash>60&&G.effs.some(x=>x.def.id==='debt')){removeEffect('debt');toast('✅','Долги закрыты',{m:5},'good');applyFx({m:5});}
+  if(G.hp<8)G.pflags.add('near_edge');
+  if(G.hp>25&&G.pflags.has('near_edge'))G.pflags.add('survived_edge');
+  /* milestones */
+  MILES.forEach(m=>{
+    if(a===m.age&&!G.mfired.has(m.key)&&(!m.cond||m.cond(C))&&Math.random()<(m.p==null?1:m.p)){
+      G.mfired.add(m.key);G.queue.push({ev:m.ev,until:a+2});
+    }
+  });
+  if(a===7){G.pflags.add('school');toast('🏫','Пошёл в школу',{m:4},'spirit');applyFx({m:4});}
+  if(a===17){G.pflags.delete('school');}
+  if(a===63&&!G.flags.has('retired')){doRetire();}
+  if(a===18||a===35||a===55)toast('⏩','Время ускоряется',{},'spirit');
+  if(a%10===0)sfxDecade();
+  if(a>=80){
+    const p=(a-80)*.013*(G.abil.includes('body')?.8:1)*(G.abil.includes('luck')?.8:1)*G.diff.nat;
+    if(a>=96||Math.random()<p){startDeath('глубокая старость',true);return;}
+  }
+  if(G.hp<=0){startDeath(G.lastDamage||'здоровье иссякло');return;}
+  rebuildDeck();checkAch();updateStage();
+}
+function doRetire(){
+  G.effs=G.effs.filter(x=>x.def.slot!=='job');
+  addEffect('pension');toast('🌅','Пенсия. Глава закрыта',{m:5},'spirit');applyFx({m:5});
+}
+function fatalP(e){
+  let p=e.death.p||.5;
+  p*=G.diff.fatal;
+  if(G.abil.includes('luck'))p-=.12;
+  if(G.abil.includes('sense'))p-=.08;
+  if(G.abil.includes('body'))p-=.06;
+  if(G.flags.has('smoking'))p*=1.25;
+  return clamp(p,.06,.95);
+}
+function collect(card){
+  if(G.state!=='play')return;
+  const e=card.ev;card.state='collect';card.ct=0;card.hit=true;
+  G.bgPulse=.55;G.bgPulseC=hx(CATS[e.cat].c);
+  let fx=Object.assign({},e.fx);
+  if(e.dyn)Object.assign(fx,e.dyn(C));
+  let title=e.t,ic=e.ic,val=score(e),gained=[];
+  if(e.death){
+    if(Math.random()<fatalP(e)){G.lastDamage=e.death.gentle?'тихий уход во сне':e.t;startDeath(G.lastDamage,!!e.death.gentle);return;}
+    fx={h:-30,m:-12};addEffect('hospital');title=e.t+' — чудом выжил';val=-8;G.cnt.survived++;
+    toast('🫀',title,fx,'bad');sfxBad();shake(.4);dmgFlash();
+  }else if(e.roll){
+    const ok=Math.random()<e.roll.p(C);const br=ok?e.roll.win:e.roll.lose;
+    fx=br.fx||{};title=br.t;ic=br.ic||e.ic;val=score({fx});
+    (br.set||[]).forEach(f=>G.pflags.add(f));
+    (br.give||[]).forEach(g=>{addEffect(g);gained.push(EFFS[typeof g==='string'?g:g.id]);});
+    toast(ic,title,fx,ok?'good':'bad');ok?sfxGood(2):sfxBad();if(!ok){shake(.25);dmgFlash();}
+  }else if(e.special==='quitjob'||e.special==='quitjob2'){
+    G.effs=G.effs.filter(x=>x.def.slot!=='job');rebuildFlags();renderChips();
+    toast(ic,title,fx,val>=3?'good':val<=-3?'bad':'spirit');sfxGood(1);
+  }else if(e.special==='retire'){doRetire();}
+  else{
+    toast(ic,title,fx,val>=3?'good':val<=-3?'bad':e.cat==='spirit'?'spirit':'good');
+    if(val>=3)sfxGood(Object.keys(CATS).indexOf(e.cat));else if(val<=-3){sfxBad();shake(.25);dmgFlash();}else sfxGood(5);
+    if(fx.c&&fx.c>=50)sfxCoin();
+  }
+  applyFx(fx);
+  (e.set||[]).forEach(f=>G.pflags.add(f));
+  (e.unset||[]).forEach(f=>G.pflags.delete(f));
+  (e.rm||[]).forEach(id=>removeEffect(id));
+  (e.give||[]).forEach(g=>{addEffect(g);const d=EFFS[typeof g==='string'?g:g.id];if(d)gained.push(d);});
+  if(e.once)G.done.add(e.id);
+  G.cd.set(e.id,G.age+(e.cd||2));
+  G.cnt[e.cat]=(G.cnt[e.cat]||0)+1;
+  e.tags.forEach(t=>G.cnt[t]=(G.cnt[t]||0)+1);
+  (e.cnt||[]).forEach(k=>G.cnt[k]=(G.cnt[k]||0)+1);
+  G.log.push({age:G.age,t:e.t,bio:e.bio||lc(e.t),score:Math.abs(fx.h||0)+Math.abs(fx.m||0)+Math.abs(fx.k||0)+Math.abs(fx.c||0)/40+(e.star?6:0),star:e.star,cat:e.cat});
+  floatFx(fx);
+  burst(playerX,G.py,hx(CATS[e.cat].c),e.star?40:24);
+  rebuildFlags();rebuildDeck();checkAch();
+  if(G.hp<=0){G.lastDamage=e.t;startDeath('подорванное здоровье');}
+}
+function startDeath(cause,gentle){
+  if(G.state!=='play')return;
+  G.state='dying';G.cause=cause;G.deathT=0;G.gentle=!!gentle;
+  burst(playerX,G.py,{r:1,g:.97,b:.9},70,9);
+  if(gentle){sfxGong(.3);flashScreen(.5,'#f6efff');}
+  else{sfxGong(.55);flashScreen(.85,'#fff');shake(.7);}
+  $('btnPause').textContent='⏸';
+}
+function finishRun(){
+  G.finished=true;G.state='end';checkAch();
+  buildEnd();showScreen('scrEnd');
+}
+function checkAch(){
+  ACH.forEach(a=>{
+    if(!G.unlocked.has(a.id)&&a.c(G)){
+      G.unlocked.add(a.id);
+      if(G.state==='play'){toast('🏆','Достижение: '+a.n,{},'ach');sfxBell();}
+      const col=store.get('irl_ach',[]);if(!col.includes(a.id)){col.push(a.id);store.set('irl_ach',col);}
+    }
+  });
+}
+/* milestones */
+let MILES=[];
+function buildMiles(){
+  MILES=[
+    {key:'love',age:14,ev:EV_LOVE,p:.9},
+    {key:'ege',age:17,ev:EV_EGE},
+    {key:'army',age:18,ev:EV_ARMY,p:.95},
+    {key:'inst',age:18,ev:EV_INST,p:.9},
+    {key:'wed',age:24,ev:EV_WED,p:.8},
+    {key:'cr27',age:27,ev:EV_CR27},
+    {key:'mort',age:30,ev:EV_MORT,p:.8},
+    {key:'cr40',age:42,ev:EV_CR40},
+    {key:'mara',age:29,ev:EV_MARA,p:.5},
+    {key:'grand',age:58,ev:EV_GRAND,p:.9},
+    {key:'mem',age:66,ev:EV_MEM,p:.9},
+    {key:'pand',age:34,ev:EV_PAND,p:.6}
+  ];
+}
 
-function spawnCard(){
-  const p = player;
-  const eligible = EVENTS.filter(e=>{
-    if(p.age < e.minAge || p.age > e.maxAge) return false;
-    if(e.once && p.flags[e.id]) return false;
-    if(e.cond && !e.cond(p.stats)) return false;
+/* ============================== BIOGRAPHY ============================== */
+const STAGES=[
+  {n:'Детство',r:[6,13],fl:'Годы текли тихо, как вода под мостом.'},
+  {n:'Юность',r:[14,21],fl:'Юность промчалась одним смазанным огнём.'},
+  {n:'Молодость',r:[22,35],fl:'Строились планы, которые жизнь потом перепишет.'},
+  {n:'Зрелость',r:[36,55],fl:'Дни складывались в узор — не сразу заметный.'},
+  {n:'Закат',r:[56,96],fl:'Время стало густым и прозрачным, как вечерний свет.'}
+];
+function stageOf(a){return a<=13?0:a<=21?1:a<=35?2:a<=55?3:4;}
+function buildBio(){
+  const name=G.name,abn=G.abil.map(id=>ABILS.find(a=>a.id===id).n.toLowerCase()).join(', ');
+  const diffFl={easy:'Мир был к нему мягок.',norm:'Мир не делал скидок.',hard:'Сансара не знала пощады.'}[G.diff.id];
+  const html=[],plain=[];
+  const intro=`«${name}» вошёл в эту жизнь с дарами: ${abn}. ${diffFl}`;
+  html.push(`<p>${intro}</p>`);plain.push(intro);
+  STAGES.forEach(st=>{
+    let es=G.log.filter(l=>l.age>=st.r[0]&&l.age<=st.r[1]);
+    if(!es.length)return;
+    es=es.filter(l=>l.score>=5||l.star).sort((a,b)=>b.score-a.score).slice(0,7).sort((a,b)=>a.age-b.age);
+    if(!es.length){html.push(`<h4>${st.n} · ${st.r[0]}–${st.r[1]}</h4><p>${st.fl}</p>`);plain.push(st.n+': '+st.fl);return;}
+    const s=es.map(l=>`<span class="yr">в ${l.age}</span> — ${l.bio}`).join('; ')+'.';
+    html.push(`<h4>${st.n} · ${st.r[0]}–${st.r[1]}</h4><p>${s}</p>`);
+    plain.push(st.n.toUpperCase()+': '+es.map(l=>`в ${l.age} — ${l.bio}`).join('; ')+'.');
+  });
+  const kt=G.karma>=50?0:G.karma<=-40?2:1, mt=G.mood>=65?0:G.mood<=35?2:1;
+  const verdicts=[
+    ['Уходил легко и светло: карма чиста, сердце полно. Редкая жизнь.','Не всё было гладко, но совесть чиста. Этого достаточно.','Мир был тяжёл, но он не озлобился. Тихий подвиг.'],
+    ['Обычная жизнь, прожитая счастливо. Возможно, это и есть мастерство.','Жизнь как жизнь: потери, находки, немного смысла посередине.','Много усталости и мало света. Но он дошёл до конца — уже что-то.'],
+    ['Счастье было, но куплено дорого. Карма помнит каждую сделку.','Он брал больше, чем отдавал. Мир вернул счёт в конце.','Тяжёлая жизнь и тяжёлые следы. Сансара предложит ещё один круг.']
+  ];
+  const v=verdicts[kt][mt];
+  const extras=[];
+  if(G.maxCash>=1000)extras.push('Капитал на пике: '+fmtCash(G.maxCash)+' ₽');
+  if((G.cnt.kids||0)>0)extras.push('После него остались дети ('+G.cnt.kids+')');
+  if((G.cnt.love||0)>=3)extras.push('Сердце знало любовь не раз');
+  if((G.cnt.trip||0)>=5)extras.push('Чемодан так и не убран до конца');
+  const cause=`Жизнь завершилась в ${G.age} ${plural(G.age,'год','года','лет')}: ${G.cause}.`;
+  html.push(`<h4>Итог</h4><p>${cause} ${v}</p>`);plain.push('ИТОГ: '+cause+' '+v);
+  if(extras.length){html.push(`<p>${extras.join('. ')}.</p>`);plain.push(extras.join('. ')+'.');}
+  const dom=['spirit','money','love','mind','body','career','art','social'].sort((a,b)=>(G.cnt[b]||0)-(G.cnt[a]||0))[0];
+  const epit={
+    spirit:'«Всё приходит и уходит. Он научился отпускать.»',
+    money:'«Он знал цену всему — и почти научился не путать её со смыслом.»',
+    love:'«Его главной валютой были люди.»',
+    mind:'«Он так и не перестал задавать вопросы.»',
+    body:'«Тело несло его далеко — и всегда возвращало домой.»',
+    career:'«Он строил, пока хватало сил. Потом просто смотрел.»',
+    art:'«Он оставил после себя больше красоты, чем нашёл.»',
+    social:'«Двери его дома редко закрывались.»'
+  }[dom]||'«Он был здесь. Этого достаточно.»';
+  html.push(`<blockquote>${epit}</blockquote>`);plain.push(epit);
+  const unlockedNames=ACH.filter(a=>G.unlocked.has(a.id)).map(a=>a.ic+' '+a.n).join(' · ');
+  if(unlockedNames)plain.push('Достижения: '+unlockedNames);
+  return{html:html.join(''),plain:[`IRL — биография. ${name}, ${G.age} ${plural(G.age,'год','года','лет')}.`,'',...plain].join('\n')};
+}
+
+/* ============================== AUDIO (buddhist synth) ============================== */
+let AC=null,master,musicG,sfxG,noiseBuf,muted=store.get('irl_mute',false);
+let nextBowl=0,nextPluck=0,nextOm=0;
+const PENTA=[261.63,293.66,329.63,392,440,523.25],BOWLROOTS=[130.81,146.83,164.81,196,220];
+function initAudio(){
+  if(AC)return;
+  try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+  master=AC.createGain();master.gain.value=muted?0:1;
+  const comp=AC.createDynamicsCompressor();master.connect(comp);comp.connect(AC.destination);
+  musicG=AC.createGain();musicG.gain.value=.8;musicG.connect(master);
+  sfxG=AC.createGain();sfxG.gain.value=.9;sfxG.connect(master);
+  noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);
+  const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  /* drone */
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=320;lp.connect(musicG);
+  [[65.41,'triangle',.035],[98,'sine',.022],[65.9,'sine',.018]].forEach(o=>{
+    const os=AC.createOscillator();os.type=o[1];os.frequency.value=o[0];
+    const g=AC.createGain();g.gain.value=o[2];os.connect(g);g.connect(lp);os.start();
+    const lfo=AC.createOscillator();lfo.frequency.value=rnd(.05,.09);
+    const lg=AC.createGain();lg.gain.value=o[2]*.35;lfo.connect(lg);lg.connect(g.gain);lfo.start();
+  });
+  /* wind */
+  const ws=AC.createBufferSource();ws.buffer=noiseBuf;ws.loop=true;
+  const wf=AC.createBiquadFilter();wf.type='lowpass';wf.frequency.value=480;wf.Q.value=.4;
+  const wg=AC.createGain();wg.gain.value=.014;
+  ws.connect(wf);wf.connect(wg);wg.connect(musicG);ws.start();
+  const wl=AC.createOscillator();wl.frequency.value=.05;const wlg=AC.createGain();wlg.gain.value=.008;
+  wl.connect(wlg);wlg.connect(wg.gain);wl.start();
+  nextBowl=AC.currentTime+1;nextPluck=AC.currentTime+7;nextOm=AC.currentTime+18;
+}
+function bowl(f,dur,g,dest){
+  if(!AC)return;const t=AC.currentTime;
+  [[1,1],[2.71,.42],[5.42,.2],[8.93,.09]].forEach((p,i)=>{
+    const o=AC.createOscillator();o.type='sine';o.frequency.value=f*p[0]*(1+rnd(-.002,.002));
+    const gn=AC.createGain();gn.gain.setValueAtTime(0,t);
+    gn.gain.linearRampToValueAtTime(g*p[1],t+.02);
+    gn.gain.exponentialRampToValueAtTime(.0001,t+dur*(1-i*.13));
+    o.connect(gn);gn.connect(dest||musicG);o.start(t);o.stop(t+dur+.1);
+  });
+  const n=AC.createBufferSource();n.buffer=noiseBuf;
+  const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f*2;bp.Q.value=5;
+  const ng=AC.createGain();ng.gain.setValueAtTime(g*.5,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.08);
+  n.connect(bp);bp.connect(ng);ng.connect(dest||musicG);n.start(t);n.stop(t+.1);
+}
+function omSwell(){
+  if(!AC)return;const t=AC.currentTime;
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;
+  const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=520;bp.Q.value=1.4;
+  const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+2.5);
+  g.gain.setValueAtTime(.05,t+3.5);g.gain.linearRampToValueAtTime(0,t+7.5);
+  lp.connect(bp);bp.connect(g);g.connect(musicG);
+  [-6,0,6].forEach(dt=>{
+    const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=65.4;o.detune.value=dt;
+    o.connect(lp);o.start(t);o.stop(t+8);
+  });
+}
+function pluckSeq(){
+  if(!AC)return;const t=AC.currentTime;const n=ri(3,5);
+  for(let i=0;i<n;i++){
+    const f=pick(PENTA);const o=AC.createOscillator();o.type='sine';o.frequency.value=f;
+    const o2=AC.createOscillator();o2.type='sine';o2.frequency.value=f*2;
+    const g=AC.createGain();const st=t+i*.45;
+    g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.05,st+.01);g.gain.exponentialRampToValueAtTime(.0001,st+1.3);
+    const g2=AC.createGain();g2.gain.value=.25;
+    o.connect(g);o2.connect(g2);g2.connect(g);g.connect(musicG);
+    o.start(st);o.stop(st+1.4);o2.start(st);o2.stop(st+1.4);
+  }
+}
+function audioTick(){
+  if(!AC||AC.state!=='running')return;
+  const t=AC.currentTime;
+  if(t>nextBowl){bowl(pick(BOWLROOTS),rnd(8,12),.2);nextBowl=t+rnd(9,17);}
+  if(t>nextPluck){pluckSeq();nextPluck=t+rnd(16,26);}
+  if(t>nextOm){omSwell();nextOm=t+rnd(28,42);}
+}
+function toggleMute(){
+  muted=!muted;store.set('irl_mute',muted);
+  if(AC)master.gain.setTargetAtTime(muted?0:1,AC.currentTime,.05);
+  $('btnSound').textContent=muted?'🔇':'🔊';
+  $('btnSound').classList.toggle('off',muted);
+}
+function sfxGuard(){return AC&&!muted;}
+function sfxGood(idx){
+  if(!sfxGuard())return;const t=AC.currentTime,f=PENTA[idx%6];
+  [[f,.1],[f*1.5,.06]].forEach(p=>{
+    const o=AC.createOscillator();o.type='sine';o.frequency.value=p[0];
+    const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p[1],t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.55);
+    o.connect(g);g.connect(sfxG);o.start(t);o.stop(t+.6);
+  });
+}
+function sfxBad(){
+  if(!sfxGuard())return;const t=AC.currentTime;
+  const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=98;
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=220;
+  const g=AC.createGain();g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.0001,t+.4);
+  o.connect(lp);lp.connect(g);g.connect(sfxG);o.start(t);o.stop(t+.45);
+  const n=AC.createBufferSource();n.buffer=noiseBuf;
+  const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=160;
+  const ng=AC.createGain();ng.gain.setValueAtTime(.22,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.22);
+  n.connect(f);f.connect(ng);ng.connect(sfxG);n.start(t);n.stop(t+.25);
+}
+function sfxCoin(){
+  if(!sfxGuard())return;const t=AC.currentTime;
+  [0,.07].forEach(d=>{
+    const o=AC.createOscillator();o.type='sine';o.frequency.value=1567;
+    const g=AC.createGain();g.gain.setValueAtTime(.07,t+d);g.gain.exponentialRampToValueAtTime(.0001,t+d+.1);
+    o.connect(g);g.connect(sfxG);o.start(t+d);o.stop(t+d+.12);
+  });
+}
+function sfxWhoosh(){
+  if(!sfxGuard())return;const t=AC.currentTime;
+  const n=AC.createBufferSource();n.buffer=noiseBuf;
+  const bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.5;
+  bp.frequency.setValueAtTime(400,t);bp.frequency.exponentialRampToValueAtTime(1400,t+.15);
+  const g=AC.createGain();g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);
+  n.connect(bp);bp.connect(g);g.connect(sfxG);n.start(t);n.stop(t+.2);
+}
+function sfxBell(){
+  if(!sfxGuard())return;
+  [660,880,1100].forEach((f,i)=>setTimeout(()=>{if(sfxGuard())bowl(f,2,.1,sfxG);},i*90));
+}
+function sfxGong(g){if(!sfxGuard())return;bowl(65.4,14,g,sfxG);}
+function sfxClick(){
+  if(!sfxGuard())return;const t=AC.currentTime;
+  const n=AC.createBufferSource();n.buffer=noiseBuf;
+  const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=3;
+  const g=AC.createGain();g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);
+  n.connect(bp);bp.connect(g);g.connect(sfxG);n.start(t);n.stop(t+.06);
+}
+function sfxDecade(){
+  if(!sfxGuard())return;const t=AC.currentTime;
+  const o=AC.createOscillator();o.type='sine';o.frequency.value=1046;
+  const g=AC.createGain();g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.0001,t+.15);
+  o.connect(g);g.connect(sfxG);o.start(t);o.stop(t+.18);
+}
+function duckMusic(d){if(AC)musicG.gain.setTargetAtTime(d?.25:.8,AC.currentTime,.3);}
+
+/* ============================== VISUAL LAYER ============================== */
+let R3=null,ctx2d=null,cam;
+const cur={T:hx('#33245e'),M:hx('#b0529f'),B:hx('#ff9e64'),S:hx('#ffd9a0')};
+let sunPos={x:.72,y:.30},starsCur=0,aurCur=.25;
+const STAGEPAL=[
+  {T:'#33245e',M:'#b0529f',B:'#ff9e64',S:'#ffd9a0',sx:.72,sy:.30,st:0,au:.25},
+  {T:'#170f3d',M:'#6d2fae',B:'#ff4d8d',S:'#ff7ab8',sx:.78,sy:.26,st:.15,au:.5},
+  {T:'#0e1b45',M:'#2f5fd0',B:'#22d3ee',S:'#9fe8ff',sx:.80,sy:.30,st:.05,au:.45},
+  {T:'#071e26',M:'#0f6e6a',B:'#ffb020',S:'#ffd27a',sx:.75,sy:.28,st:.1,au:.3},
+  {T:'#1a1030',M:'#5d3a86',B:'#d98a9e',S:'#f2e6ff',sx:.70,sy:.34,st:.8,au:.2}
+];
+let cards=[],P=[],DUST=[],TRAIL=[],STREAKS=[];
+const texCache=new Map();
+let cardPool=[],trailSprites=[],burstGeo,burstPos,burstCol,dustGeo,dustPos,playerGrp,playerCore,playerRing,playerGlow,laneMeshes=[],laneNums=[],bgUni,glowTex,streakMat;
+let ghostT=0,trailT=0;
+function radialCanvas(){
+  const cv=document.createElement('canvas');cv.width=cv.height=128;
+  const c=cv.getContext('2d');
+  const g=c.createRadialGradient(64,64,2,64,64,62);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');
+  c.fillStyle=g;c.fillRect(0,0,128,128);return cv;
+}
+function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function hintList(e){
+  const f=e.fx||{};const arr=[];
+  if(f.h)arr.push(['❤️',f.h,Math.abs(f.h)]);
+  if(f.m)arr.push(['😊',f.m,Math.abs(f.m)]);
+  if(f.c)arr.push(['💰',f.c,Math.abs(f.c)/40]);
+  if(f.k)arr.push(['☸️',f.k,Math.abs(f.k)*1.2]);
+  arr.sort((a,b)=>b[2]-a[2]);
+  return arr.slice(0,3);
+}
+function drawCardCanvas(e){
+  const cv=document.createElement('canvas');cv.width=384;cv.height=208;
+  const c=cv.getContext('2d');
+  const cc=hx(CATS[e.cat].c);
+  const top=mixc(cc,hx('#141031'),.78),bot=mixc(cc,hx('#0d0a22'),.55);
+  const g=c.createLinearGradient(0,0,0,208);
+  g.addColorStop(0,css(top));g.addColorStop(1,css(bot));
+  roundRect(c,4,4,376,200,20);c.fillStyle=g;c.fill();
+  c.lineWidth=e.death?4:2.5;
+  c.strokeStyle=e.death?'rgba(239,233,220,.95)':css(cc,.9);
+  if(e.death){c.shadowColor='rgba(255,59,48,.9)';c.shadowBlur=16;}
+  roundRect(c,4,4,376,200,20);c.stroke();c.shadowBlur=0;
+  c.fillStyle=e.death?'#ff3b30':css(cc,.95);
+  roundRect(c,4,4,7,200,3);c.fill();
+  c.font='700 11px Manrope, Arial';c.textAlign='right';c.textBaseline='middle';
+  c.fillStyle=e.death?'rgba(255,120,110,.9)':css(cc,.85);
+  c.fillText(e.death?'☠ СМЕРТЬ':CATS[e.cat].n.toUpperCase(),366,22);
+  c.textAlign='left';
+  c.font='42px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  c.fillText(e.ic,22,66);
+  c.font='800 21px Manrope, Arial';c.fillStyle='#f4f0ff';
+  const words=e.t.split(' ');let line='',lines=[];
+  for(const w of words){
+    const test=line?line+' '+w:w;
+    if(c.measureText(test).width>268&&line){lines.push(line);line=w;}else line=test;
+    if(lines.length===2)break;
+  }
+  if(lines.length<2&&line)lines.push(line);
+  if(lines.length>2)lines=lines.slice(0,2);
+  if(lines.length===2&&c.measureText(lines[1]).width>268){lines[1]=lines[1].slice(0,24)+'…';}
+  const ty=lines.length>1?48:58;
+  lines.forEach((l,i)=>c.fillText(l,88,ty+i*27));
+  if(e.death){c.font='700 14px Manrope, Arial';c.fillStyle='#ff8a80';c.fillText('может убить — уйди с пути',88,116);}
+  if(e.roll){c.font='700 13px Manrope, Arial';c.fillStyle='rgba(255,209,102,.85)';c.fillText('исход неизвестен…',88,116);}
+  let hx0=88;
+  c.font='700 17px "JetBrains Mono", monospace';
+  hintList(e).forEach(h=>{
+    const txt=h[0]+(h[1]>0?'+':'−')+Math.abs(h[1]>=100?Math.round(h[1]/100)/10:h[1]);
+    c.fillStyle=h[1]>0?'#3ddc84':'#ff5a5f';
+    c.fillText(txt,hx0,176);hx0+=c.measureText(txt).width+16;
+  });
+  if(e.death){c.fillStyle='#ff5a5f';c.fillText('☠ риск',88,176);}
+  if(e.star){c.font='18px Arial';c.fillStyle='#ffd166';c.fillText('✦',24,176);}
+  return cv;
+}
+function getTex(e){
+  if(texCache.has(e.id)){const t=texCache.get(e.id);texCache.delete(e.id);texCache.set(e.id,t);return t;}
+  const t=new THREE.CanvasTexture(drawCardCanvas(e));
+  t.minFilter=THREE.LinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;
+  texCache.set(e.id,t);
+  if(texCache.size>140){const k=texCache.keys().next().value;texCache.get(k).dispose();texCache.delete(k);}
+  return t;
+}
+function laneCanvas(){
+  const cv=document.createElement('canvas');cv.width=256;cv.height=16;
+  const c=cv.getContext('2d');
+  const g=c.createLinearGradient(0,0,256,0);
+  g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.12,'rgba(255,255,255,.9)');g.addColorStop(.88,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');
+  c.fillStyle=g;
+  for(let x=8;x<256;x+=34)c.fillRect(x,6,18,4);
+  return cv;
+}
+function numSprite(txt){
+  const cv=document.createElement('canvas');cv.width=cv.height=64;
+  const c=cv.getContext('2d');c.font='700 34px Unbounded, Arial';c.textAlign='center';c.textBaseline='middle';
+  c.fillStyle='rgba(242,237,255,.85)';c.fillText(txt,32,34);
+  const t=new THREE.CanvasTexture(cv);t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;
+  const m=new THREE.SpriteMaterial({map:t,transparent:true,opacity:.3,depthWrite:false});
+  const s=new THREE.Sprite(m);s.scale.set(.8,.8,1);return s;
+}
+function initThree(){
+  if(typeof THREE==='undefined')return false;
+  let renderer;
+  try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(e){return false;}
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  renderer.setSize(W,H);
+  $('stage').appendChild(renderer.domElement);
+  const scene=new THREE.Scene();
+  scene.fog=new THREE.Fog(0x0b0820,20,46);
+  cam=new THREE.PerspectiveCamera(FOV,aspect,.1,120);
+  /* bg quad */
+  bgUni={cT:{value:new THREE.Color()},cM:{value:new THREE.Color()},cB:{value:new THREE.Color()},
+    uSunC:{value:new THREE.Color()},uPulseC:{value:new THREE.Color(1,1,1)},
+    uT:{value:0},uAsp:{value:aspect},uStars:{value:0},uAur:{value:.3},uPulse:{value:0},uSun:{value:new THREE.Vector2(.72,.3)}};
+  const bgMat=new THREE.ShaderMaterial({
+    uniforms:bgUni,depthWrite:false,depthTest:false,
+    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.9999,1.0);}',
+    fragmentShader:`precision mediump float;varying vec2 vUv;
+uniform float uT,uAsp,uStars,uAur,uPulse;uniform vec3 cT,cM,cB,uSunC,uPulseC;uniform vec2 uSun;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+void main(){
+vec3 col=mix(cB,cM,smoothstep(0.0,0.55,vUv.y));
+col=mix(col,cT,smoothstep(0.5,1.0,vUv.y));
+float w=sin(vUv.x*6.0+uT*0.22+sin(vUv.x*11.0-uT*0.15)*1.3);
+float band=smoothstep(0.55,0.95,w)*smoothstep(0.32,0.62,vUv.y)*(1.0-smoothstep(0.72,0.98,vUv.y));
+col+=uAur*band*mix(cM,vec3(0.35,0.95,0.8),0.55)*0.4;
+float w2=sin(vUv.x*4.0-uT*0.17+2.0+sin(vUv.x*9.0+uT*0.1)*1.1);
+float band2=smoothstep(0.6,0.97,w2)*smoothstep(0.45,0.75,vUv.y)*(1.0-smoothstep(0.8,1.0,vUv.y));
+col+=uAur*band2*mix(cM,vec3(1.0,0.45,0.75),0.5)*0.25;
+vec2 sp=(vUv-uSun)*vec2(uAsp,1.0);float d=dot(sp,sp);
+col+=uSunC*(0.5*exp(-d*26.0)+0.16*exp(-d*5.0));
+vec2 g=floor(vUv*vec2(170.0*uAsp,95.0));float h=hash(g);
+float star=step(0.9965,h)*uStars*smoothstep(0.4,0.75,vUv.y);
+col+=star*(0.55+0.45*sin(uT*2.0+h*40.0))*vec3(0.85,0.9,1.0);
+col=mix(col,uPulseC,uPulse*0.20);
+col+=(hash(vUv*vec2(1613.0,1021.0)+fract(uT))-0.5)*0.035;
+gl_FragColor=vec4(col,1.0);}`
+  });
+  const bg=new THREE.Mesh(new THREE.PlaneGeometry(2,2),bgMat);
+  bg.frustumCulled=false;bg.renderOrder=-10;scene.add(bg);
+  /* lanes */
+  const lt=new THREE.CanvasTexture(laneCanvas());
+  lt.wrapS=THREE.RepeatWrapping;lt.minFilter=THREE.LinearFilter;lt.generateMipmaps=false;
+  const lg=new THREE.PlaneGeometry(1,.1);
+  for(let i=0;i<7;i++){
+    const m=new THREE.MeshBasicMaterial({map:lt.clone(),transparent:true,opacity:.32,color:0x7f74c9,depthWrite:false});
+    m.map.wrapS=THREE.RepeatWrapping;m.map.needsUpdate=true;
+    const mesh=new THREE.Mesh(lg,m);mesh.position.set(0,laneY(i),-.25);mesh.renderOrder=0;
+    scene.add(mesh);laneMeshes.push(mesh);
+    const ns=numSprite(['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ','Ⅶ'][i]);
+    ns.position.set(0,laneY(i),.1);scene.add(ns);laneNums.push(ns);
+  }
+  glowTex=new THREE.CanvasTexture(radialCanvas());glowTex.minFilter=THREE.LinearFilter;glowTex.generateMipmaps=false;
+  /* card pool */
+  const cg=new THREE.PlaneGeometry(3.55,1.92);
+  for(let i=0;i<44;i++){
+    const mat=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false});
+    const mesh=new THREE.Mesh(cg,mat);mesh.visible=false;mesh.renderOrder=2;
+    const gm=new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:.2,depthWrite:false,blending:THREE.AdditiveBlending});
+    const glow=new THREE.Sprite(gm);glow.scale.set(4.6,2.7,1);glow.position.z=-.05;glow.visible=false;glow.renderOrder=1;
+    mesh.add(glow);scene.add(mesh);
+    cardPool.push({mesh,glow,free:true});
+  }
+  /* player */
+  playerGrp=new THREE.Group();
+  playerCore=new THREE.Mesh(new THREE.SphereGeometry(.4,24,18),new THREE.MeshStandardMaterial({color:0xfff3d8,emissive:0xffb020,emissiveIntensity:.85,roughness:.35,metalness:.55}));
+  playerGrp.add(playerCore);
+  playerGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffc860,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));
+  playerGlow.scale.set(2.7,2.7,1);playerGrp.add(playerGlow);
+  playerRing=new THREE.Mesh(new THREE.RingGeometry(.52,.62,40),new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+  playerRing.position.z=-.1;playerGrp.add(playerRing);
+  const pl=new THREE.PointLight(0xffcf90,1.1,11);playerGrp.add(pl);
+  scene.add(playerGrp);
+  scene.add(new THREE.AmbientLight(0x9a8fd0,.75));
+  /* trail sprites */
+  for(let i=0;i<26;i++){
+    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffb85c,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
+    s.visible=false;scene.add(s);trailSprites.push(s);
+  }
+  /* burst particles */
+  burstGeo=new THREE.BufferGeometry();
+  burstPos=new Float32Array(300*3);burstCol=new Float32Array(300*3);
+  for(let i=0;i<300;i++)burstPos[i*3+1]=-999;
+  burstGeo.setAttribute('position',new THREE.BufferAttribute(burstPos,3));
+  burstGeo.setAttribute('color',new THREE.BufferAttribute(burstCol,3));
+  const burstPts=new THREE.Points(burstGeo,new THREE.PointsMaterial({size:.22,vertexColors:true,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending,map:glowTex}));
+  burstPts.frustumCulled=false;scene.add(burstPts);
+  /* dust */
+  dustGeo=new THREE.BufferGeometry();dustPos=new Float32Array(160*3);
+  dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
+  const dustPts=new THREE.Points(dustGeo,new THREE.PointsMaterial({size:.1,color:0xcfc6ff,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending}));
+  dustPts.frustumCulled=false;scene.add(dustPts);
+  /* streaks */
+  streakMat=new THREE.MeshBasicMaterial({color:0xcfe6ff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
+  const sg=new THREE.PlaneGeometry(1,.03);
+  for(let i=0;i<18;i++){
+    const m=new THREE.Mesh(sg,streakMat);m.visible=false;m.renderOrder=3;scene.add(m);
+    STREAKS.push({mesh:m,x:rnd(-10,10),y:rnd(-8.5,8.5),len:rnd(2,5)});
+  }
+  R3={renderer,scene};
+  return true;
+}
+function init2D(){
+  const cv=document.createElement('canvas');
+  cv.width=W*Math.min(devicePixelRatio||1,2);cv.height=H*Math.min(devicePixelRatio||1,2);
+  cv.style.width=W+'px';cv.style.height=H+'px';
+  $('stage').appendChild(cv);ctx2d=cv.getContext('2d');
+  $('glfail').style.display='block';
+}
+function initDust(){
+  DUST=[];
+  for(let i=0;i<160;i++)DUST.push({x:rnd(-14,14),y:rnd(-9,9),z:rnd(-5,-1),v:rnd(.15,.5),a:rnd(.15,.45)});
+}
+function burst(x,y,col,n,spd){
+  spd=spd||6;
+  for(let i=0;i<n;i++){
+    if(P.length>=290)P.shift();
+    const a=rnd(Math.PI*2),s=rnd(.3,1)*spd;
+    P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,max:rnd(.5,1),c:col});
+  }
+}
+function spawnCard(forceEv,ghost){
+  const order=[0,1,2,3,4,5,6].sort(()=>Math.random()-.5);
+  for(const lane of order){
+    if(cards.some(c=>c.lane===lane&&c.x>spawnX-4.8&&c.state!=='collect'))continue;
+    const e=forceEv||pickEvent();
+    if(!e)return false;
+    if(e.death&&cards.some(c=>c.ev.death&&Math.abs(c.lane-lane)<=1&&c.x>playerX+2&&c.state!=='collect'))continue;
+    const card={ev:e,lane,x:spawnX,state:ghost?'ghost':'fly',ct:0,hit:false,passed:false,phase:rnd(6.28),pool:null};
+    if(R3){
+      const p=cardPool.find(pp=>pp.free);
+      if(!p)return false;
+      p.free=false;card.pool=p;
+      p.mesh.material.map=getTex(e);p.mesh.material.opacity=ghost?.4:1;p.mesh.material.needsUpdate=true;
+      p.mesh.visible=true;p.glow.visible=true;
+      let gc=hx(CATS[e.cat].c);
+      if(!ghost&&G&&G.abil.includes('sense')){const s=score(e);gc=s>1?hx('#3ddc84'):s<-1?hx('#ff3b30'):gc;}
+      p.glow.material.color.setRGB(gc.r,gc.g,gc.b);
+      p.glow.material.opacity=e.death?.5:ghost?.1:.22;
+    }
+    cards.push(card);
     return true;
+  }
+  return false;
+}
+function releaseCard(i){
+  const c=cards[i];
+  if(c.pool){c.pool.free=true;c.pool.mesh.visible=false;c.pool.glow.visible=false;}
+  cards.splice(i,1);
+}
+function clearCards(){for(let i=cards.length-1;i>=0;i--)releaseCard(i);}
+function computeLayout(){
+  W=innerWidth;H=innerHeight;aspect=W/H;
+  const tan=Math.tan(FOV/2*Math.PI/180);
+  const z=(HREQ/2)/tan;
+  halfW=z*tan*aspect;
+  spawnX=halfW+2.2;killX=-halfW-2.2;playerX=-halfW*.6;travel=spawnX-playerX;
+  if(R3){
+    R3.renderer.setSize(W,H);
+    cam.aspect=aspect;cam.updateProjectionMatrix();
+    cam.position.set(0,-.9,z);cam.lookAt(0,.35,0);
+    cam.userData={z};
+    laneMeshes.forEach(m=>{m.scale.x=halfW*2+10;m.material.map.repeat.x=(halfW*2+10)/4;});
+    laneNums.forEach((s,i)=>{s.position.x=-halfW+.55;});
+    bgUni.uAsp.value=aspect;
+    R3.scene.fog.near=z+3;R3.scene.fog.far=z+30;
+  }
+  if(ctx2d){
+    const dpr=Math.min(devicePixelRatio||1,2);
+    ctx2d.canvas.width=W*dpr;ctx2d.canvas.height=H*dpr;
+    ctx2d.canvas.style.width=W+'px';ctx2d.canvas.style.height=H+'px';
+    ctx2d.setTransform(dpr,0,0,dpr,0,0);
+  }
+}
+const sx=x=>(x+halfW)/(2*halfW)*W;
+const sy=y=>(0.5-y/HREQ)*H;
+function render3D(t,dt,ups){
+  const u=bgUni;
+  u.cT.value.setRGB(cur.T.r,cur.T.g,cur.T.b);
+  u.cM.value.setRGB(cur.M.r,cur.M.g,cur.M.b);
+  u.cB.value.setRGB(cur.B.r,cur.B.g,cur.B.b);
+  u.uSunC.value.setRGB(cur.S.r,cur.S.g,cur.S.b);
+  u.uSun.value.set(sunPos.x,sunPos.y);
+  u.uT.value=t;u.uStars.value=starsCur;u.uAur.value=aurCur;
+  u.uPulse.value=G?G.bgPulse:0;
+  if(G)u.uPulseC.value.setRGB(G.bgPulseC.r,G.bgPulseC.g,G.bgPulseC.b);
+  R3.scene.fog.color.setRGB(cur.T.r*.7,cur.T.g*.7,cur.T.b*.7);
+  laneMeshes.forEach((m,i)=>{
+    m.material.map.offset.x-=ups*dt*.02;
+    const active=G&&G.state!=='title'&&G.state!=='setup'&&Math.round(3-G.py/GAP)===i;
+    m.material.opacity=lerp(m.material.opacity,active?.85:.3,dt*6);
+    const tc=active?cur.B:{r:.5,g:.45,b:.79};
+    m.material.color.r=lerp(m.material.color.r,tc.r,dt*4);
+    m.material.color.g=lerp(m.material.color.g,tc.g,dt*4);
+    m.material.color.b=lerp(m.material.color.b,tc.b,dt*4);
   });
-  if(eligible.length===0) return;
-  // взвешенный выбор
-  const total = eligible.reduce((s,e)=>s+e.prob,0);
-  let r = Math.random()*total;
-  let chosen = eligible[0];
-  for(const e of eligible){ r-=e.prob; if(r<=0){chosen=e;break;} }
-  const track = Math.floor(Math.random()*TRACKS);
-  const w = 220, h = 70;
-  cards.push({x: gc.width + 20, track, ev: chosen, w, h, passed:false});
-}
-
-/* --- Ввод --- */
-const keys = {};
-addEventListener('keydown', e=>{
-  keys[e.code]=true;
-  if(e.code==='ArrowUp'){ player.track = Math.max(0, player.track-1); e.preventDefault(); }
-  if(e.code==='ArrowDown'){ player.track = Math.min(TRACKS-1, player.track+1); e.preventDefault(); }
-  if(e.code==='Space' || e.code==='Enter'){ handleChoice(); e.preventDefault(); }
-  if(!audioCtx) initAudio();
-});
-addEventListener('keyup', e=>{ keys[e.code]=false; });
-
-function handleChoice(){
-  // если открыто сообщение — закрываем
-  const msg = document.getElementById('msg');
-  if(msg.style.display==='block'){ msg.style.display='none'; return; }
-  // если экран конца — рестарт
-  const end = document.getElementById('end');
-  if(end.style.display==='block'){ location.reload(); return; }
-  // иначе — старт
-  if(!started){ started=true; initAudio(); }
-}
-
-/* --- Сообщения --- */
-function showMsg(title, body, cb){
-  const m = document.getElementById('msg');
-  document.getElementById('msgTitle').textContent = title;
-  document.getElementById('msgBody').innerHTML = body;
-  m.style.display='block';
-  m.onclick = ()=>{ m.style.display='none'; if(cb)cb(); };
-  document.getElementById('msgBtn').onclick = ()=>{ m.style.display='none'; if(cb)cb(); };
-}
-
-/* --- Применение эффекта --- */
-function applyEffect(ev){
-  const s = player.stats;
-  for(const k in ev.effect){
-    s[k] = Math.max(0, Math.min(100, s[k] + ev.effect[k]));
-    if(k==='money') s[k] = Math.max(-500, s[k] + ev.effect[k]);
-  }
-  player.flags[ev.id] = true;
-  if(ev.bio) player.bio.push({age:Math.floor(player.age), text:ev.bio.replace('{f:}', femaleSuffix()).replace('{f:}','')});
-  if(ev.ach) player.achievements.add(ev.ach);
-  if(ev.death && s.health<=20){ die(ev.text); }
-}
-function femaleSuffix(){
-  // упрощённо — считаем пол случайным при старте
-  return player.flags.female ? 'а' : '';
-}
-
-/* --- Смерть --- */
-function die(reason){
-  player.alive = false;
-  showEnd(reason);
-}
-function showEnd(reason){
-  const end = document.getElementById('end');
-  const w = document.getElementById('endWrap');
-  const p = player;
-  let html = `<h1>IRL</h1>`;
-  html += `<p style="text-align:center;font-size:18px">${p.name} прожил{f:} ${Math.floor(p.age)} лет.</p>`;
-  html += `<p style="text-align:center;font-style:italic">Причина: ${reason}</p>`;
-  html += `<h2>Биография</h2><div class="bio">`;
-  if(p.bio.length===0) html += `<p>Жизнь прошла тихо, без ярких событий...</p>`;
-  else p.bio.forEach(b=>{ html += `<p><b>${b.age} лет</b> — ${b.text.replace('{f:}', femaleSuffix()).replace('{f:}','')}</p>`; });
-  html += `</div>`;
-  html += `<h2>Достижения (${p.achievements.size})</h2><div>`;
-  if(p.achievements.size===0) html += `<p style="font-style:italic">Ни одного...</p>`;
-  else p.achievements.forEach(a=>{ html += `<span class="ach">🏆 ${a}</span>`; });
-  html += `</div>`;
-  html += `<h2>Финальные показатели</h2><p>❤ ${Math.floor(p.stats.health)} · ☺ ${Math.floor(p.stats.happy)} · 💰 ${Math.floor(p.stats.money)} · 🧠 ${Math.floor(p.stats.int)} · 💪 ${Math.floor(p.stats.str)} · 🍀 ${Math.floor(p.stats.luck)}</p>`;
-  html += `<button onclick="location.reload()">Прожить ещё раз</button>`;
-  html = html.replace(/\{f:\}/g, femaleSuffix()).replace(/\{f:\}/g, '');
-  w.innerHTML = html;
-  end.style.display='block';
-}
-
-/* --- HUD --- */
-function updateHUD(){
-  const s = player.stats;
-  document.getElementById('age').textContent = Math.floor(player.age);
-  document.getElementById('era').textContent = eraName(player.age);
-  ['Health','Happy','Money','Int','Str','Luck'].forEach(k=>{
-    const key = k.toLowerCase();
-    const v = key==='money' ? Math.max(0,Math.min(1000,s[key])) : s[key];
-    const max = key==='money' ? 1000 : 100;
-    document.getElementById('v'+k).textContent = Math.floor(s[key]);
-    document.getElementById('b'+k).style.width = (v/max*100)+'%';
-  });
-}
-
-/* --- Рендер --- */
-let started = false;
-let lastTime = performance.now();
-let ageAcc = 0;
-
-function trackY(t){
-  const margin = 100;
-  const h = gc.height - margin*2;
-  return margin + (t/(TRACKS-1))*h;
-}
-
-function draw(){
-  const now = performance.now();
-  const dt = Math.min(50, now-lastTime); lastTime = now;
-
-  // фон
-  lerpPal();
-  gl.uniform1f(uT, now*0.001);
-  gl.uniform3fv(uC1, currentPal[0]);
-  gl.uniform3fv(uC2, currentPal[1]);
-  gl.uniform3fv(uC3, currentPal[2]);
-  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-
-  // игра
-  ctx.clearRect(0,0,gc.width,gc.height);
-
-  if(!started){
-    ctx.fillStyle='rgba(0,0,0,0.5)';
-    ctx.fillRect(0,0,gc.width,gc.height);
-    ctx.fillStyle='#f5d76e';
-    ctx.font='bold 80px Georgia';
-    ctx.textAlign='center';
-    ctx.fillText('IRL', gc.width/2, gc.height/2 - 40);
-    ctx.font='22px Georgia';
-    ctx.fillStyle='#eee';
-    ctx.fillText('нажми Space чтобы начать', gc.width/2, gc.height/2 + 20);
-    ctx.font='16px Georgia';
-    ctx.fillText('↑ ↓ — менять трек · Space — подтверждать', gc.width/2, gc.height/2 + 60);
-    ctx.fillText(`Ты — ${player.name}. Проживи свою жизнь.`, gc.width/2, gc.height/2 + 90);
-    requestAnimationFrame(draw);
-    return;
-  }
-
-  if(!player.alive){ requestAnimationFrame(draw); return; }
-
-  // рост возраста и скорости
-  ageAcc += dt;
-  const secsPerYear = Math.max(2, 8 - player.age*0.05); // с возрастом быстрее
-  if(ageAcc > secsPerYear*1000){
-    ageAcc = 0;
-    player.age += 1;
-    setPalette(eraPalette(player.age));
-    // естественное старение
-    if(player.age>50) player.stats.health = Math.max(0, player.stats.health - 1);
-    if(player.age>70) player.stats.health = Math.max(0, player.stats.health - 2);
-    // смерть от старости
-    if(player.age>90 && Math.random()<0.15) die('старость');
-    else if(player.age>100) die('долголетие');
-  }
-  speed = 2 + player.age*0.15;
-
-  // спавн карточек
-  spawnTimer += dt;
-  const spawnInterval = Math.max(400, 1800 - player.age*15);
-  if(spawnTimer > spawnInterval){ spawnTimer = 0; spawnCard(); }
-
-  // треки (линии)
-  ctx.strokeStyle = 'rgba(245,215,110,0.25)';
-  ctx.lineWidth = 1;
-  for(let t=0;t<TRACKS;t++){
-    const y = trackY(t);
-    ctx.beginPath();
-    ctx.moveTo(0,y); ctx.lineTo(gc.width,y);
-    ctx.stroke();
-  }
-
-  // карточки событий
-  for(let i=cards.length-1;i>=0;i--){
-    const c = cards[i];
-    c.x -= speed;
-    const y = trackY(c.track);
-    // подсветка если игрок на том же треке и карточка близко
-    const px = 180;
-    const near = Math.abs(c.x - px) < c.w/2 + 30;
-    const sameTrack = c.track === player.track;
-    if(near && sameTrack && !c.passed){
-      ctx.fillStyle='rgba(245,215,110,0.25)';
-      ctx.fillRect(c.x-c.w/2, y-c.h/2, c.w, c.h);
-      // выбор
-      if(Math.abs(c.x - px) < 20 && !c.chosen){
-        c.chosen = true;
-        c.passed = true;
-        applyEffect(c.ev);
-        showMsg(c.ev.text, describeEffect(c.ev.effect), ()=>{});
-        if(!player.alive) return;
+  cards.forEach(c=>{
+    if(!c.pool)return;
+    const m=c.pool.mesh;
+    const bob=Math.sin(t*2+c.phase)*.05;
+    if(c.state==='collect'){
+      const k=Math.min(1,c.ct);
+      m.position.set(lerp(c.x,playerX,k),lerp(laneY(c.lane),G.py,k),.1+k*.4);
+      m.scale.setScalar(1-k*.85);
+      m.material.opacity=1-k;
+      c.pool.glow.material.opacity=(1-k)*.4;
+    }else{
+      m.position.set(c.x,laneY(c.lane)+bob,0);
+      m.scale.setScalar(1);
+      m.rotation.z=Math.sin(t*1.5+c.phase)*.015;
+      if(c.ev.death&&c.state!=='ghost'){
+        c.pool.glow.material.opacity=.35+.3*Math.sin(t*6);
+        c.pool.glow.scale.set(4.6+.5*Math.sin(t*6),2.7+.3*Math.sin(t*6),1);
       }
     }
-    // отрисовка карточки
-    ctx.fillStyle = near&&sameTrack ? 'rgba(245,215,110,0.9)' : 'rgba(40,40,60,0.85)';
-    ctx.strokeStyle = near&&sameTrack ? '#f5d76e' : '#555';
-    ctx.lineWidth = 2;
-    roundRect(ctx, c.x-c.w/2, y-c.h/2, c.w, c.h, 10, true, true);
-    ctx.fillStyle = near&&sameTrack ? '#000' : '#eee';
-    ctx.font = 'bold 15px Georgia';
-    ctx.textAlign = 'center';
-    wrapText(ctx, c.ev.text, c.x, y-c.h/2+22, c.w-20, 18);
-    if(c.x < -c.w) cards.splice(i,1);
+  });
+  const showPlayer=G&&G.state!=='title'&&G.state!=='setup';
+  playerGrp.visible=showPlayer;
+  if(showPlayer){
+    playerGrp.position.set(playerX,G.py,.55);
+    const mv=G.targetY-G.py;
+    playerCore.scale.set(1-Math.min(.25,Math.abs(mv)*.06),1+Math.min(.3,Math.abs(mv)*.08),1);
+    playerRing.scale.setScalar(1+.12*Math.sin(t*4));
+    playerGlow.material.opacity=G.state==='dying'?Math.max(0,.55-G.deathT*.3):.55;
   }
-
-  // игрок
-  const py = trackY(player.track);
-  player.y += (py - player.y)*0.2;
-  const px = 180;
-  // аура
-  const grad = ctx.createRadialGradient(px, player.y, 5, px, player.y, 50);
-  grad.addColorStop(0,'rgba(245,215,110,0.6)');
-  grad.addColorStop(1,'rgba(245,215,110,0)');
-  ctx.fillStyle = grad;
-  ctx.beginPath(); ctx.arc(px, player.y, 50, 0, Math.PI*2); ctx.fill();
-  // тело
-  ctx.fillStyle = '#f5d76e';
-  ctx.beginPath(); ctx.arc(px, player.y-18, 10, 0, Math.PI*2); ctx.fill(); // голова
-  ctx.fillRect(px-6, player.y-8, 12, 18); // туловище
-  ctx.fillRect(px-6, player.y+10, 4, 12); // ноги
-  ctx.fillRect(px+2, player.y+10, 4, 12);
-  // имя
-  ctx.fillStyle='#fff';
-  ctx.font='13px Georgia';
-  ctx.textAlign='center';
-  ctx.fillText(player.name, px, player.y-35);
-
-  updateHUD();
-  requestAnimationFrame(draw);
-}
-
-function roundRect(c,x,y,w,h,r,fill,stroke){
-  c.beginPath();
-  c.moveTo(x+r,y);
-  c.arcTo(x+w,y,x+w,y+h,r);
-  c.arcTo(x+w,y+h,x,y+h,r);
-  c.arcTo(x,y+h,x,y,r);
-  c.arcTo(x,y,x+w,y,r);
-  c.closePath();
-  if(fill) c.fill();
-  if(stroke) c.stroke();
-}
-function wrapText(c,text,x,y,maxW,lh){
-  const words = text.split(' ');
-  let line = '';
-  const lines = [];
-  for(const w of words){
-    const test = line + w + ' ';
-    if(c.measureText(test).width > maxW && line){ lines.push(line); line = w+' '; }
-    else line = test;
+  trailSprites.forEach((s,i)=>{
+    const tr=TRAIL[TRAIL.length-1-i];
+    if(tr&&showPlayer){s.visible=true;s.position.set(tr.x,tr.y,.4);s.material.opacity=tr.l*.3;s.scale.setScalar(.4+tr.l*1.1);}
+    else s.visible=false;
+  });
+  for(let i=0;i<300;i++){
+    const p=P[i];
+    if(p&&p.l>0){burstPos[i*3]=p.x;burstPos[i*3+1]=p.y;burstPos[i*3+2]=.5;
+      burstCol[i*3]=p.c.r*p.l;burstCol[i*3+1]=p.c.g*p.l;burstCol[i*3+2]=p.c.b*p.l;}
+    else burstPos[i*3+1]=-999;
   }
-  lines.push(line);
-  const startY = y + (lines.length>1 ? 0 : 5);
-  lines.forEach((l,i)=>c.fillText(l.trim(), x, startY + i*lh));
+  burstGeo.attributes.position.needsUpdate=true;burstGeo.attributes.color.needsUpdate=true;
+  DUST.forEach((d,i)=>{dustPos[i*3]=d.x;dustPos[i*3+1]=d.y;dustPos[i*3+2]=d.z;});
+  dustGeo.attributes.position.needsUpdate=true;
+  const ratio=ups/(travel/5.8);
+  streakMat.opacity=clamp((ratio-1.4)*.18,0,.3);
+  STREAKS.forEach(s=>{
+    s.mesh.visible=streakMat.opacity>.01;
+    if(s.mesh.visible){
+      s.x-=ups*2.4*dt;
+      if(s.x<-halfW-6){s.x=halfW+rnd(0,6);s.y=rnd(-8.5,8.5);}
+      s.mesh.position.set(s.x,s.y,-.1);s.mesh.scale.x=s.len*(ratio*.6);
+    }
+  });
+  const sh=G?G.shake:0;
+  const bz=cam.userData.z-(G&&G.state==='dying'?Math.min(2.5,G.deathT*1.5):0);
+  cam.position.set((Math.random()-.5)*sh,( -.9)+(Math.random()-.5)*sh,bz);
+  cam.lookAt(0,.35,0);
+  R3.renderer.render(R3.scene,cam);
 }
-function describeEffect(eff){
-  const parts = [];
-  const names = {health:'❤',happy:'☺',money:'💰',int:'🧠',str:'💪',luck:'🍀'};
-  for(const k in eff){
-    const v = eff[k];
-    parts.push(`${names[k]||k} ${v>0?'+':''}${v}`);
+function render2D(t,dt,ups){
+  const c=ctx2d;
+  const g=c.createLinearGradient(0,H,0,0);
+  g.addColorStop(0,css(cur.B));g.addColorStop(.5,css(cur.M));g.addColorStop(1,css(cur.T));
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  const sg=c.createRadialGradient(sunPos.x*W,(1-sunPos.y)*H,10,sunPos.x*W,(1-sunPos.y)*H,W*.3);
+  sg.addColorStop(0,css(cur.S,.5));sg.addColorStop(1,css(cur.S,0));
+  c.fillStyle=sg;c.fillRect(0,0,W,H);
+  c.setLineDash([14,22]);c.lineDashOffset=t*ups*8;
+  for(let i=0;i<7;i++){
+    const active=G&&G.state!=='title'&&Math.round(3-G.py/GAP)===i;
+    c.strokeStyle=active?css(cur.B,.8):'rgba(127,116,201,.35)';
+    c.lineWidth=active?3:2;
+    c.beginPath();c.moveTo(0,sy(laneY(i)));c.lineTo(W,sy(laneY(i)));c.stroke();
   }
-  return `<div style="margin-top:10px;font-size:14px;color:#aaa">${parts.join(' · ')}</div>`;
+  c.setLineDash([]);
+  const cw=3.55/(2*halfW)*W,ch=1.92/HREQ*H;
+  cards.forEach(cd=>{
+    let x=sx(cd.x),y=sy(laneY(cd.lane)),sc=1,al=cd.state==='ghost'?.4:1;
+    if(cd.state==='collect'){const k=Math.min(1,cd.ct);x=lerp(x,sx(playerX),k);y=lerp(y,sy(G.py),k);sc=1-k*.85;al=1-k;}
+    const cc=hx(CATS[cd.ev.cat].c);
+    c.save();c.translate(x,y);c.scale(sc,sc);c.globalAlpha=al;
+    const cg=c.createLinearGradient(0,-ch/2,0,ch/2);
+    cg.addColorStop(0,css(mixc(cc,hx('#141031'),.78)));cg.addColorStop(1,css(mixc(cc,hx('#0d0a22'),.55)));
+    roundRect(c,-cw/2,-ch/2,cw,ch,10);c.fillStyle=cg;c.fill();
+    c.lineWidth=cd.ev.death?3:1.5;
+    c.strokeStyle=cd.ev.death?`rgba(255,80,70,${.6+.4*Math.sin(t*6)})`:css(cc,.9);
+    roundRect(c,-cw/2,-ch/2,cw,ch,10);c.stroke();
+    c.textAlign='left';c.textBaseline='middle';
+    c.font=Math.round(ch*.28)+'px sans-serif';c.fillText(cd.ev.ic,-cw/2+8,-ch*.18);
+    c.font='800 '+Math.max(10,Math.round(ch*.13))+'px Manrope, Arial';c.fillStyle='#f4f0ff';
+    const tt=cd.ev.t.length>26?cd.ev.t.slice(0,25)+'…':cd.ev.t;
+    c.fillText(tt,-cw/2+8+ch*.32,-ch*.18,cw-ch*.4-14);
+    c.font='700 '+Math.max(9,Math.round(ch*.11))+'px monospace';
+    let hx0=-cw/2+8;
+    hintList(cd.ev).forEach(h=>{
+      const txt=h[0]+(h[1]>0?'+':'−')+Math.abs(h[1]);
+      c.fillStyle=h[1]>0?'#3ddc84':'#ff5a5f';c.fillText(txt,hx0,ch*.26);hx0+=c.measureText(txt).width+10;
+    });
+    if(cd.ev.death){c.fillStyle='#ff5a5f';c.fillText('☠ риск',-cw/2+8,ch*.26);}
+    c.restore();
+  });
+  c.globalAlpha=1;
+  DUST.forEach(d=>{
+    c.fillStyle=`rgba(207,198,255,${d.a*.6})`;
+    c.fillRect(sx(d.x),sy(d.y),2,2);
+  });
+  P.forEach(p=>{
+    if(p.l>0){c.fillStyle=css(p.c,p.l);c.beginPath();c.arc(sx(p.x),sy(p.y),3*p.l+1,0,6.28);c.fill();}
+  });
+  if(G&&G.state!=='title'&&G.state!=='setup'){
+    TRAIL.forEach(tr=>{c.fillStyle=`rgba(255,184,92,${tr.l*.25})`;c.beginPath();c.arc(sx(tr.x),sy(tr.y),8*tr.l,0,6.28);c.fill();});
+    const px=sx(playerX),py=sy(G.py);
+    const pg=c.createRadialGradient(px,py,2,px,py,34);
+    pg.addColorStop(0,'rgba(255,220,150,.9)');pg.addColorStop(1,'rgba(255,176,32,0)');
+    c.fillStyle=pg;c.fillRect(px-36,py-36,72,72);
+    c.fillStyle='#fff3d8';c.beginPath();c.arc(px,py,8,0,6.28);c.fill();
+    c.strokeStyle='rgba(255,217,160,.6)';c.lineWidth=2;c.beginPath();c.arc(px,py,12+2*Math.sin(t*4),0,6.28);c.stroke();
+  }
 }
 
-/* --- Старт --- */
-player.flags.female = Math.random()<0.5;
-player.y = trackY(player.track);
-requestAnimationFrame(draw);
+/* ============================== UI ============================== */
+let toasts=[],floats=[],selAbil=[],selDiff='norm',bioPlain='';
+function toast(ic,title,fx,kind){
+  const el=document.createElement('div');
+  el.className='toast '+(kind||'good');
+  let dh='';
+  if(fx){
+    [['h','❤️'],['m','😊'],['c','💰'],['k','☸️']].forEach(p=>{
+      const v=fx[p[0]];if(!v)return;
+      dh+=`<span class="${v>0?'up':'dn'}">${p[1]}${v>0?'+':'−'}${p[0]==='c'?fmtCash(Math.abs(v)):Math.abs(v)}</span>`;
+    });
+  }
+  el.innerHTML=`<span class="ti">${ic}</span><div><div class="tt">${title}</div>${dh?`<div class="td">${dh}</div>`:''}</div>`;
+  const box=$('toasts');box.prepend(el);
+  toasts.push({el,ttl:3.4});
+  while(toasts.length>3){const o=toasts.shift();o.el.remove();}
+}
+function floatFx(fx){
+  if(!fx)return;
+  let i=0;
+  [['h','❤️'],['m','😊'],['c','💰'],['k','☸️']].forEach(p=>{
+    const v=fx[p[0]];if(!v||i>3)return;
+    const el=document.createElement('span');
+    el.className='floatn '+(v>0?'up':'dn');
+    el.textContent=(v>0?'+':'−')+Math.abs(p[0]==='c'?Math.round(v):v)+' '+p[1];
+    $('fxlayer').appendChild(el);
+    floats.push({el,l:1.15,ox:rnd(-30,30),oy:i*22});i++;
+  });
+}
+function renderChips(){
+  const box=$('fxchips');
+  box.innerHTML='';
+  if(!G||!G.effs.length){box.innerHTML='<span id="fxempty">Пока чисто — ни привязанностей, ни тревог</span>';return;}
+  G.effs.forEach(x=>{
+    const el=document.createElement('div');
+    el.className='chip '+x.def.kind;
+    const dur=x.def.dur>=1e8?'∞':Math.max(1,Math.ceil(x.left))+'г';
+    const t=x.def.tick;const parts=[];
+    if(t.h)parts.push('❤️'+(t.h>0?'+':'')+t.h);
+    if(t.m)parts.push('😊'+(t.m>0?'+':'')+t.m);
+    if(t.c)parts.push('💰'+(t.c>0?'+':'')+Math.round(t.c*x.mul)+'к');
+    if(t.k)parts.push('☸️'+(t.k>0?'+':'')+t.k);
+    el.title=x.def.name+(parts.length?' · каждый год: '+parts.join(' '):'');
+    el.innerHTML=`<span class="ci">${x.def.ic}</span><span class="cn">${x.def.name}</span><span class="cd">${dur}</span>`;
+    box.appendChild(el);
+  });
+}
+let disp={hp:80,mood:62,cash:0,karma:0},lastPulse={hp:80,mood:62,cash:0,karma:0};
+function bump(id){const el=$(id);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}
+function updateHUD(dt){
+  if(!G)return;
+  ['hp','mood','cash','karma'].forEach(k=>{
+    const target=k==='hp'?G.hp:k==='mood'?G.mood:k==='cash'?G.cash:G.karma;
+    disp[k]=lerp(disp[k],target,Math.min(1,dt*8));
+    if(Math.abs(target-lastPulse[k])>(k==='cash'?25:4)){bump(k==='hp'?'pHp':k==='mood'?'pMood':k==='cash'?'pCash':'pKarma');lastPulse[k]=target;}
+  });
+  $('vHp').textContent=Math.round(disp.hp);
+  $('bHp').style.width=clamp(disp.hp,0,100)+'%';
+  $('vMood').textContent=Math.round(disp.mood);
+  $('bMood').style.width=clamp(disp.mood,0,100)+'%';
+  $('vCash').textContent=fmtCash(Math.round(disp.cash));
+  $('vKarma').textContent=(disp.karma>0?'+':'')+Math.round(disp.karma);
+  $('bKarma').style.width=clamp((disp.karma+100)/2,0,100)+'%';
+  const sn=['Детство','Юность','Молодость','Зрелость','Закат'][stageOf(G.age)];
+  $('stageLabel').textContent=`${sn} · ${G.age} ${plural(G.age,'год','года','лет')}`;
+  $('tlMarker').style.left=clamp((G.ageF-6)/90*100,0,100)+'%';
+  const ct=crossTime(G.ageF);
+  $('speedChip').textContent='⚡ ×'+(5.8/ct).toFixed(1);
+}
+function updateStage(){}
+function bgTargets(dt){
+  let idx;
+  if(!G||G.state==='title'||G.state==='setup')idx=Math.floor((perfT*.06)%5);
+  else idx=stageOf(G.age);
+  const p=STAGEPAL[idx];
+  const T=hx(p.T),M=hx(p.M),B=hx(p.B),S=hx(p.S);
+  if(G&&G.state!=='title'&&G.state!=='setup'){
+    if(G.effs.some(x=>['love_first','partner','married'].includes(x.def.id)))lerpTo(M,hx('#ff4d8d'),.32);
+    if(G.effs.some(x=>x.def.id==='depression'||x.def.id==='burnout')){lerpTo(T,hx('#43424e'),.45);lerpTo(M,hx('#43424e'),.45);lerpTo(B,hx('#55505e'),.4);}
+    if(G.effs.some(x=>x.def.id==='meditation'))lerpTo(M,hx('#2dd4bf'),.28);
+    if(G.effs.some(x=>x.def.id==='battle'))lerpTo(T,hx('#7a1f2b'),.3);
+    if(G.effs.some(x=>x.def.id==='fame'))lerpTo(B,hx('#ffb020'),.25);
+  }
+  const k=1-Math.exp(-dt*1.1);
+  lerpTo(cur.T,T,k);lerpTo(cur.M,M,k);lerpTo(cur.B,B,k);lerpTo(cur.S,S,k);
+  sunPos.x=lerp(sunPos.x,p.sx,k);sunPos.y=lerp(sunPos.y,p.sy,k);
+  starsCur=lerp(starsCur,p.st,k);aurCur=lerp(aurCur,p.au,k);
+}
+function dmgFlash(){const el=$('dmg');el.style.transition='none';el.style.opacity=.7;requestAnimationFrame(()=>{el.style.transition='opacity .7s';el.style.opacity=0;});}
+function flashScreen(op,color){const el=$('flash');el.style.background=color||'#fff';el.style.transition='none';el.style.opacity=op;requestAnimationFrame(()=>{el.style.transition='opacity 1.2s';el.style.opacity=0;});}
+function shake(a){if(G)G.shake=Math.max(G.shake,RM?a*.25:a);}
+function showScreen(id){
+  ['scrTitle','scrSetup','scrPause','scrEnd','modalRules'].forEach(s=>$(s).classList.toggle('hidden',s!==id));
+  if(!id)['scrTitle','scrSetup','scrPause','scrEnd','modalRules'].forEach(s=>$(s).classList.add('hidden'));
+}
+function hideScreens(){showScreen(null);}
+/* setup UI */
+function buildSetup(){
+  const grid=$('abGrid');grid.innerHTML='';
+  ABILS.forEach(a=>{
+    const el=document.createElement('button');
+    el.className='abcard';el.dataset.id=a.id;
+    el.innerHTML=`<span class="check">✓</span><span class="ai">${a.ic}</span><div class="an">${a.n}</div><div class="ad">${a.d}</div><div class="am">${a.lines.map(l=>l.startsWith('−')?`<span class="neg">${l}</span>`:l).join('<br>')}</div>`;
+    el.onclick=()=>{
+      sfxClick();
+      if(selAbil.includes(a.id))selAbil=selAbil.filter(x=>x!==a.id);
+      else if(selAbil.length<3)selAbil.push(a.id);
+      else{selAbil.shift();selAbil.push(a.id);}
+      refreshSetup();
+    };
+    grid.appendChild(el);
+  });
+  const dr=$('diffRow');dr.innerHTML='';
+  Object.values(DIFFS).forEach(d=>{
+    const el=document.createElement('button');
+    el.className='diffcard';el.dataset.id=d.id;
+    el.innerHTML=`<div class="dn2">${d.n}</div><div class="dd">${d.d}</div>`;
+    el.onclick=()=>{sfxClick();selDiff=d.id;refreshSetup();};
+    dr.appendChild(el);
+  });
+  refreshSetup();
+}
+function refreshSetup(){
+  document.querySelectorAll('.abcard').forEach(el=>el.classList.toggle('sel',selAbil.includes(el.dataset.id)));
+  document.querySelectorAll('.diffcard').forEach(el=>el.classList.toggle('sel',el.dataset.id===selDiff));
+  $('abCount').textContent=`Выбрано ${selAbil.length}/3`;
+  $('btnBirth').disabled=selAbil.length!==3;
+  const mult={};
+  selAbil.forEach(id=>{const a=ABILS.find(x=>x.id===id);Object.entries(a.m).forEach(([t,v])=>{mult[t]=(mult[t]||1)*v;});});
+  const bs=$('biasSummary');bs.innerHTML='';
+  Object.entries(mult).sort((a,b)=>Math.abs(Math.log(b[1]))-Math.abs(Math.log(a[1]))).slice(0,8).forEach(([t,v])=>{
+    if(!TAGLABEL[t]||Math.abs(v-1)<.05)return;
+    const el=document.createElement('span');
+    el.className='biastag'+(v<1?' neg':'');
+    el.textContent=`${TAGLABEL[t]} ×${v.toFixed(1)}`;
+    bs.appendChild(el);
+  });
+  if(!bs.children.length)bs.innerHTML='<span style="font-size:12px;color:var(--muted);font-style:italic">выбери три способности…</span>';
+}
+/* end UI */
+function buildEnd(){
+  const bio=buildBio();bioPlain=bio.plain;
+  $('bioPanel').innerHTML=bio.html;
+  $('endIcon').textContent=G.karma>=50?'🪷':G.karma<=-40?'🌑':'🕯';
+  $('endTitle').textContent=`${G.name}: жизнь завершена`;
+  $('endCause').textContent=`${G.age} ${plural(G.age,'год','года','лет')} · ${G.cause} · сложность «${G.diff.n}»`;
+  const stats=[
+    ['Прожито',G.age+' '+plural(G.age,'год','года','лет')],
+    ['Событий',G.log.length],
+    ['Уникальных выборов',G.done.size],
+    ['Обошёл смерть',(G.cnt.dodgedDeath||0)+'×'],
+    ['Пик капитала',fmtCash(Math.round(G.maxCash))+' ₽'],
+    ['Карма',(G.karma>0?'+':'')+Math.round(G.karma)]
+  ];
+  $('endStats').innerHTML=stats.map(s=>`<span class="estat">${s[0]}: <b>${s[1]}</b></span>`).join('');
+  const ag=$('achGrid');ag.innerHTML='';
+  ACH.forEach(a=>{
+    const got=G.unlocked.has(a.id);
+    const el=document.createElement('div');
+    el.className='ach'+(got?' got new':'');
+    el.title=a.d;
+    el.innerHTML=`<span class="aci">${a.ic}</span><div class="acn">${a.n}</div>`;
+    ag.appendChild(el);
+  });
+  $('achCount').textContent=G.unlocked.size+'/'+ACH.length;
+  $('btnCopy').textContent='Скопировать биографию';
+}
+function refreshCollection(){
+  const col=store.get('irl_ach',[]);
+  $('collectionBadge').textContent=col.length?`☸ Коллекция душ: ${col.length}/${ACH.length} достижений открыто за все жизни`:'';
+}
+
+/* ============================== RUN CONTROL ============================== */
+function crossTime(age){return lerp(5.8,2.25,Math.min(1,age/82))/(G?G.diff.spd:1);}
+function yearLen(age){return clamp(3.7-age*.03,1.15,3.7)*(G?G.diff.year:1);}
+function spawnInterval(age){return lerp(1.15,.46,Math.min(1,age/80))/(G?G.diff.spd:1);}
+function startRun(){
+  const name=($('nameInput').value.trim()||'Странник').slice(0,18);
+  store.set('irl_name',name);
+  clearCards();P=[];TRAIL=[];toasts.forEach(t=>t.el.remove());toasts=[];floats.forEach(f=>f.el.remove());floats=[];
+  const abil=[...selAbil];
+  const abMult={};
+  abil.forEach(id=>{const a=ABILS.find(x=>x.id===id);Object.entries(a.m).forEach(([t,v])=>{abMult[t]=(abMult[t]||1)*v;});});
+  G={state:'play',name,abil,abMult,diff:DIFFS[selDiff],
+    age:6,ageF:6,hp:clamp(80+(abil.includes('body')?15:0)+(selDiff==='easy'?8:0)-(selDiff==='hard'?6:0),0,100),
+    mood:62,cash:abil.includes('rich')?300:0,karma:0,maxCash:abil.includes('rich')?300:0,
+    lane:3,target:3,py:0,targetY:0,
+    pflags:new Set(),flags:new Set(),cnt:CNT0(),done:new Set(),cd:new Map(),effs:[],log:[],
+    queue:[],mfired:new Set(),unlocked:new Set(),spawnT:1.2,shake:0,bgPulse:0,bgPulseC:{r:1,g:1,b:1},
+    lastDamage:'',deathT:0,cause:'',finished:false,gentle:false,holdDir:0,holdT:0};
+  newCtx();rebuildFlags();rebuildDeck();renderChips();
+  disp={hp:G.hp,mood:G.mood,cash:G.cash,karma:0};lastPulse={...disp};
+  document.body.classList.add('playing');
+  hideScreens();duckMusic(false);
+  $('btnPause').textContent='⏸';
+  toast('☸','Жизнь началась. Выбирай путь.',{},'spirit');
+  sfxGong(.25);
+}
+function pauseGame(){
+  if(!G||G.state!=='play')return;
+  G.state='pause';duckMusic(true);
+  $('pauseStats').innerHTML=[['❤️',Math.round(G.hp)],['😊',Math.round(G.mood)],['💰',fmtCash(Math.round(G.cash))],['☸️',Math.round(G.karma)],['🎂',G.age+' '+plural(G.age,'год','года','лет')]].map(s=>`<span class="estat">${s[0]} <b>${s[1]}</b></span>`).join('');
+  showScreen('scrPause');$('btnPause').textContent='▶';
+}
+function resumeGame(){
+  if(!G||G.state!=='pause')return;
+  G.state='play';duckMusic(false);hideScreens();$('btnPause').textContent='⏸';
+}
+function toSetup(){
+  clearCards();document.body.classList.remove('playing');
+  if(G)G.state='setup';else G={state:'setup'};
+  refreshSetup();showScreen('scrSetup');duckMusic(false);
+}
+function toTitle(){
+  clearCards();document.body.classList.remove('playing');
+  G={state:'title',bgPulse:0,bgPulseC:{r:1,g:1,b:1},shake:0,py:0};
+  refreshCollection();showScreen('scrTitle');duckMusic(false);
+}
+function move(d){
+  if(!G||G.state!=='play')return;
+  const nt=clamp(G.target+d,0,6);
+  if(nt!==G.target){G.target=nt;G.targetY=laneY(nt);sfxWhoosh();}
+}
+function setTargetLane(l){
+  if(!G||G.state!=='play')return;
+  l=clamp(l,0,6);
+  if(l!==G.target){G.target=l;G.targetY=laneY(l);sfxWhoosh();}
+}
+function laneFromPointer(clientX,clientY){
+  if(R3){
+    const nx=(clientX/W)*2-1,ny=1-(clientY/H)*2;
+    const v=new THREE.Vector3(nx,ny,.5).unproject(cam);
+    const dir=v.sub(cam.position).normalize();
+    const t=(0-cam.position.z)/dir.z;
+    const y=cam.position.y+dir.y*t;
+    return clamp(Math.round(3-y/GAP),0,6);
+  }
+  const y=(0.5-clientY/H)*HREQ;
+  return clamp(Math.round(3-y/GAP),0,6);
+}
+
+/* ============================== INPUT ============================== */
+function initInput(){
+  const unlock=()=>{initAudio();if(AC&&AC.state==='suspended')AC.resume();};
+  addEventListener('pointerdown',unlock,{passive:true});
+  addEventListener('keydown',unlock);
+  addEventListener('keydown',e=>{
+    if(e.code==='KeyM'){toggleMute();return;}
+    if(!G)return;
+    if(G.state==='play'){
+      if(e.code==='ArrowUp'||e.code==='KeyW'){move(-1);e.preventDefault();}
+      else if(e.code==='ArrowDown'||e.code==='KeyS'){move(1);e.preventDefault();}
+      else if(e.code==='Space'||e.code==='Escape'){pauseGame();e.preventDefault();}
+    }else if(G.state==='pause'){
+      if(e.code==='Space'||e.code==='Escape'){resumeGame();e.preventDefault();}
+    }else if(G.state==='setup'&&e.code==='Enter'&&selAbil.length===3){startRun();}
+  });
+  let pDown=false,pY=0,pMoved=0,pSteps=0;
+  const stage=$('stage');
+  stage.addEventListener('pointerdown',e=>{pDown=true;pY=e.clientY;pMoved=0;pSteps=0;});
+  stage.addEventListener('pointermove',e=>{
+    if(!pDown||!G||G.state!=='play')return;
+    const dy=e.clientY-pY;pMoved+=Math.abs(dy);
+    if(Math.abs(dy)>34){move(dy>0?1:-1);pY=e.clientY;pSteps++;}
+  });
+  stage.addEventListener('pointerup',e=>{
+    if(pDown&&pSteps===0&&pMoved<12&&G&&G.state==='play')setTargetLane(laneFromPointer(e.clientX,e.clientY));
+    pDown=false;
+  });
+  stage.addEventListener('pointercancel',()=>{pDown=false;});
+  stage.addEventListener('contextmenu',e=>e.preventDefault());
+  const hold=(dir,el)=>{
+    el.addEventListener('pointerdown',e=>{
+      e.preventDefault();el.setPointerCapture(e.pointerId);
+      move(dir);if(G){G.holdDir=dir;G.holdT=0;}
+    });
+    ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>{if(G)G.holdDir=0;}));
+    el.addEventListener('contextmenu',e=>e.preventDefault());
+  };
+  hold(-1,$('tUp'));hold(1,$('tDown'));
+  $('btnPause').onclick=()=>{sfxClick();if(G&&G.state==='play')pauseGame();else if(G&&G.state==='pause')resumeGame();};
+  $('btnSound').onclick=()=>{initAudio();if(AC&&AC.state==='suspended')AC.resume();toggleMute();sfxClick();};
+  $('btnPlay').onclick=()=>{sfxClick();toSetup();};
+  $('btnRules0').onclick=()=>{sfxClick();showScreen('modalRules');};
+  $('btnRulesP').onclick=()=>{sfxClick();showScreen('modalRules');};
+  $('btnRulesClose').onclick=()=>{sfxClick();if(G&&G.state==='pause')showScreen('scrPause');else if(G&&G.state==='setup')showScreen('scrSetup');else showScreen('scrTitle');};
+  $('btnBackTitle').onclick=()=>{sfxClick();toTitle();};
+  $('btnBirth').onclick=()=>{if(selAbil.length===3){sfxClick();startRun();}};
+  $('btnRandomAb').onclick=()=>{sfxClick();selAbil=[...ABILS].sort(()=>Math.random()-.5).slice(0,3).map(a=>a.id);refreshSetup();};
+  $('btnNameDice').onclick=()=>{sfxClick();$('nameInput').value=pick(['Саша','Женя','Валя','Алекс','Мика','Юра','Сэм','Тео','Ника','Аса','Ким','Рэй','Эль','Дан']);};
+  $('btnResume').onclick=()=>{sfxClick();resumeGame();};
+  $('btnRestartP').onclick=()=>{sfxClick();toSetup();};
+  $('btnAgain').onclick=()=>{sfxClick();toSetup();};
+  $('btnToTitle').onclick=()=>{sfxClick();toTitle();};
+  $('btnCopy').onclick=()=>{
+    sfxClick();
+    const done=()=>{$('btnCopy').textContent='Скопировано ✓';setTimeout(()=>{$('btnCopy').textContent='Скопировать биографию';},2000);};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(bioPlain).then(done).catch(()=>fallbackCopy(done));
+    else fallbackCopy(done);
+  };
+  function fallbackCopy(done){
+    const ta=document.createElement('textarea');ta.value=bioPlain;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done();}catch(e){}
+    ta.remove();
+  }
+  $('modalRules').addEventListener('pointerdown',e=>{if(e.target===$('modalRules'))$('btnRulesClose').click();});
+  addEventListener('resize',computeLayout);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.state==='play')pauseGame();});
+}
+
+/* ============================== MAIN LOOP ============================== */
+let perfT=0,lastT=performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  let dt=Math.min(.06,(now-lastT)/1000);lastT=now;
+  perfT+=dt;
+  audioTick();
+  bgTargets(dt);
+  let ups=travel/9;
+  const st=G?G.state:'title';
+  if(st==='play'||st==='dying'){
+    const ts=st==='dying'?.14:1;
+    const gdt=dt*ts;
+    ups=travel/crossTime(G.ageF);
+    if(st==='play'){
+      G.ageF+=gdt/yearLen(G.ageF);
+      const na=Math.floor(G.ageF);
+      if(na>G.age){G.age=na;yearTick();if(G.state!=='play'&&G.state!=='dying'){}else if(G.state==='dying')ups=travel/crossTime(G.ageF);}
+      /* hold repeat */
+      if(G.holdDir){G.holdT+=dt;if(G.holdT>.32){move(G.holdDir);G.holdT=0;}}
+      /* crawl */
+      const d=G.targetY-G.py;
+      let step=d*(1-Math.exp(-gdt*5));
+      const cap=GAP*2.1*gdt;
+      if(Math.abs(step)>cap)step=Math.sign(step)*cap;
+      G.py+=step;
+      /* spawn */
+      if(G.state==='play'){
+        G.spawnT-=gdt;
+        if(G.spawnT<=0){
+          G.spawnT=spawnInterval(G.ageF)*rnd(.75,1.25);
+          let placed=false;
+          if(G.queue.length){
+            const q=G.queue[0];
+            if(G.age>q.until||(q.ev.once&&G.done.has(q.ev.id))||(q.ev.cond&&!q.ev.cond(C)))G.queue.shift();
+            else{placed=spawnCard(q.ev);if(placed)G.queue.shift();}
+          }
+          if(!placed)spawnCard();
+          if(G.ageF>28&&Math.random()<.25)spawnCard();
+        }
+      }
+    }
+    /* cards */
+    for(let i=cards.length-1;i>=0;i--){
+      const c=cards[i];
+      if(c.state==='collect'){
+        c.ct+=dt*6;
+        if(c.ct>=1)releaseCard(i);
+        continue;
+      }
+      const prev=c.x;
+      c.x-=ups*gdt;
+      if(!c.passed&&prev>playerX&&c.x<=playerX){
+        c.passed=true;
+        if(G.state==='play'&&Math.abs(G.py-laneY(c.lane))<GAP*.45){collect(c);continue;}
+        else if(c.ev.death&&G.state==='play'){G.cnt.dodgedDeath++;floatFx({});checkAch();}
+      }
+      if(c.x<killX)releaseCard(i);
+    }
+    /* trail */
+    trailT-=dt;
+    if(trailT<=0&&st==='play'){trailT=.04;TRAIL.push({x:playerX,y:G.py,l:1});if(TRAIL.length>26)TRAIL.shift();}
+    if(st==='dying'){
+      G.deathT+=dt;
+      if(G.deathT>1.9)finishRun();
+    }
+    G.bgPulse*=Math.exp(-dt*2.2);
+    G.shake*=Math.exp(-dt*5);
+    updateHUD(dt);
+  }else if(st==='title'||st==='setup'){
+    ghostT-=dt;
+    if(ghostT<=0&&cards.length<14){ghostT=1.3;spawnCard(pick(EVENTS),true);}
+    for(let i=cards.length-1;i>=0;i--){
+      const c=cards[i];c.x-=ups*dt;
+      if(c.x<killX)releaseCard(i);
+    }
+  }
+  /* particles & dust & trail decay */
+  for(let i=P.length-1;i>=0;i--){
+    const p=P[i];p.l-=dt/p.max;
+    if(p.l<=0){P.splice(i,1);continue;}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.exp(-dt*2.5);p.vy=p.vy*Math.exp(-dt*2.5)-dt*1.5;
+  }
+  DUST.forEach(d=>{
+    d.x-=(d.v+ups*.05)*dt;
+    if(d.x<-halfW-2){d.x=halfW+2;d.y=rnd(-9,9);}
+  });
+  for(let i=TRAIL.length-1;i>=0;i--){TRAIL[i].l-=dt*1.8;if(TRAIL[i].l<=0)TRAIL.splice(i,1);}
+  /* toasts */
+  for(let i=toasts.length-1;i>=0;i--){
+    const t=toasts[i];t.ttl-=dt;
+    if(t.ttl<.4)t.el.classList.add('out');
+    if(t.ttl<=0){t.el.remove();toasts.splice(i,1);}
+  }
+  /* floats */
+  const px=R3&&G?(()=>{const v=new THREE.Vector3(playerX,G.py,.5).project(cam);return{x:(v.x+1)/2*W,y:(1-v.y)/2*H};})():{x:sx(playerX),y:sy(G?G.py:0)};
+  for(let i=floats.length-1;i>=0;i--){
+    const f=floats[i];f.l-=dt;
+    if(f.l<=0){f.el.remove();floats.splice(i,1);continue;}
+    const k=1-f.l/1.15;
+    f.el.style.left=(px.x+f.ox)+'px';
+    f.el.style.top=(px.y-20-f.oy-k*46)+'px';
+    f.el.style.opacity=Math.min(1,f.l*2);
+  }
+  if(R3)render3D(perfT,dt,ups);
+  else if(ctx2d)render2D(perfT,dt,ups);
+}
+
+/* ============================== INIT ============================== */
+function initTimeline(){
+  const tl=$('timeline');
+  const segs=[[6,14,'#ffb020'],[14,22,'#ff4d8d'],[22,36,'#4d7bff'],[36,56,'#2dd4bf'],[56,96,'#b79cff']];
+  segs.forEach(s=>{
+    const el=document.createElement('div');el.className='seg';
+    el.style.left=((s[0]-6)/90*100)+'%';el.style.width=((s[1]-s[0])/90*100)+'%';
+    el.style.background=s[2];tl.appendChild(el);
+  });
+  [18,30,50,63,80].forEach(a=>{
+    const el=document.createElement('div');el.className='tlTick';
+    el.style.left=((a-6)/90*100)+'%';tl.appendChild(el);
+  });
+}
+function init(){
+  $('deckCount').textContent=DECK_N;
+  $('nameInput').value=store.get('irl_name','');
+  $('btnSound').textContent=muted?'🔇':'🔊';
+  $('btnSound').classList.toggle('off',muted);
+  buildMiles();buildSetup();initTimeline();initDust();
+  const ok=initThree();
+  if(!ok)init2D();
+  computeLayout();
+  initInput();
+  refreshCollection();
+  G={state:'title',bgPulse:0,bgPulseC:{r:1,g:1,b:1},shake:0,py:0};
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{
+    texCache.forEach(t=>t.dispose());texCache.clear();
+    cards.forEach(c=>{if(c.pool){c.pool.mesh.material.map=getTex(c.ev);c.pool.mesh.material.needsUpdate=true;}});
+  });
+  requestAnimationFrame(loop);
+}
+init();
 </script>
 </body>
 </html>
