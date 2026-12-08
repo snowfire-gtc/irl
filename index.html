@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>IRL</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#000;color:#eee;font-family:'Georgia',serif;overflow:hidden}
+  #gl{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0}
+  #game{position:fixed;top:0;left:0;width:100%;height:100%;z-index:1}
+  #hud{position:fixed;top:10px;left:10px;z-index:2;font-size:14px;background:rgba(0,0,0,.45);padding:10px 14px;border-radius:8px;backdrop-filter:blur(4px);max-width:320px}
+  #hud h1{margin:0 0 6px 0;font-size:22px;letter-spacing:4px;color:#f5d76e}
+  .bar{height:8px;background:#222;border-radius:4px;margin:3px 0;overflow:hidden}
+  .bar>div{height:100%;transition:width .4s}
+  #age{color:#f5d76e;font-weight:bold}
+  #msg{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;text-align:center;background:rgba(0,0,0,.75);padding:30px 50px;border-radius:14px;border:1px solid #f5d76e;display:none;max-width:600px}
+  #msg h2{color:#f5d76e;margin:0 0 10px 0}
+  #msg p{margin:6px 0;line-height:1.5}
+  #msg button{margin-top:14px;padding:8px 20px;background:#f5d76e;color:#000;border:none;border-radius:6px;cursor:pointer;font-size:15px;font-family:inherit}
+  #msg button:hover{background:#fff}
+  #end{position:fixed;top:0;left:0;width:100%;height:100%;z-index:4;background:rgba(0,0,0,.92);display:none;overflow:auto;padding:40px;box-sizing:border-box}
+  #end .wrap{max-width:720px;margin:0 auto;color:#eee}
+  #end h1{color:#f5d76e;text-align:center;letter-spacing:6px}
+  #end h2{color:#f5d76e;margin-top:24px;border-bottom:1px solid #444;padding-bottom:4px}
+  #end .bio{line-height:1.7;font-style:italic}
+  #end .ach{display:inline-block;background:#222;border:1px solid #f5d76e;padding:4px 10px;margin:3px;border-radius:14px;font-size:13px}
+  #end button{margin:30px auto;display:block;padding:10px 30px;background:#f5d76e;color:#000;border:none;border-radius:6px;cursor:pointer;font-size:16px}
+  .stat-label{display:flex;justify-content:space-between;font-size:12px;margin-top:4px}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="game"></canvas>
+<div id="hud">
+  <h1>IRL</h1>
+  <div>Возраст: <span id="age">0</span> · Эпоха: <span id="era">детство</span></div>
+  <div class="stat-label"><span>❤ Здоровье</span><span id="vHealth">100</span></div>
+  <div class="bar"><div id="bHealth" style="width:100%;background:#e74c3c"></div></div>
+  <div class="stat-label"><span>☺ Счастье</span><span id="vHappy">50</span></div>
+  <div class="bar"><div id="bHappy" style="width:50%;background:#f39c12"></div></div>
+  <div class="stat-label"><span>💰 Деньги</span><span id="vMoney">0</span></div>
+  <div class="bar"><div id="bMoney" style="width:0%;background:#2ecc71"></div></div>
+  <div class="stat-label"><span>🧠 Интеллект</span><span id="vInt">50</span></div>
+  <div class="bar"><div id="bInt" style="width:50%;background:#3498db"></div></div>
+  <div class="stat-label"><span>💪 Сила</span><span id="vStr">50</span></div>
+  <div class="bar"><div id="bStr" style="width:50%;background:#9b59b6"></div></div>
+  <div class="stat-label"><span>🍀 Удача</span><span id="vLuck">50</span></div>
+  <div class="bar"><div id="bLuck" style="width:50%;background:#1abc9c"></div></div>
+</div>
+<div id="msg"><h2 id="msgTitle"></h2><p id="msgBody"></p><button id="msgBtn">OK</button></div>
+<div id="end"><div class="wrap" id="endWrap"></div></div>
+
+<script>
+/* =========================================================
+   1. WebGL-фон: плавные градиенты, зависящие от эпохи жизни
+   ========================================================= */
+const glc = document.getElementById('gl');
+const gl = glc.getContext('webgl');
+const vs = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
+const fs = `
+precision mediump float;
+uniform vec2 u_res;
+uniform float u_t;
+uniform vec3 u_c1, u_c2, u_c3;
+void main(){
+  vec2 uv = (gl_FragCoord.xy - .5*u_res)/u_res.y;
+  float d = length(uv);
+  // мягкие волны
+  float w = sin(uv.x*3.0 + u_t*0.3)*0.08 + sin(uv.y*2.0 - u_t*0.2)*0.08;
+  float m = smoothstep(0.0, 1.2, d + w);
+  vec3 col = mix(u_c1, u_c2, m);
+  col = mix(col, u_c3, smoothstep(0.6, 1.4, d - w*0.5));
+  // лёгкая зернистость
+  float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453);
+  col += (n-0.5)*0.03;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;}
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs));
+gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
+gl.linkProgram(prog); gl.useProgram(prog);
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+const pLoc = gl.getAttribLocation(prog,'p');
+gl.enableVertexAttribArray(pLoc);
+gl.vertexAttribPointer(pLoc,2,gl.FLOAT,false,0,0);
+const uRes = gl.getUniformLocation(prog,'u_res');
+const uT = gl.getUniformLocation(prog,'u_t');
+const uC1 = gl.getUniformLocation(prog,'u_c1');
+const uC2 = gl.getUniformLocation(prog,'u_c2');
+const uC3 = gl.getUniformLocation(prog,'u_c3');
+
+// Палитры эпох (плавная интерполяция)
+const palettes = {
+  baby:    [[0.95,0.85,0.75],[0.75,0.85,0.95],[0.55,0.65,0.85]],
+  child:   [[0.98,0.80,0.55],[0.95,0.55,0.45],[0.55,0.35,0.65]],
+  teen:    [[0.85,0.45,0.55],[0.55,0.35,0.75],[0.20,0.15,0.45]],
+  young:   [[0.35,0.55,0.75],[0.25,0.35,0.55],[0.10,0.15,0.30]],
+  adult:   [[0.25,0.35,0.45],[0.15,0.25,0.35],[0.05,0.10,0.20]],
+  mid:     [[0.40,0.35,0.50],[0.25,0.25,0.40],[0.08,0.08,0.18]],
+  old:     [[0.35,0.30,0.35],[0.20,0.18,0.25],[0.05,0.05,0.10]],
+  end:     [[0.10,0.10,0.15],[0.05,0.05,0.08],[0.00,0.00,0.02]]
+};
+let currentPal = palettes.baby.map(c=>[...c]);
+let targetPal  = palettes.baby.map(c=>[...c]);
+function setPalette(name){ targetPal = palettes[name].map(c=>[...c]); }
+function lerpPal(){
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++)
+    currentPal[i][j] += (targetPal[i][j]-currentPal[i][j])*0.01;
+}
+function resizeGL(){
+  glc.width = innerWidth; glc.height = innerHeight;
+  gl.viewport(0,0,glc.width,glc.height);
+  gl.uniform2f(uRes, glc.width, glc.height);
+}
+addEventListener('resize', resizeGL); resizeGL();
+
+/* =========================================================
+   2. Буддийская музыка — Web Audio API (поющие чаши + дрон)
+   ========================================================= */
+let audioCtx = null;
+function initAudio(){
+  if(audioCtx) return;
+  audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  // Дрон (ом) — два низких синуса с лёгкой расстройкой
+  const drone1 = audioCtx.createOscillator();
+  const drone2 = audioCtx.createOscillator();
+  const droneGain = audioCtx.createGain();
+  drone1.frequency.value = 110; drone2.frequency.value = 110.7;
+  drone1.type = 'sine'; drone2.type = 'sine';
+  droneGain.gain.value = 0.05;
+  drone1.connect(droneGain); drone2.connect(droneGain);
+  droneGain.connect(audioCtx.destination);
+  drone1.start(); drone2.start();
+  // Пятая сверху для гармонии
+  const fifth = audioCtx.createOscillator();
+  const fifthG = audioCtx.createGain();
+  fifth.frequency.value = 165; fifth.type='sine';
+  fifthG.gain.value = 0.025;
+  fifth.connect(fifthG); fifthG.connect(audioCtx.destination);
+  fifth.start();
+  // Периодические поющие чаши
+  function bowl(){
+    if(!audioCtx) return;
+    const notes = [261.63, 329.63, 392.00, 523.25, 659.25]; // C E G C E
+    const f = notes[Math.floor(Math.random()*notes.length)];
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.frequency.value = f; o.type='sine';
+    const t = audioCtx.currentTime;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.08, t+1.5);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+6);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t+6.2);
+    setTimeout(bowl, 3500 + Math.random()*4000);
+  }
+  setTimeout(bowl, 2000);
+}
+
+/* =========================================================
+   3. Игровая логика
+   ========================================================= */
+const gc = document.getElementById('game');
+const ctx = gc.getContext('2d');
+function resizeGame(){ gc.width = innerWidth; gc.height = innerHeight; }
+addEventListener('resize', resizeGame); resizeGame();
+
+const TRACKS = 7;
+const player = {
+  track: 3,
+  y: 0, targetY: 0,
+  age: 0,
+  stats: { health:100, happy:50, money:0, int:50, str:50, luck:50 },
+  bio: [],
+  achievements: new Set(),
+  alive: true,
+  flags: {},
+  name: randomName()
+};
+
+function randomName(){
+  const m = ['Иван','Дмитрий','Алексей','Сергей','Михаил','Андрей','Николай','Павел','Олег','Виктор'];
+  const f = ['Анна','Мария','Елена','Ольга','Татьяна','Наталья','Ирина','Светлана','Юлия','Екатерина'];
+  const all = [...m,...f];
+  return all[Math.floor(Math.random()*all.length)];
+}
+
+function eraName(age){
+  if(age<3) return 'младенчество';
+  if(age<12) return 'детство';
+  if(age<18) return 'юность';
+  if(age<25) return 'молодость';
+  if(age<40) return 'зрелость';
+  if(age<60) return 'средний возраст';
+  if(age<80) return 'старость';
+  return 'глубокая старость';
+}
+function eraPalette(age){
+  if(age<3) return 'baby';
+  if(age<12) return 'child';
+  if(age<18) return 'teen';
+  if(age<25) return 'young';
+  if(age<40) return 'adult';
+  if(age<60) return 'mid';
+  if(age<80) return 'old';
+  return 'end';
+}
+
+/* --- События --- */
+/* Каждое событие: id, minAge, maxAge, prob, cond(s), effect, text, track(опц), choice(опц) */
+const EVENTS = [
+  // ДЕТСТВО
+  {id:'fall', minAge:2, maxAge:10, prob:0.04, text:'Ты упал{f:а} с велосипеда.', effect:{health:-5,happy:-3}, bio:'Упал{f:а} с велосипеда в детстве.', ach:'Первая царапина'},
+  {id:'firstfriend', minAge:3, maxAge:8, prob:0.03, text:'Ты нашёл{f:} первого друга.', effect:{happy:10}, bio:'Нашёл{f:} первого друга в песочнице.', ach:'Первый друг'},
+  {id:'school', minAge:6, maxAge:7, prob:0.9, once:true, text:'Ты пошёл{f:} в первый класс.', effect:{int:5,happy:-5}, bio:'Пошёл{f:} в первый класс.'},
+  {id:'bully', minAge:7, maxAge:14, prob:0.03, cond:s=>s.str<50, text:'Тебя обидели в школе.', effect:{happy:-10,health:-3}, bio:'Пережил{f:} школьную травлю.'},
+  {id:'mathwin', minAge:8, maxAge:15, prob:0.02, cond:s=>s.int>60, text:'Ты победил{f:} на олимпиаде по математике.', effect:{int:10,happy:10,money:50}, bio:'Победил{f:} в олимпиаде по математике.', ach:'Вундеркинд'},
+  {id:'pet', minAge:5, maxAge:12, prob:0.03, text:'У тебя появился щенок.', effect:{happy:15}, bio:'Завёл{f:} щенка.', ach:'Друг человека'},
+  {id:'petdied', minAge:7, maxAge:20, prob:0.015, cond:s=>player.flags.pet, text:'Твой пёс умер{f:}.', effect:{happy:-20}, bio:'Потерял{f:} любимого пса.'},
+  // ЮНОСТЬ
+  {id:'firstlove', minAge:12, maxAge:20, prob:0.05, text:'Первая любовь! Сердце бьётся.', effect:{happy:20}, bio:'Испытал{f:} первую любовь.', ach:'Первая любовь'},
+  {id:'heartbreak', minAge:14, maxAge:25, prob:0.04, cond:s=>player.flags.firstlove, text:'Тебя бросили.', effect:{happy:-25}, bio:'Первое расставание.', ach:'Разбитое сердце'},
+  {id:'examfail', minAge:16, maxAge:22, prob:0.05, cond:s=>s.int<50, text:'Ты не сдал{f:} экзамен.', effect:{happy:-15,int:-3}, bio:'Провалил{f:} важный экзамен.'},
+  {id:'exampass', minAge:16, maxAge:22, prob:0.08, cond:s=>s.int>=50, text:'Ты сдал{f:} экзамен на отлично!', effect:{happy:15,int:5}, bio:'Сдал{f:} экзамен на отлично.'},
+  {id:'uni', minAge:17, maxAge:20, prob:0.15, once:true, cond:s=>s.int>55, text:'Ты поступил{f:} в институт!', effect:{int:10,happy:10}, bio:'Поступил{f:} в институт.', ach:'Студент'},
+  {id:'dropout', minAge:18, maxAge:25, prob:0.02, cond:s=>player.flags.uni && s.happy<30, text:'Ты бросил{f:} учёбу.', effect:{happy:5,int:-10}, bio:'Бросил{f:} институт.'},
+  {id:'party', minAge:16, maxAge:30, prob:0.04, text:'Дикая вечеринка.', effect:{happy:10,health:-5,money:-30}, bio:'Устроил{f:} безумную вечеринку.'},
+  {id:'firstjob', minAge:16, maxAge:22, prob:0.06, once:true, text:'Первая подработка.', effect:{money:100,int:3}, bio:'Заработал{f:} первые деньги.'},
+  {id:'army', minAge:18, maxAge:27, prob:0.08, once:true, cond:s=>!player.flags.uni && s.str>40, text:'Тебя призвали в армию.', effect:{str:15,health:-10,happy:-10}, bio:'Служил{f:} в армии.', ach:'Служивый'},
+  {id:'travel', minAge:18, maxAge:40, prob:0.03, cond:s=>s.money>200, text:'Поездка за границу.', effect:{happy:15,int:5,money:-150}, bio:'Путешествовал{f:} по миру.'},
+  // ЗРЕЛОСТЬ
+  {id:'marriage', minAge:22, maxAge:50, prob:0.03, once:true, cond:s=>player.flags.firstlove && s.happy>40, text:'Ты женился{f:}.', effect:{happy:20,money:-100}, bio:'Создал{f:} семью.', ach:'Семьянин'},
+  {id:'child', minAge:24, maxAge:45, prob:0.04, once:true, cond:s=>player.flags.marriage, text:'У тебя родился{f:} ребёнок!', effect:{happy:25,money:-80}, bio:'Стал{f:} родителем.', ach:'Родитель'},
+  {id:'cheat', minAge:25, maxAge:55, prob:0.015, cond:s=>player.flags.marriage && s.happy<40, text:'Ты изменил{f:} супругу.', effect:{happy:-10}, bio:'Изменил{f:} супругу.', ach:'Грешок'},
+  {id:'divorce', minAge:26, maxAge:60, prob:0.02, cond:s=>player.flags.marriage && (player.flags.cheat || s.happy<25), text:'Развод.', effect:{happy:-30,money:-200}, bio:'Развёлся{f:}.', ach:'Свобода?..'},
+  {id:'career', minAge:25, maxAge:55, prob:0.04, cond:s=>s.int>60, text:'Тебя повысили!', effect:{money:200,happy:10,int:5}, bio:'Получил{f:} повышение.', ach:'Карьерист'},
+  {id:'fired', minAge:25, maxAge:60, prob:0.02, cond:s=>s.happy<30, text:'Тебя уволили.', effect:{money:-100,happy:-20}, bio:'Потерял{f:} работу.'},
+  {id:'business', minAge:28, maxAge:55, prob:0.02, cond:s=>s.int>55 && s.money>300, text:'Ты открыл{f:} своё дело.', effect:{money:-200}, bio:'Открыл{f:} бизнес.'},
+  {id:'rich', minAge:30, maxAge:70, prob:0.01, cond:s=>player.flags.business && s.luck>60, text:'Бизнес выстрелил! Ты богат{f:}!', effect:{money:2000,happy:30}, bio:'Разбогател{f:}.', ach:'Миллионер'},
+  {id:'bankrupt', minAge:30, maxAge:70, prob:0.015, cond:s=>player.flags.business && s.luck<40, text:'Бизнес прогорел.', effect:{money:-500,happy:-30}, bio:'Разорился{f:}.'},
+  {id:'midcrisis', minAge:38, maxAge:50, prob:0.03, cond:s=>s.happy<35, text:'Кризис среднего возраста.', effect:{happy:-15,money:-100}, bio:'Пережил{f:} кризис среднего возраста.', ach:'Кризис'},
+  {id:'hobby', minAge:20, maxAge:70, prob:0.03, text:'Ты нашёл{f:} новое хобби.', effect:{happy:10}, bio:'Нашёл{f:} хобби по душе.'},
+  // ЗДОРОВЬЕ / НЕСЧАСТЬЯ
+  {id:'flu', minAge:1, maxAge:90, prob:0.05, text:'Ты подхватил{f:} грипп.', effect:{health:-5}},
+  {id:'accident', minAge:16, maxAge:70, prob:0.01, text:'ДТП. Ты в больнице.', effect:{health:-25,happy:-15,money:-100}, bio:'Попал{f:} в аварию.', ach:'Выжил в ДТП'},
+  {id:'cancer', minAge:40, maxAge:90, prob:0.008, text:'Диагноз: рак. Но ты борешься.', effect:{health:-40,happy:-20}, bio:'Победил{f:} рак.', ach:'Боец'},
+  {id:'recover', minAge:40, maxAge:90, prob:0.02, cond:s=>player.flags.cancer && s.luck>50, text:'Ремиссия! Ты справился{f:}.', effect:{health:30,happy:20}},
+  {id:'heartattack', minAge:50, maxAge:95, prob:0.01, cond:s=>s.health<40 || s.str<30, text:'Инфаркт...', effect:{health:-60}, bio:'Перенёс{f:} инфаркт.', ach:'На волосок', death:true},
+  {id:'stroke', minAge:60, maxAge:99, prob:0.015, cond:s=>s.health<35, text:'Инсульт.', effect:{health:-50,int:-20}, bio:'Перенёс{f:} инсульт.', death:true},
+  // СТАРОСТЬ
+  {id:'retire', minAge:60, maxAge:70, prob:0.3, once:true, text:'Ты вышел{f:} на пенсию.', effect:{happy:10}, bio:'Вышел{f:} на пенсию.'},
+  {id:'grandkid', minAge:50, maxAge:80, prob:0.03, cond:s=>player.flags.child, text:'У тебя родился{f:} внук!', effect:{happy:20}, bio:'Стал{f:} бабушкой/дедушкой.', ach:'Внук'},
+  {id:'wisdom', minAge:65, maxAge:99, prob:0.04, text:'Ты обрёл{f:} мудрость.', effect:{int:10,happy:10}, bio:'Обрёл{f:} мудрость.', ach:'Мудрец'},
+  {id:'peace', minAge:75, maxAge:99, prob:0.05, text:'Ты чувствуешь покой.', effect:{happy:15}, bio:'Обрёл{f:} внутренний покой.', ach:'Просветление'},
+];
+
+/* --- Спавн событий на треках --- */
+const cards = []; // {x, track, ev, w, h}
+let spawnTimer = 0;
+let speed = 2; // пикселей за кадр, растёт с возрастом
+
+function spawnCard(){
+  const p = player;
+  const eligible = EVENTS.filter(e=>{
+    if(p.age < e.minAge || p.age > e.maxAge) return false;
+    if(e.once && p.flags[e.id]) return false;
+    if(e.cond && !e.cond(p.stats)) return false;
+    return true;
+  });
+  if(eligible.length===0) return;
+  // взвешенный выбор
+  const total = eligible.reduce((s,e)=>s+e.prob,0);
+  let r = Math.random()*total;
+  let chosen = eligible[0];
+  for(const e of eligible){ r-=e.prob; if(r<=0){chosen=e;break;} }
+  const track = Math.floor(Math.random()*TRACKS);
+  const w = 220, h = 70;
+  cards.push({x: gc.width + 20, track, ev: chosen, w, h, passed:false});
+}
+
+/* --- Ввод --- */
+const keys = {};
+addEventListener('keydown', e=>{
+  keys[e.code]=true;
+  if(e.code==='ArrowUp'){ player.track = Math.max(0, player.track-1); e.preventDefault(); }
+  if(e.code==='ArrowDown'){ player.track = Math.min(TRACKS-1, player.track+1); e.preventDefault(); }
+  if(e.code==='Space' || e.code==='Enter'){ handleChoice(); e.preventDefault(); }
+  if(!audioCtx) initAudio();
+});
+addEventListener('keyup', e=>{ keys[e.code]=false; });
+
+function handleChoice(){
+  // если открыто сообщение — закрываем
+  const msg = document.getElementById('msg');
+  if(msg.style.display==='block'){ msg.style.display='none'; return; }
+  // если экран конца — рестарт
+  const end = document.getElementById('end');
+  if(end.style.display==='block'){ location.reload(); return; }
+  // иначе — старт
+  if(!started){ started=true; initAudio(); }
+}
+
+/* --- Сообщения --- */
+function showMsg(title, body, cb){
+  const m = document.getElementById('msg');
+  document.getElementById('msgTitle').textContent = title;
+  document.getElementById('msgBody').innerHTML = body;
+  m.style.display='block';
+  m.onclick = ()=>{ m.style.display='none'; if(cb)cb(); };
+  document.getElementById('msgBtn').onclick = ()=>{ m.style.display='none'; if(cb)cb(); };
+}
+
+/* --- Применение эффекта --- */
+function applyEffect(ev){
+  const s = player.stats;
+  for(const k in ev.effect){
+    s[k] = Math.max(0, Math.min(100, s[k] + ev.effect[k]));
+    if(k==='money') s[k] = Math.max(-500, s[k] + ev.effect[k]);
+  }
+  player.flags[ev.id] = true;
+  if(ev.bio) player.bio.push({age:Math.floor(player.age), text:ev.bio.replace('{f:}', femaleSuffix()).replace('{f:}','')});
+  if(ev.ach) player.achievements.add(ev.ach);
+  if(ev.death && s.health<=20){ die(ev.text); }
+}
+function femaleSuffix(){
+  // упрощённо — считаем пол случайным при старте
+  return player.flags.female ? 'а' : '';
+}
+
+/* --- Смерть --- */
+function die(reason){
+  player.alive = false;
+  showEnd(reason);
+}
+function showEnd(reason){
+  const end = document.getElementById('end');
+  const w = document.getElementById('endWrap');
+  const p = player;
+  let html = `<h1>IRL</h1>`;
+  html += `<p style="text-align:center;font-size:18px">${p.name} прожил{f:} ${Math.floor(p.age)} лет.</p>`;
+  html += `<p style="text-align:center;font-style:italic">Причина: ${reason}</p>`;
+  html += `<h2>Биография</h2><div class="bio">`;
+  if(p.bio.length===0) html += `<p>Жизнь прошла тихо, без ярких событий...</p>`;
+  else p.bio.forEach(b=>{ html += `<p><b>${b.age} лет</b> — ${b.text.replace('{f:}', femaleSuffix()).replace('{f:}','')}</p>`; });
+  html += `</div>`;
+  html += `<h2>Достижения (${p.achievements.size})</h2><div>`;
+  if(p.achievements.size===0) html += `<p style="font-style:italic">Ни одного...</p>`;
+  else p.achievements.forEach(a=>{ html += `<span class="ach">🏆 ${a}</span>`; });
+  html += `</div>`;
+  html += `<h2>Финальные показатели</h2><p>❤ ${Math.floor(p.stats.health)} · ☺ ${Math.floor(p.stats.happy)} · 💰 ${Math.floor(p.stats.money)} · 🧠 ${Math.floor(p.stats.int)} · 💪 ${Math.floor(p.stats.str)} · 🍀 ${Math.floor(p.stats.luck)}</p>`;
+  html += `<button onclick="location.reload()">Прожить ещё раз</button>`;
+  html = html.replace(/\{f:\}/g, femaleSuffix()).replace(/\{f:\}/g, '');
+  w.innerHTML = html;
+  end.style.display='block';
+}
+
+/* --- HUD --- */
+function updateHUD(){
+  const s = player.stats;
+  document.getElementById('age').textContent = Math.floor(player.age);
+  document.getElementById('era').textContent = eraName(player.age);
+  ['Health','Happy','Money','Int','Str','Luck'].forEach(k=>{
+    const key = k.toLowerCase();
+    const v = key==='money' ? Math.max(0,Math.min(1000,s[key])) : s[key];
+    const max = key==='money' ? 1000 : 100;
+    document.getElementById('v'+k).textContent = Math.floor(s[key]);
+    document.getElementById('b'+k).style.width = (v/max*100)+'%';
+  });
+}
+
+/* --- Рендер --- */
+let started = false;
+let lastTime = performance.now();
+let ageAcc = 0;
+
+function trackY(t){
+  const margin = 100;
+  const h = gc.height - margin*2;
+  return margin + (t/(TRACKS-1))*h;
+}
+
+function draw(){
+  const now = performance.now();
+  const dt = Math.min(50, now-lastTime); lastTime = now;
+
+  // фон
+  lerpPal();
+  gl.uniform1f(uT, now*0.001);
+  gl.uniform3fv(uC1, currentPal[0]);
+  gl.uniform3fv(uC2, currentPal[1]);
+  gl.uniform3fv(uC3, currentPal[2]);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+  // игра
+  ctx.clearRect(0,0,gc.width,gc.height);
+
+  if(!started){
+    ctx.fillStyle='rgba(0,0,0,0.5)';
+    ctx.fillRect(0,0,gc.width,gc.height);
+    ctx.fillStyle='#f5d76e';
+    ctx.font='bold 80px Georgia';
+    ctx.textAlign='center';
+    ctx.fillText('IRL', gc.width/2, gc.height/2 - 40);
+    ctx.font='22px Georgia';
+    ctx.fillStyle='#eee';
+    ctx.fillText('нажми Space чтобы начать', gc.width/2, gc.height/2 + 20);
+    ctx.font='16px Georgia';
+    ctx.fillText('↑ ↓ — менять трек · Space — подтверждать', gc.width/2, gc.height/2 + 60);
+    ctx.fillText(`Ты — ${player.name}. Проживи свою жизнь.`, gc.width/2, gc.height/2 + 90);
+    requestAnimationFrame(draw);
+    return;
+  }
+
+  if(!player.alive){ requestAnimationFrame(draw); return; }
+
+  // рост возраста и скорости
+  ageAcc += dt;
+  const secsPerYear = Math.max(2, 8 - player.age*0.05); // с возрастом быстрее
+  if(ageAcc > secsPerYear*1000){
+    ageAcc = 0;
+    player.age += 1;
+    setPalette(eraPalette(player.age));
+    // естественное старение
+    if(player.age>50) player.stats.health = Math.max(0, player.stats.health - 1);
+    if(player.age>70) player.stats.health = Math.max(0, player.stats.health - 2);
+    // смерть от старости
+    if(player.age>90 && Math.random()<0.15) die('старость');
+    else if(player.age>100) die('долголетие');
+  }
+  speed = 2 + player.age*0.15;
+
+  // спавн карточек
+  spawnTimer += dt;
+  const spawnInterval = Math.max(400, 1800 - player.age*15);
+  if(spawnTimer > spawnInterval){ spawnTimer = 0; spawnCard(); }
+
+  // треки (линии)
+  ctx.strokeStyle = 'rgba(245,215,110,0.25)';
+  ctx.lineWidth = 1;
+  for(let t=0;t<TRACKS;t++){
+    const y = trackY(t);
+    ctx.beginPath();
+    ctx.moveTo(0,y); ctx.lineTo(gc.width,y);
+    ctx.stroke();
+  }
+
+  // карточки событий
+  for(let i=cards.length-1;i>=0;i--){
+    const c = cards[i];
+    c.x -= speed;
+    const y = trackY(c.track);
+    // подсветка если игрок на том же треке и карточка близко
+    const px = 180;
+    const near = Math.abs(c.x - px) < c.w/2 + 30;
+    const sameTrack = c.track === player.track;
+    if(near && sameTrack && !c.passed){
+      ctx.fillStyle='rgba(245,215,110,0.25)';
+      ctx.fillRect(c.x-c.w/2, y-c.h/2, c.w, c.h);
+      // выбор
+      if(Math.abs(c.x - px) < 20 && !c.chosen){
+        c.chosen = true;
+        c.passed = true;
+        applyEffect(c.ev);
+        showMsg(c.ev.text, describeEffect(c.ev.effect), ()=>{});
+        if(!player.alive) return;
+      }
+    }
+    // отрисовка карточки
+    ctx.fillStyle = near&&sameTrack ? 'rgba(245,215,110,0.9)' : 'rgba(40,40,60,0.85)';
+    ctx.strokeStyle = near&&sameTrack ? '#f5d76e' : '#555';
+    ctx.lineWidth = 2;
+    roundRect(ctx, c.x-c.w/2, y-c.h/2, c.w, c.h, 10, true, true);
+    ctx.fillStyle = near&&sameTrack ? '#000' : '#eee';
+    ctx.font = 'bold 15px Georgia';
+    ctx.textAlign = 'center';
+    wrapText(ctx, c.ev.text, c.x, y-c.h/2+22, c.w-20, 18);
+    if(c.x < -c.w) cards.splice(i,1);
+  }
+
+  // игрок
+  const py = trackY(player.track);
+  player.y += (py - player.y)*0.2;
+  const px = 180;
+  // аура
+  const grad = ctx.createRadialGradient(px, player.y, 5, px, player.y, 50);
+  grad.addColorStop(0,'rgba(245,215,110,0.6)');
+  grad.addColorStop(1,'rgba(245,215,110,0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.arc(px, player.y, 50, 0, Math.PI*2); ctx.fill();
+  // тело
+  ctx.fillStyle = '#f5d76e';
+  ctx.beginPath(); ctx.arc(px, player.y-18, 10, 0, Math.PI*2); ctx.fill(); // голова
+  ctx.fillRect(px-6, player.y-8, 12, 18); // туловище
+  ctx.fillRect(px-6, player.y+10, 4, 12); // ноги
+  ctx.fillRect(px+2, player.y+10, 4, 12);
+  // имя
+  ctx.fillStyle='#fff';
+  ctx.font='13px Georgia';
+  ctx.textAlign='center';
+  ctx.fillText(player.name, px, player.y-35);
+
+  updateHUD();
+  requestAnimationFrame(draw);
+}
+
+function roundRect(c,x,y,w,h,r,fill,stroke){
+  c.beginPath();
+  c.moveTo(x+r,y);
+  c.arcTo(x+w,y,x+w,y+h,r);
+  c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r);
+  c.arcTo(x,y,x+w,y,r);
+  c.closePath();
+  if(fill) c.fill();
+  if(stroke) c.stroke();
+}
+function wrapText(c,text,x,y,maxW,lh){
+  const words = text.split(' ');
+  let line = '';
+  const lines = [];
+  for(const w of words){
+    const test = line + w + ' ';
+    if(c.measureText(test).width > maxW && line){ lines.push(line); line = w+' '; }
+    else line = test;
+  }
+  lines.push(line);
+  const startY = y + (lines.length>1 ? 0 : 5);
+  lines.forEach((l,i)=>c.fillText(l.trim(), x, startY + i*lh));
+}
+function describeEffect(eff){
+  const parts = [];
+  const names = {health:'❤',happy:'☺',money:'💰',int:'🧠',str:'💪',luck:'🍀'};
+  for(const k in eff){
+    const v = eff[k];
+    parts.push(`${names[k]||k} ${v>0?'+':''}${v}`);
+  }
+  return `<div style="margin-top:10px;font-size:14px;color:#aaa">${parts.join(' · ')}</div>`;
+}
+
+/* --- Старт --- */
+player.flags.female = Math.random()<0.5;
+player.y = trackY(player.track);
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
