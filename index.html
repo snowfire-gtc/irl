@@ -33,6 +33,14 @@ input,select{font-family:inherit}
 #vig{position:fixed;inset:0;z-index:6;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(5,3,16,.55) 100%)}
 #dmg{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(255,40,40,.5) 100%)}
 #flash{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;background:#fff}
+/* ---- визуализация давления мыши ---- */
+#pressGuide{position:fixed;inset:0;z-index:18;pointer-events:none;opacity:0;transition:opacity .45s}
+body.playing #pressGuide{opacity:1}
+.pg-zone{position:absolute;left:0;right:0;background:linear-gradient(180deg,rgba(45,212,191,.055),rgba(45,212,191,0) 24%,rgba(45,212,191,0) 76%,rgba(45,212,191,.055));border-top:1px dashed rgba(45,212,191,.18);border-bottom:1px dashed rgba(45,212,191,.18)}
+.pg-line{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,rgba(45,212,191,0),rgba(45,212,191,.3) 14%,rgba(45,212,191,.3) 86%,rgba(45,212,191,0))}
+.pg-lbl{position:absolute;right:16px;transform:translateY(-50%);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.09em;color:rgba(45,212,191,.55);white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.pg-cur{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,rgba(255,209,102,.65),rgba(255,209,102,.16) 34%,rgba(255,209,102,0) 72%);opacity:0;transition:opacity .2s}
+.pg-cur::before{content:'';position:absolute;left:0;top:-3px;width:14px;height:7px;border-radius:0 4px 4px 0;background:var(--gold);box-shadow:0 0 12px rgba(255,209,102,.7)}
 #hud{position:fixed;top:0;left:0;right:0;z-index:20;opacity:0;pointer-events:none;transition:opacity .5s}
 body.playing #hud{opacity:1;pointer-events:auto}
 .hudrow{display:flex;align-items:center;gap:9px;padding:9px 14px;background:linear-gradient(180deg,rgba(13,9,32,.93),rgba(13,9,32,.74));backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -74,15 +82,19 @@ body.playing #hud{opacity:1;pointer-events:auto}
 #timeline .seg{position:absolute;top:0;bottom:0;opacity:.55}
 #tlMarker{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--bone);border:2px solid var(--amber);transform:translate(-50%,-50%);box-shadow:0 0 10px var(--amber),0 0 22px rgba(255,176,32,.6);transition:left .3s linear;z-index:2}
 .tlTick{position:absolute;top:-2px;bottom:-2px;width:1px;background:rgba(255,255,255,.35)}
-#tip{position:fixed;z-index:60;max-width:300px;padding:11px 14px;border-radius:13px;background:linear-gradient(160deg,rgba(30,22,64,.98),rgba(12,9,30,.98));border:1px solid var(--amber);box-shadow:0 16px 44px rgba(0,0,0,.65),0 0 22px rgba(255,176,32,.16);pointer-events:none;opacity:0;transform:translateY(-6px);transition:opacity .16s,transform .16s}
+#tip{position:fixed;z-index:60;max-width:310px;padding:11px 14px;border-radius:13px;background:linear-gradient(160deg,rgba(30,22,64,.98),rgba(12,9,30,.98));border:1px solid var(--amber);box-shadow:0 16px 44px rgba(0,0,0,.65),0 0 22px rgba(255,176,32,.16);pointer-events:none;opacity:0;transform:translateY(-6px);transition:opacity .16s,transform .16s}
 #tip.on{opacity:1;transform:translateY(0)}
 #tip .tth{font-family:Unbounded;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--amber);margin-bottom:5px}
 #tip .ttb{font-size:12.5px;line-height:1.5;color:#e4ddf6}
 #tip .ttv{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--teal);margin-top:6px;display:block}
-#steerMeter{position:fixed;left:10px;top:50%;transform:translateY(-50%);z-index:19;width:8px;height:150px;border-radius:6px;background:rgba(255,255,255,.07);border:1px solid var(--line2);opacity:0;transition:opacity .4s;pointer-events:none}
-body.playing #steerMeter{opacity:.95}
+#gauge{position:fixed;left:10px;top:50%;transform:translateY(-50%);z-index:19;opacity:0;transition:opacity .4s;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:7px}
+body.playing #gauge{opacity:.96}
+#steerMeter{position:relative;width:10px;height:170px;border-radius:6px;background:rgba(255,255,255,.07);border:1px solid var(--line2)}
 #steerFill{position:absolute;left:1px;right:1px;top:50%;height:0;background:linear-gradient(180deg,var(--teal),var(--cyan));border-radius:5px}
-#steerMeter::after{content:'';position:absolute;left:-3px;right:-3px;top:50%;height:1px;background:rgba(255,255,255,.3)}
+#steerMeter .sm-t{position:absolute;left:-4px;right:-4px;height:1px;background:rgba(45,212,191,.45)}
+#steerMeter .sm-t.a{top:0}#steerMeter .sm-t.b{bottom:0}
+#steerMeter .sm-mid{position:absolute;left:-5px;right:-5px;top:50%;height:1px;background:rgba(255,255,255,.45)}
+#pressReadout{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;color:var(--teal);background:var(--surface2);border:1px solid rgba(45,212,191,.3);border-radius:8px;padding:3px 6px;pointer-events:auto;cursor:help;white-space:nowrap}
 #toasts{position:fixed;top:78px;left:50%;transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(560px,94vw)}
 .toast{width:100%;display:flex;gap:12px;align-items:center;padding:10px 16px;border-radius:15px;background:var(--surface2);border:1px solid var(--line2);backdrop-filter:blur(10px);box-shadow:0 10px 34px rgba(0,0,0,.5);animation:tin .35s cubic-bezier(.2,1.4,.4,1);transition:opacity .4s,transform .4s}
 @keyframes tin{from{opacity:0;transform:translateY(-16px) scale(.92)}}
@@ -120,7 +132,7 @@ body.playing #fxbar{opacity:1;pointer-events:auto}
 @media(pointer:coarse){body.playing #touchpad{display:flex}}
 .tbtn{width:58px;height:58px;border-radius:18px;background:var(--surface2);border:1px solid var(--line);font-size:22px;color:var(--amber);backdrop-filter:blur(8px);touch-action:none;user-select:none;-webkit-user-select:none}
 .tbtn:active{background:rgba(255,176,32,.25);transform:scale(.92)}
-#hintchip{position:fixed;left:32px;bottom:78px;z-index:19;font-size:11.5px;color:var(--muted);background:var(--surface2);border:1px solid var(--line2);padding:6px 12px;border-radius:10px;opacity:0;transition:opacity .5s;pointer-events:none;max-width:min(520px,56vw)}
+#hintchip{position:fixed;left:44px;bottom:78px;z-index:19;font-size:11.5px;color:var(--muted);background:var(--surface2);border:1px solid var(--line2);padding:6px 12px;border-radius:10px;opacity:0;transition:opacity .5s;pointer-events:none;max-width:min(540px,58vw)}
 body.playing #hintchip{opacity:.9}
 @media(pointer:coarse){#hintchip{display:none}}
 .screen{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:22px 16px;overflow-y:auto;background:radial-gradient(ellipse at 50% 30%,rgba(20,12,48,.55),rgba(6,4,18,.84));backdrop-filter:blur(7px);animation:scrin .45s}
@@ -139,7 +151,7 @@ body.playing #hintchip{opacity:.9}
 .bigwheel{position:absolute;top:-120px;left:50%;transform:translateX(-50%);font-size:380px;color:var(--violet);opacity:.08;animation:spin 90s linear infinite;pointer-events:none;line-height:1}
 .gametitle{font-family:Unbounded;font-weight:900;font-size:clamp(72px,15vw,148px);letter-spacing:.05em;line-height:1;background:linear-gradient(100deg,var(--amber) 5%,var(--rose) 42%,var(--violet) 72%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(255,77,141,.3));position:relative}
 .subtitle{font-size:clamp(15px,2.4vw,19px);font-weight:700;color:var(--bone);margin:14px 0 4px;position:relative}
-.subnote{font-size:13.5px;color:var(--muted);max-width:620px;margin:0 auto;line-height:1.6;position:relative}
+.subnote{font-size:13.5px;color:var(--muted);max-width:640px;margin:0 auto;line-height:1.6;position:relative}
 .tchips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0;position:relative}
 .tchip{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:700;padding:7px 14px;border-radius:11px;border:1px solid var(--line2);background:rgba(183,156,255,.07);color:#d9ccff}
 .tchip b{color:var(--amber)}
@@ -207,8 +219,8 @@ body.playing #hintchip{opacity:.9}
 .netdesc{font-size:11.5px;color:#cfc4ee;line-height:1.5;margin-bottom:10px}
 .netdesc b{color:var(--violet)}
 .netgrid{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
-#netStatus{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--teal);margin-top:9px;line-height:1.5}
-#netPeers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#netStatus,#netStatus2{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--teal);margin-top:9px;line-height:1.5}
+#netPeers,#netPeers2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .peerchip{display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:9px;background:rgba(183,156,255,.12);border:1px solid rgba(183,156,255,.3);font-size:11px;font-weight:700}
 .peerchip .pd{width:7px;height:7px;border-radius:50%}
 .setfoot{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap;align-items:center}
@@ -267,7 +279,9 @@ body.playing #hintchip{opacity:.9}
   #speedChip,#dwellChip{display:none}
   .hudrow{gap:7px;padding:8px 10px;flex-wrap:wrap}
   #toasts{top:110px}
-  #steerMeter{height:110px;left:6px}
+  #steerMeter{height:120px}
+  #gauge{left:6px}
+  .pg-lbl{display:none}
   #tip{max-width:min(300px,88vw)}
 }
 @media(prefers-reduced-motion:reduce){.wheel,.bigwheel{animation:none}}
@@ -276,11 +290,21 @@ body.playing #hintchip{opacity:.9}
 <body>
 <div id="stage"></div>
 <div id="grain"></div><div id="vig"></div><div id="dmg"></div><div id="flash"></div>
+
+<div id="pressGuide">
+  <div class="pg-zone" id="pgZone"></div>
+  <div class="pg-line" id="pgMid"></div>
+  <div class="pg-lbl" id="pgMidL">середина поля · давление 0</div>
+  <div class="pg-lbl" id="pgTopL">▲ максимум · ¼ экрана</div>
+  <div class="pg-lbl" id="pgBotL">▼ максимум · ¼ экрана</div>
+  <div class="pg-cur" id="pgCur"></div>
+</div>
+
 <div id="tip"><div class="tth"></div><div class="ttb"></div><span class="ttv"></span></div>
 
 <header id="hud">
   <div class="hudrow">
-    <div class="logo" data-tip="IRL · жизнь|Семь путей несут события. Ты ведёшь душу вверх-вниз и удерживаешь касание, чтобы прожить событие.">
+    <div class="logo" data-tip="IRL · жизнь|Семь путей несут события. Давление мыши ведёт душу вверх-вниз; удерживай касание карты, чтобы прожить событие.">
       <span class="wheel">☸</span>
       <div><div class="logotxt">IRL</div><div id="stageLabel">Младенчество · 0 лет</div></div>
     </div>
@@ -293,7 +317,7 @@ body.playing #hintchip{opacity:.9}
         <span class="pic">💰</span><div><div class="pv" id="vCash">0к</div></div></div>
       <div class="pill" id="pKarma" data-tip="☸️ Карма|След поступков. Меняет то, какие события тянутся к тебе, и тон итога жизни.">
         <span class="pic">☸️</span><div><div class="pv" id="vKarma">0</div><div class="pbar"><i id="bKarma" style="width:50%"></i></div></div></div>
-      <div class="pill" id="pAw" data-tip="☯ Осознанность|1% при рождении → 100% к 40 годам. Определяет, насколько душа слушается. Карты дают не больше 2%, редкие — до 6%, пороки и болезни отнимают. После 40 убывает тем быстрее, чем хуже здоровье.">
+      <div class="pill" id="pAw" data-tip="☯ Осознанность|1% при рождении → 100% к 40 годам. Определяет, насколько душа слушается давления. Карты дают не больше 2%, редкие — до 6%, пороки и болезни отнимают. После 40 убывает тем быстрее, чем хуже здоровье.">
         <span class="pic">☯</span><div><div class="pv" id="vAw">1%</div><div class="pbar"><i id="bAw" style="width:1%"></i></div></div></div>
       <div class="pill" id="pSe" data-tip="🧿 Чутьё|Проявляет цвета категорий на картах. Растёт с возрастом и осознанностью; способность «Чутьё» даёт +30 сразу.">
         <span class="pic">🧿</span><div><div class="pv" id="vSe">6</div><div class="pbar"><i id="bSe" style="width:6%"></i></div></div></div>
@@ -301,17 +325,21 @@ body.playing #hintchip{opacity:.9}
     <div class="hudbtns">
       <span class="chip" id="dwellChip" data-tip="⏱ Касание|Сколько нужно удерживать душу на карте, чтобы прожить событие. Зависит от темперамента и осознанности.">⏱ 1.0с</span>
       <span class="chip" id="yearChip" data-tip="🎴 Карты года|Сколько карт уже пришло в этом году из общего числа. В первый год — 33, к концу жизни — 3.">🎴 0/33</span>
-      <span class="chip" id="ctlChip" data-tip="🎮 Управление|Отзывчивость души = осознанность. Скорость = ввод × отзывчивость × здоровье + блуждание с нулевым средним.">🎮 1%</span>
+      <span class="chip" id="ctlChip" data-tip="🎮 Управление|Давление = отклонение мыши от середины поля ÷ четверть экрана. Скорость души = давление × отзывчивость(осознанность) × здоровье + блуждание.">🎮 1%</span>
       <span class="chip" id="speedChip" data-tip="⚡ Время|Во сколько раз год короче первого. Карты всегда летят с одной скоростью — ускоряется само время.">⚡ ×1.0</span>
-      <button class="chip" id="btnNet" data-tip="👥 Сеть душ|Сетевой режим. Реальные души из других вкладок и окон видны фоном на своих дорожках. Нажми, чтобы открыть панель сети.">👥 0</button>
-      <button class="ibtn" id="btnPause" data-tip="⏸ Пауза|Остановить жизнь. Клавиша Space.">⏸</button>
+      <button class="chip" id="btnNet" data-tip="👥 Сеть душ|Сетевой режим. Реальные души из других вкладок и окон видны фоном на своих дорожках.">👥 0</button>
+      <button class="ibtn" id="btnPause" data-tip="⏸ Пауза|Остановить жизнь, чтобы спокойно прочитать подсказки. Клавиша Space.">⏸</button>
       <button class="ibtn" id="btnSound" data-tip="🔊 Звук|Храмовые чаши, ом, ветер и отклик событий. Клавиша M.">🔊</button>
     </div>
   </div>
   <div id="timeline"><div id="tlMarker" style="left:0%"></div></div>
 </header>
 
-<div id="steerMeter"><div id="steerFill"></div></div>
+<div id="gauge">
+  <div id="steerMeter"><div class="sm-t a"></div><div class="sm-t b"></div><div class="sm-mid"></div><div id="steerFill"></div></div>
+  <div id="pressReadout" data-tip="🎮 Давление мыши|Насколько сильно ты давишь на душу. Ноль — мышь на середине поля. Максимум — отклонение на четверть экрана вверх или вниз. Дальше — тоже максимум.">0%</div>
+</div>
+
 <div id="toasts"></div>
 <div id="fxlayer"></div>
 
@@ -321,17 +349,17 @@ body.playing #hintchip{opacity:.9}
 </footer>
 
 <div id="touchpad">
-  <button class="tbtn" id="tUp" aria-label="Вести вверх">▲</button>
-  <button class="tbtn" id="tDown" aria-label="Вести вниз">▼</button>
+  <button class="tbtn" id="tUp" aria-label="Давить вверх">▲</button>
+  <button class="tbtn" id="tDown" aria-label="Давить вниз">▼</button>
 </div>
-<div id="hintchip">Веди мышью или пальцем вверх-вниз. Удерживай душу на карте ~1 с, чтобы прожить её. Наведи на значок сверху — подскажу.</div>
+<div id="hintchip">Держи мышь выше или ниже середины поля — это давление. Четверть экрана = максимум. Space — пауза и подсказки.</div>
 
 <div class="screen" id="scrTitle">
   <div class="panel">
     <div class="bigwheel">☸</div>
     <div class="gametitle">IRL</div>
     <div class="subtitle">Тяжесть выбора на жизненном пути</div>
-    <p class="subnote">Осознанность при рождении — <b>1%</b>. Душа еле слушается и движется медленно; скорость растёт от тренировок и здоровья. Чтобы прожить событие, <b>удержи душу на карте около секунды</b>. Нет денег — покупки превращаются в долги. Пало настроение — карты размываются. А рядом могут идти <b>реальные души из других вкладок</b>.</p>
+    <p class="subnote">Мышь — это руль давления: <b>отклони её от середины поля</b>, и душа пойдёт вверх или вниз; <b>четверть экрана — полное давление</b>. Осознанность при рождении — <b>1%</b>, душа еле слушается. Чтобы прожить событие, <b>удержи касание карты около секунды</b>. Нет денег — покупки превращаются в долги. Пало настроение — карты размываются. Рядом могут идти <b>реальные души из других вкладок</b>.</p>
     <div class="tchips">
       <span class="tchip"><b>7</b> путей</span>
       <span class="tchip"><b>33 → 3</b> карты в год</span>
@@ -403,8 +431,8 @@ body.playing #hintchip{opacity:.9}
       <div class="nethead"><span class="nt">СЕТЬ ДУШ</span><button class="switch on" id="netSwitch2" aria-label="Сетевой режим"><i></i></button></div>
       <div class="netdesc">Открой вторую вкладку — и вы увидите души друг друга на фоне своих путей.</div>
       <button class="btn sm" id="btnOpenPeer2" style="width:100%">Открыть вторую душу ↗</button>
-      <div id="netStatus2" style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--teal);margin-top:9px"></div>
-      <div id="netPeers2" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+      <div id="netStatus2"></div>
+      <div id="netPeers2"></div>
     </div>
     <div class="pcol">
       <button class="btn primary" id="btnResume">Продолжить жизнь</button>
@@ -446,16 +474,18 @@ body.playing #hintchip{opacity:.9}
   <div class="panel">
     <h2>Как играть в IRL</h2>
     <div class="rule"><span class="ri">👶</span><div>Жизнь начинается <b>с 0 лет</b> и осознанностью <b>1%</b>. За первый год приходит <b>33 карты</b>, каждый год их всё меньше — до <b>3</b>. Год длится долго в детстве и всё короче к старости; <b>скорость карт постоянна</b>.</div></div>
-    <div class="rule"><span class="ri">🕹</span><div><b>Кликать не нужно.</b> Веди мышью или пальцем <b>вверх-вниз</b> — душа рулится каждый момент. Или держи <span class="keys">↑/↓</span> <span class="keys">W/S</span>. Прицела на дорожку нет.</div></div>
+    <div class="rule"><span class="ri">🖱</span><div><b>Мышь — руль давления.</b> Направление и сила берутся из <b>отклонения курсора от середины игрового поля</b>: выше середины — давишь вверх, ниже — вниз. <b>Максимум достигается при отклонении на четверть экрана</b>, дальше не растёт. У самой середины — нейтраль, душа отдыхает.
+      <span class="formula">давление = clamp( (мышь − середина поля) ÷ (высота экрана ÷ 4), −1 … +1 )</span>
+      Золотая линия показывает уровень твоего давления, бирюзовые пунктиры — границы максимума. Клавиши <span class="keys">↑/↓</span> <span class="keys">W/S</span> дают полное давление, пока зажаты. На телефоне — веди пальцем по полю.</div></div>
     <div class="rule"><span class="ri">⏱</span><div><b>Касание.</b> Чтобы прожить событие, удерживай душу на карте примерно <b>секунду</b> — кольцо вокруг души заполняется. Пока касаешься, карта замедляется и тянется к тебе. Оторвался — прогресс тает. Длительность зависит от <b>темперамента</b>: холерик 0.65 с, сангвиник 0.8 с, флегматик 1.2 с, меланхолик 1.45 с.</div></div>
-    <div class="rule"><span class="ri">☯</span><div>Скорость души вчетверо медленнее прежней и зависит от тела:
-      <span class="formula">скорость = ввод × отзывчивость(осознанность) × здоровье + (1 − осознанность) × блуждание</span>
+    <div class="rule"><span class="ri">☯</span><div>Скорость души зависит от тела:
+      <span class="formula">скорость = давление × отзывчивость(осознанность) × здоровье + (1 − осознанность) × блуждание</span>
       Тренировки и рост здоровья разгоняют душу, болезни и старость тормозят. Блуждание имеет <b>нулевое среднее</b> — все дорожки достижимы с самого начала. Осознанность: 1% → 100% к 40, затем спад тем быстрее, чем хуже здоровье. Карты дают <b>не больше 2%</b>, исключительные — до 6%, пороки и болезни отнимают.</div></div>
     <div class="rule"><span class="ri">🌫</span><div><b>Состояния меняют колоду.</b> Нет денег — покупки подменяются долгами, рассрочками и бесплатными радостями. Пало настроение — карты <b>размываются</b>. Слабое здоровье — душа медленнее и больше опасных карт. Всё видно в нижней панели; наведи на плашку — объясню.</div></div>
     <div class="rule"><span class="ri">⚧</span><div>Пол выбирается при рождении: свои события и язык биографии.</div></div>
     <div class="rule"><span class="ri">👥</span><div><b>Сетевой режим.</b> Открой игру во второй вкладке или окне — души соединятся напрямую и пойдут фоном на своих дорожках с именами и возрастом. Работает без сервера; можно указать свой WebSocket.</div></div>
     <div class="rule"><span class="ri">💀</span><div>Карты с красной пульсацией и пометкой «может убить» убивают. Просто не касайся их. Дожить до 96 — победа.</div></div>
-    <div class="rule"><span class="ri">🔔</span><div><span class="keys">Space</span> — пауза · <span class="keys">M</span> — звук · наведение на значки сверху — подсказки.</div></div>
+    <div class="rule"><span class="ri">🔔</span><div><span class="keys">Space</span> — пауза (курсор освобождается, можно спокойно читать подсказки) · <span class="keys">M</span> — звук.</div></div>
     <div style="text-align:right;margin-top:8px"><button class="btn primary" id="btnRulesClose">Понятно ☸</button></div>
   </div>
 </div>
@@ -513,9 +543,11 @@ const START_LANE=3,AGE_MAX=96,AW_PEAK_AGE=40;
 const YEAR_SLOW=9.0,YEAR_FAST=1.4,YEAR_POW=1.8;
 const CARDS_FIRST=33,CARDS_LAST=3;
 const TOUCH_X=CARD_W/2+.34,TOUCH_Y=GAP*.42;
-const GRIP=.42;                       /* карта замедляется, пока её касаются */
+const GRIP=.42;
+const PRESS_SPAN=.25;            /* максимум давления — четверть экрана */
+const PRESS_DEAD=.055;           /* мёртвая зона у середины, в долях четверти */
 const laneY=i=>(3-i)*GAP;
-let CROSS_TIME=5.2;
+let CROSS_TIME=5.2,fieldMidY=0;
 function cardsPerYear(age){return Math.max(CARDS_LAST,Math.round(lerp(CARDS_FIRST,CARDS_LAST,clamp(age/AGE_MAX,0,1))));}
 
 /* ============================== TEMPERAMENT ============================== */
@@ -671,7 +703,6 @@ function weightOf(e){
     if(BADTAGS.includes(t)){w*=G.diff.bad;break;}
   }
   for(const x of G.effs){const m=x.def.mods;if(m)for(const t of e.tags)if(m[t])w*=m[t];}
-  /* состояния меняют колоду */
   const cost=-(e.fx.c||0);
   if(cost>0&&(e.tags.includes('buy')||e.tags.includes('invest')))w*=cost>G.cash+15?.06:1;
   if(G.hp<40&&(e.tags.includes('illness')||e.tags.includes('danger')))w*=1.35;
@@ -691,7 +722,6 @@ function pickEvent(){
   for(const s of sel){r-=s[1];if(r<=0)return s[0];}
   return sel[sel.length-1][0];
 }
-/* нехватка денег → покупка подменяется долгом или бесплатной радостью */
 function substitute(e){
   const cost=-(e.fx.c||0);
   if(cost<=0)return e;
@@ -702,9 +732,8 @@ function substitute(e){
   const debt=pool.filter(s=>s.tags.includes('debt')),free=pool.filter(s=>!s.tags.includes('debt'));
   const useDebt=Math.random()<(G.flags.has('gambler')?.75:.55);
   const p=(useDebt&&debt.length)?debt:free.length?free:pool;
-  const s=pick(p);
   G.subst=(G.subst||0)+1;
-  return s;
+  return pick(p);
 }
 const PREVIEW=[
  {id:-1,t:'Первая любовь',ic:'💘',cat:'love',age:[0,96],w:1,fx:{},tags:['love'],need:[],set:[]},
@@ -715,7 +744,7 @@ const PREVIEW=[
  {id:-6,t:'Родился ребёнок',ic:'🍼',cat:'family',age:[0,96],w:1,fx:{},tags:['family'],need:[],set:[]}
 ];
 
-/* ============================== ЯДРО: пролог, пол, подмены ============================== */
+/* ============================== ЯДРО ============================== */
 function registerCore(){
 IRL.core(E=>{
   E('Первый вдох','🌬','life',0,0,70,[3,6,0,2,1],['life','spirit'],[],['f_born'],{once:1,star:1,cd:0});
@@ -785,7 +814,6 @@ IRL.core(E=>{
   E('Проглотил монету','🪙','danger',1,4,5,[-6,-6,-10,1,-1],['danger'],[],[],{give:['hospital'],cd:4});
   E('Больница в первый год','🏥','health',0,2,6,[-8,-6,-25,2,-1],['illness'],[],[],{give:['hospital'],cd:4});
 
-  /* женские */
   E('Первый цикл','🌙','health',10,15,16,[-2,-4,0,3,3],['health','spirit'],['f_kindergarten'],['f_cycle'],{once:1,sex:'f',star:1});
   E('Боли каждый месяц','🌡','health',12,50,10,[-4,-5,-4,1,1],['health','illness'],['f_cycle'],[],{sex:'f',cd:3});
   E('Научилась жить с циклом','🌗','spirit',14,50,8,[1,5,-5,4,2],['spirit','health'],['f_cycle'],[],{sex:'f',cd:5});
@@ -819,7 +847,6 @@ IRL.core(E=>{
   E('Научилась защищать границы','🛡','spirit',16,75,6,[1,8,0,7,3],['spirit','will'],[],[],{sex:'f',cd:6});
   E('Стала бабушкой','👵','family',45,85,6,[0,15,-30,7,4],['family'],['kids1'],[],{sex:'f',once:1,star:1,give:['grandkids']});
 
-  /* мужские */
   E('Голос сломался','🎙','health',12,17,14,[0,-3,0,2,2],['health','body'],[],[],{sex:'m',once:1});
   E('Первая щетина','🧔','life',13,19,12,[0,4,0,1,1.5],['life','body'],[],[],{sex:'m',once:1});
   E('Побрился впервые','🪒','life',13,20,12,[-1,5,-5,1,1.5],['life','will'],[],[],{sex:'m',once:1});
@@ -844,7 +871,6 @@ IRL.core(E=>{
   E('Стал дедом','👴','family',45,88,6,[0,15,-30,7,4],['family'],['kids1'],[],{sex:'m',once:1,star:1,give:['grandkids']});
   E('Кризис мужской роли','🌫','spirit',35,58,5,[0,-10,0,5,3],['spirit','mind'],[],[],{sex:'m',cd:8});
 
-  /* ПОДМЕНЫ при нехватке денег */
   E('Микрозайм до зарплаты','🕳','money',16,85,1.2,[0,-5,30,-3,-1.5],['debt','money','danger'],[],['f_microloan'],{sub:1,give:['debt'],cd:4});
   E('Занял у друга','🤝','money',14,85,1.2,[0,-2,40,1,-.5],['debt','money','social'],[],[],{sub:1,cd:4});
   E('Кредитная карта','💳','money',18,80,1.2,[0,2,50,-1,-1],['debt','money'],[],[],{sub:1,give:['credit'],cd:5});
@@ -864,7 +890,6 @@ IRL.core(E=>{
   E('Отложил мечту на год','🌙','spirit',12,96,1.2,[0,-3,0,4,2.5],['spirit','will'],[],[],{sub:1,cd:4});
   E('Нашёл бесплатное','🎁','life',6,96,1.2,[0,7,0,2,1],['luck','life'],[],[],{sub:1,cd:3});
 
-  /* вневременные */
   const UNI=[['Тихий день','🌤',[0,2,0,1,.5]],['Вдох и выдох','🌬',[1,2,0,1,1]],['Смотрел в окно','🪟',[0,2,0,1,1]],['Слышал дождь','🌧',[0,3,0,1,1]],['Запах хлеба','🍞',[0,3,0,1,.5]],['Тёплый свет','☀️',[0,3,0,1,1]],['Молчание','🤍',[0,2,0,2,1.5]],['Смех рядом','😄',[0,4,0,1,1]],['Чужая доброта','🤲',[0,4,0,3,1.5]],['Прошёл день','🌗',[0,1,0,1,.5]],['Ветер в лице','🍃',[0,3,0,1,1]],['Тень на стене','🌒',[0,2,0,1,1]],['Чей-то голос','🗣',[0,2,0,1,1]],['Пылинка в луче','✨',[0,3,0,2,1.5]],['Сердце бьётся','❤️',[1,2,0,1,1]],['Просто быть','🪷',[0,3,0,2,2]]];
   UNI.forEach(u=>E(u[0],u[1],'life',0,96,1.2,u[2],['life','spirit'],[],[],{cd:1}));
 });
@@ -888,22 +913,17 @@ function healthK(){
 }
 function blurPx(){
   if(!G||!G.diff)return 0;
-  const k=2-G.temp.mood;
-  return clamp((52-G.mood)/52,0,1)*4.6*k;
+  return clamp((52-G.mood)/52,0,1)*4.6*(2-G.temp.mood);
 }
 function dwellNeed(){
   if(!G||!G.diff)return 1;
-  const focus=lerp(1.14,.86,aw());
-  const will=G.abil.includes('will')?.92:1;
-  return clamp(G.temp.dwell*focus*will,.45,2);
+  return clamp(G.temp.dwell*lerp(1.14,.86,aw())*(G.abil.includes('will')?.92:1), .45,2);
 }
 function rebuildFlags(){G.flags=new Set(G.pflags);G.effs.forEach(x=>(x.def.flags||[]).forEach(f=>G.flags.add(f)));}
 function score(e){const f=e.fx||{};return(f.h||0)+(f.m||0)+(f.k||0)*1.2+(f.c||0)/40+(f.aw||0)*2+(e.star?6:0)+(e.death?-8:0);}
 function addAw(d){if(G&&d)G.awBonus=clamp(G.awBonus+d,-.4,.5);}
-/* карты дают не больше 2%, исключительные — до 6%, пороки отнимают */
 function awFromCard(e,fx){
-  let d=(fx.aw||0)/100;
-  d*=G.temp.aw;
+  let d=(fx.aw||0)/100*G.temp.aw;
   const cap=e.star?.06:.02;
   d=clamp(d,-cap,cap);
   if(e.tags.includes('vice'))d-=.008;
@@ -922,28 +942,27 @@ function applyFx(fx,moodK){
 function stateEffects(){
   const L=[];
   if(!G||!G.diff)return L;
-  if(G.cash<60)L.push({ic:'🪙',n:'Без денег',tip:'Не хватает на покупки|Дорогие карты покупок подменяются долгами, рассрочками и бесплатными радостями. Сейчас замен: '+((G.subst||0))+'.',kind:'state'});
+  if(G.cash<60)L.push({ic:'🪙',n:'Без денег',tip:'Дорогие карты покупок подменяются долгами, рассрочками и бесплатными радостями. Сейчас замен: '+(G.subst||0)+'.',kind:'state'});
   const b=blurPx();
-  if(b>.25)L.push({ic:'🌫',n:'Туман '+b.toFixed(1)+'px',tip:'Настроение размывает карты|Чем ниже настроение, тем сильнее размытие: смысл событий труднее разглядеть. Подними настроение отдыхом, близостью, практикой.',kind:'state'});
+  if(b>.25)L.push({ic:'🌫',n:'Туман '+b.toFixed(1)+'px',tip:'Чем ниже настроение, тем сильнее размытие: смысл событий труднее разглядеть. Подними настроение отдыхом, близостью, практикой.',kind:'state'});
   const hk=healthK();
-  if(hk<.92)L.push({ic:'🐢',n:'Слабость ×'+hk.toFixed(2),tip:'Тело тормозит душу|Скорость души умножается на здоровье. Болезни и старость замедляют, тренировки и ЗОЖ разгоняют.',kind:'state'});
-  else if(hk>1.15)L.push({ic:'⚡',n:'Тренированность ×'+hk.toFixed(2),tip:'Тело разгоняет душу|Тренировки, бег и ЗОЖ повышают скорость души. Держи здоровье высоким.',kind:'state'});
-  if(aw()<.3)L.push({ic:'🌀',n:'Блуждание',tip:'Душа почти не слушается|Осознанность мала, случайное блуждание сильнее твоего ввода. Держи направление дольше — все дорожки достижимы.',kind:'state'});
-  if(G.hp<40)L.push({ic:'🦠',n:'Больше болезней',tip:'Слабое тело притягивает беду|При здоровье ниже 40 опасные и болезненные карты приходят на 35% чаще.',kind:'state'});
-  if(G.mood<30)L.push({ic:'🕯',n:'Поиск смысла',tip:'Тоска тянет к духу|При настроении ниже 30 духовные события чаще, любовные — реже.',kind:'state'});
-  if(G.flags.has('debt')||G.effs.some(x=>x.def.id==='debt'))L.push({ic:'🕳',n:'Долговая петля',tip:'Долги|Долговые карты приходят вдвое чаще, покупки — втрое реже. Выплати долг, чтобы выйти.',kind:'state'});
-  if(G.flags.has('addicted'))L.push({ic:'🍺',n:'Зависимость',tip:'Зависимость|Осознанность падает каждый год, пороки чаще. Бросить — вернёт часть осознанности.',kind:'state'});
-  if(G.effs.some(x=>x.def.id==='hospital'))L.push({ic:'🏥',n:'Больница',tip:'Больница|Душа медленнее, осознанность проседает. Выписка вернёт часть.',kind:'state'});
-  if(G.flags.has('fame'))L.push({ic:'🌟',n:'На виду',tip:'Известность|Слава притягивает мошенников и обман: будь внимательнее с деньгами.',kind:'state'});
+  if(hk<.92)L.push({ic:'🐢',n:'Слабость ×'+hk.toFixed(2),tip:'Скорость души умножается на здоровье. Болезни и старость замедляют, тренировки и ЗОЖ разгоняют.',kind:'state'});
+  else if(hk>1.15)L.push({ic:'⚡',n:'Тренированность ×'+hk.toFixed(2),tip:'Тренировки, бег и ЗОЖ повышают скорость души. Держи здоровье высоким.',kind:'state'});
+  if(aw()<.3)L.push({ic:'🌀',n:'Блуждание',tip:'Осознанность мала, случайное блуждание сильнее твоего давления. Держи мышь отклонённой дольше — все дорожки достижимы.',kind:'state'});
+  if(G.hp<40)L.push({ic:'🦠',n:'Больше болезней',tip:'При здоровье ниже 40 опасные и болезненные карты приходят на 35% чаще.',kind:'state'});
+  if(G.mood<30)L.push({ic:'🕯',n:'Поиск смысла',tip:'При настроении ниже 30 духовные события чаще, любовные — реже.',kind:'state'});
+  if(G.effs.some(x=>x.def.id==='debt'))L.push({ic:'🕳',n:'Долговая петля',tip:'Долговые карты приходят вдвое чаще, покупки — втрое реже. Выплати долг, чтобы выйти.',kind:'state'});
+  if(G.flags.has('addicted'))L.push({ic:'🍺',n:'Зависимость',tip:'Осознанность падает каждый год, пороки чаще. Бросить — вернёт часть осознанности.',kind:'state'});
+  if(G.effs.some(x=>x.def.id==='hospital'))L.push({ic:'🏥',n:'Больница',tip:'Душа медленнее, осознанность проседает. Выписка вернёт часть.',kind:'state'});
+  if(G.flags.has('fame'))L.push({ic:'🌟',n:'На виду',tip:'Слава притягивает мошенников и обман: будь внимательнее с деньгами.',kind:'state'});
   return L;
 }
 function renderChips(){
   const box=$('fxchips');box.innerHTML='';
   if(!G||!G.diff){box.innerHTML='<span id="fxempty">Пока чисто — ни привязанностей, ни тревог</span>';return;}
-  const st=stateEffects();
-  st.forEach(s=>{
+  stateEffects().forEach(s=>{
     const el=document.createElement('div');
-    el.className='fchip state';el.dataset.tip=s.n+'|'+s.tip.split('|')[1];
+    el.className='fchip state';el.dataset.tip=s.n+'|'+s.tip;
     el.innerHTML=`<span class="dot"></span><span class="ci">${s.ic}</span><span class="cn">${s.n}</span>`;
     box.appendChild(el);
   });
@@ -1055,8 +1074,7 @@ function collect(card){
   if(e.death){
     if(Math.random()<fatalP(e)){G.lastDamage=e.t;startDeath(title,!!e.death.gentle);return;}
     fx={h:-30,m:-12,aw:-2};addEffect('hospital');title+=' — чудом выжил'+(G.sex==='f'?'а':'');val=-8;
-    toast('🫀',title,fx,'bad');sfxBad();shake(.4);dmgFlash();
-    addAw(-.02);
+    toast('🫀',title,fx,'bad');sfxBad();shake(.4);dmgFlash();addAw(-.02);
   }else if(e.roll){
     const ok=Math.random()<e.roll.p(C);const br=ok?e.roll.win:e.roll.lose;
     fx=br.fx||{};title=sexText(br.t);ic=br.ic||e.ic;val=score({fx});
@@ -1139,7 +1157,7 @@ function buildBio(){
   const abn=G.abil.map(id=>ABILS.find(a=>a.id===id).n.toLowerCase()).join(', ');
   const diffFl={easy:f?'Мир был к ней мягок.':'Мир был к нему мягок.',norm:'Мир не делал скидок.',hard:'Сансара не знала пощады.'}[G.diff.id];
   const html=[],plain=[];
-  const intro=`«${G.name}» ${f?'вошла':'вошёл'} в эту жизнь ${G.temp.n.toLowerCase()}ом, с дарами: ${abn}. ${diffFl}`.replace('сангвиником','сангвиником').replace('флегматиком','флегматиком');
+  const intro=`«${G.name}» ${f?'вошла':'вошёл'} в эту жизнь с темпераментом «${G.temp.n}» и дарами: ${abn}. ${diffFl}`;
   html.push(`<p>${intro}</p>`);plain.push(intro);
   STAGES.forEach(st=>{
     let es=G.log.filter(l=>l.age>=st.r[0]&&l.age<=st.r[1]);
@@ -1307,7 +1325,7 @@ function duckMusic(d){if(AC)musicG.gain.setTargetAtTime(d?.25:.8,AC.currentTime,
 /* ============================== СЕТЬ ДУШ ============================== */
 const NET={
   on:true,room:'samsara',id:Math.random().toString(36).slice(2,9),
-  peers:new Map(),bc:null,ws:null,wsUrl:'',transport:'—',lastSend:0,storageKey:'',
+  peers:new Map(),bc:null,ws:null,wsUrl:'',transport:'—',lastSend:0,storageKey:'',_onStorage:null,
   init(){
     const m=(location.hash||'').match(/room=([\w-]{1,20})/);
     this.room=m?m[1]:(store.get('irl_room','samsara')||'samsara');
@@ -1316,17 +1334,16 @@ const NET={
   },
   start(){
     this.stop();
-    if(!this.on){this.transport='выключено';return;}
+    if(!this.on){this.transport='выключено';updateNetUI();return;}
     store.set('irl_room',this.room);
     if(this.wsUrl&&/^wss?:\/\//i.test(this.wsUrl)){
       try{
         const ws=new WebSocket(this.wsUrl);
         ws.onopen=()=>{this.transport='WebSocket';this.hello();updateNetUI();};
         ws.onmessage=ev=>{try{this.recv(JSON.parse(ev.data));}catch(e){}};
-        ws.onerror=()=>{try{ws.close();}catch(e){}this.ws=null;this.startLocal();};
+        ws.onerror=()=>{try{ws.close();}catch(e){}if(this.ws===ws){this.ws=null;this.startLocal();}};
         ws.onclose=()=>{if(this.ws===ws){this.ws=null;this.startLocal();}};
-        this.ws=ws;this.transport='WebSocket…';
-        return;
+        this.ws=ws;this.transport='WebSocket…';updateNetUI();return;
       }catch(e){}
     }
     this.startLocal();
@@ -1364,18 +1381,17 @@ const NET={
     if(!m||m.id===this.id||!this.on)return;
     if(m.k==='bye'){const p=this.peers.get(m.id);if(p){destroyPeer(p);this.peers.delete(m.id);updateNetUI();}return;}
     let p=this.peers.get(m.id);
-    if(!p){p=createPeer(m);this.peers.set(m.id,p);
+    if(!p){
+      p=createPeer(m);this.peers.set(m.id,p);
       if(G&&G.state==='play'){toast('👥','Рядом появилась душа: '+(m.n||'Странник'),{},'net');G.netPeaks=Math.max(G.netPeaks,this.peers.size);checkAch();}
-      updateNetUI();
-      this.hello();
+      updateNetUI();this.hello();
     }
     p.name=m.n||p.name;p.sex=m.s||'m';p.age=m.a||0;p.aw=m.w||0;p.hp=m.h||0;p.mood=m.m||0;
-    p.lane=m.l||0;p.ty=laneY(clamp(m.l||3,0,6));p.fam=!!m.f;p.ev=m.e||null;p.seen=performance.now();
+    p.lane=clamp(m.l==null?3:m.l,0,6);p.ty=laneY(p.lane);p.ev=m.e||null;p.seen=performance.now();
   },
   tick(dt){
     if(!this.on)return;
-    const now=performance.now();
-    let changed=false;
+    const now=performance.now();let changed=false;
     this.peers.forEach((p,id)=>{if(now-p.seen>7000){destroyPeer(p);this.peers.delete(id);changed=true;}});
     if(changed)updateNetUI();
     this.lastSend-=dt;
@@ -1396,7 +1412,8 @@ const PEER_HUES=['#ff4d8d','#22d3ee','#b79cff','#3ddc84','#ffb020','#2dd4bf','#4
 let peerIdx=0;
 function createPeer(m){
   const hue=PEER_HUES[peerIdx++%PEER_HUES.length];
-  const p={name:m.n||'Странник',sex:m.s||'m',age:m.a||0,aw:m.w||0,hp:m.h||0,mood:m.m||0,lane:clamp(m.l||3,0,6),py:laneY(clamp(m.l||3,0,6)),ty:laneY(clamp(m.l||3,0,6)),x:0,hue,seen:performance.now(),orb:null,label:null,ev:null};
+  const lane=clamp(m.l==null?3:m.l,0,6);
+  const p={name:m.n||'Странник',sex:m.s||'m',age:m.a||0,aw:m.w||0,hp:m.h||0,mood:m.m||0,lane,py:laneY(lane),ty:laneY(lane),x:0,hue,seen:performance.now(),orb:null,label:null,ev:null,_lt:''};
   if(R3){
     const c=hx(hue);
     p.orb=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:new THREE.Color(c.r,c.g,c.b),transparent:true,opacity:.34,depthWrite:false,blending:THREE.AdditiveBlending}));
@@ -1436,10 +1453,7 @@ function updateNetUI(){
   });
   ['netSwitch','netSwitch2'].forEach(id=>{const e=$(id);if(e)e.classList.toggle('on',NET.on);});
 }
-function openPeerTab(){
-  const u=location.origin+location.pathname+'#room='+encodeURIComponent(NET.room);
-  window.open(u,'_blank','noopener');
-}
+function openPeerTab(){window.open(location.origin+location.pathname+'#room='+encodeURIComponent(NET.room),'_blank','noopener');}
 
 /* ============================== VISUAL ============================== */
 let R3=null,ctx2d=null,cam;
@@ -1724,6 +1738,15 @@ function releaseCard(i){
   cards.splice(i,1);
 }
 function clearCards(){for(let i=cards.length-1;i>=0;i--)releaseCard(i);}
+function layoutPressGuide(){
+  const q=H*PRESS_SPAN;
+  const z=$('pgZone');
+  z.style.top=(fieldMidY-q)+'px';z.style.height=(q*2)+'px';
+  $('pgMid').style.top=fieldMidY+'px';
+  $('pgMidL').style.top=fieldMidY+'px';
+  $('pgTopL').style.top=(fieldMidY-q)+'px';
+  $('pgBotL').style.top=(fieldMidY+q)+'px';
+}
 function computeLayout(){
   W=innerWidth;H=innerHeight;aspect=W/H;
   const tan=Math.tan(FOV/2*Math.PI/180),z=(HREQ/2)/tan;
@@ -1734,9 +1757,14 @@ function computeLayout(){
     R3.renderer.setSize(W,H);
     cam.aspect=aspect;cam.updateProjectionMatrix();
     cam.position.set(0,-.9,z);cam.lookAt(0,.35,0);cam.userData={z};
+    cam.updateMatrixWorld(true);
     laneMeshes.forEach(m=>{m.scale.x=halfW*2+10;m.material.map.repeat.x=(halfW*2+10)/4;});
     laneNums.forEach(s=>{s.position.x=-halfW+.55;});
     bgUni.uAsp.value=aspect;
+    const v=new THREE.Vector3(0,0,0).project(cam);
+    fieldMidY=(1-v.y)/2*H;
+  }else{
+    fieldMidY=H/2;
   }
   if(ctx2d){
     const dpr=Math.min(devicePixelRatio||1,2);
@@ -1744,6 +1772,7 @@ function computeLayout(){
     ctx2d.canvas.style.width=W+'px';ctx2d.canvas.style.height=H+'px';
     ctx2d.setTransform(dpr,0,0,dpr,0,0);
   }
+  layoutPressGuide();
 }
 const sx=x=>(x+halfW)/(2*halfW)*W;
 const sy=y=>(0.5-y/HREQ)*H;
@@ -1954,8 +1983,13 @@ function updateHUD(dt){
   $('stageLabel').textContent=`${STAGES[stageOf(G.age)].n} · ${G.age} ${plural(G.age,'год','года','лет')} ${G.sex==='f'?'♀':'♂'}`;
   $('tlMarker').style.left=clamp(G.ageF/AGE_MAX*100,0,100)+'%';
   $('speedChip').textContent='⚡ ×'+(9/yearLen(G.ageF)).toFixed(1);
-  const s=G.steer,f=$('steerFill'),h=Math.abs(s)*72;
-  f.style.height=h+'px';f.style.top=s<0?(75-h)+'px':'75px';
+  const s=G.steer,f=$('steerFill'),mh=$('steerMeter').clientHeight/2-2,h=Math.abs(s)*mh;
+  f.style.height=h+'px';f.style.top=s<0?(mh+1-h)+'px':(mh+1)+'px';
+  f.style.background=s<0?'linear-gradient(180deg,var(--cyan),var(--teal))':'linear-gradient(180deg,var(--teal),var(--cyan))';
+  $('pressReadout').textContent=(s<0?'▲ ':s>0?'▼ ':'· ')+Math.round(Math.abs(s)*100)+'%';
+  const cur=$('pgCur');
+  if(PTR.active&&PTR.y!=null&&!PTR.chrome){cur.style.opacity='.85';cur.style.top=PTR.y+'px';}
+  else cur.style.opacity='0';
 }
 function bgTargets(dt){
   const idx=(!G||G.state==='title'||G.state==='setup')?Math.floor((perfT*.06)%6):stageOf(G.age);
@@ -1976,7 +2010,6 @@ function flashScreen(op,color){const el=$('flash');el.style.background=color||'#
 function shake(a){if(G)G.shake=Math.max(G.shake,RM?a*.25:a);}
 function showScreen(id){['scrTitle','scrSetup','scrPause','scrEnd','modalRules'].forEach(s=>$(s).classList.toggle('hidden',s!==id));}
 function hideScreens(){showScreen(null);}
-/* --- подсказки --- */
 let tipTimer=0;
 function showTip(el){
   const raw=el.dataset.tip;if(!raw)return;
@@ -1986,14 +2019,12 @@ function showTip(el){
   tip.querySelector('.tth').textContent=th;
   tip.querySelector('.ttb').textContent=tb;
   const vv=el.querySelector('.pv');
-  const extra=vv?('сейчас: '+vv.textContent):'';
-  tip.querySelector('.ttv').textContent=extra;
+  tip.querySelector('.ttv').textContent=vv?('сейчас: '+vv.textContent):'';
   tip.classList.add('on');
   const r=el.getBoundingClientRect();
   tip.style.left='0px';tip.style.top='0px';
   const tr=tip.getBoundingClientRect();
-  let x=r.left+r.width/2-tr.width/2;
-  x=clamp(x,8,innerWidth-tr.width-8);
+  let x=clamp(r.left+r.width/2-tr.width/2,8,innerWidth-tr.width-8);
   let y=r.bottom+10;
   if(y+tr.height>innerHeight-8)y=Math.max(8,r.top-tr.height-10);
   tip.style.left=x+'px';tip.style.top=y+'px';
@@ -2110,20 +2141,20 @@ function startRun(){
     age:0,ageF:0,hp:clamp(80+(abil.includes('body')?15:0)+(selDiff==='easy'?8:0)-(selDiff==='hard'?6:0),0,100),
     mood:62,cash:abil.includes('rich')?300:0,karma:0,maxCash:abil.includes('rich')?300:0,
     awBase:.01,awBonus:0,awPeak:.01,
-    py:laneY(START_LANE),vel:0,wv:0,steer:0,pSteer:0,pAccum:0,keyUp:false,keyDown:false,holdDir:0,
+    py:laneY(START_LANE),vel:0,wv:0,steer:0,pSteer:0,keyUp:false,keyDown:false,holdDir:0,
     focus:null,dwellNeed:temp.dwell,taken:0,subst:0,netPeaks:0,
     yearLanes:shuffle([0,1,2,3,4,5,6]),yearSpawned:0,yearN:cardsPerYear(0),
     pflags:new Set(),flags:new Set(),cnt:{},done:new Set(),cd:new Map(),effs:[],log:[],
     queue:[],unlocked:new Set(),shake:0,bgPulse:0,bgPulseC:{r:1,g:1,b:1},
-    lastDamage:'',deathT:0,cause:'',finished:false,lastEvent:null};
+    lastDamage:'',deathT:0,cause:'',finished:false,lastEvent:null,_chipT:0};
   newCtx();rebuildFlags();fullRebuild();renderChips();
   disp={hp:G.hp,mood:G.mood,cash:G.cash,karma:0,aw:1,se:senseVal()};lastPulse={...disp};
   document.body.classList.add('playing');
   hideScreens();duckMusic(false);
   $('btnPause').textContent='⏸';
   NET.start();updateNetUI();
-  toast('👶','Ты '+(G.sex==='f'?'родилась':'родился')+'. Осознанность 1% — веди душу и удерживай касание.',{},'spirit');
-  setTimeout(()=>{if(G&&G.state==='play')toast('💡','Наведи на значок сверху — расскажу, что он значит.',{},'spirit');},2600);
+  toast('👶','Ты '+(G.sex==='f'?'родилась':'родился')+'. Осознанность 1% — держи мышь выше или ниже середины поля.',{},'spirit');
+  setTimeout(()=>{if(G&&G.state==='play')toast('🖱','Четверть экрана отклонения — полное давление. Наведи на значок сверху — расскажу.',{},'spirit');},2800);
   sfxGong(.25);
 }
 function pauseGame(){
@@ -2143,17 +2174,23 @@ function toTitle(){
   G={state:'title',py:0,awBase:.01,awBonus:0,steer:0,bgPulse:0,bgPulseC:{r:1,g:1,b:1},shake:0};
   refreshCollection();showScreen('scrTitle');duckMusic(false);
 }
-/* ---- душа: вчетверо медленнее, скорость растёт со здоровьем ---- */
+/* ==== ДАВЛЕНИЕ МЫШИ: отклонение от середины поля, максимум — четверть экрана ==== */
+const PTR={y:null,active:false,chrome:false,kind:'mouse'};
+function pointerPressure(){
+  if(!PTR.active||PTR.y==null||PTR.chrome)return 0;
+  const dev=(PTR.y-fieldMidY)/(H*PRESS_SPAN);
+  const m=Math.abs(dev);
+  if(m<=PRESS_DEAD)return 0;
+  return Math.sign(dev)*clamp((m-PRESS_DEAD)/(1-PRESS_DEAD),0,1);
+}
 function soulUpdate(dt){
   const a=aw();
   const keySteer=(G.keyDown?1:0)-(G.keyUp?1:0);
-  const pTarget=clamp(G.pAccum/Math.max(dt,.001)/620,-1,1);
-  G.pAccum=0;
-  G.pSteer=lerp(G.pSteer,pTarget,1-Math.exp(-dt*14));
+  G.pSteer=lerp(G.pSteer,pointerPressure(),1-Math.exp(-dt*20));
   G.steer=clamp(keySteer+(G.holdDir||0)+G.pSteer,-1,1);
   const TAU=.6,AMP=1.15*G.temp.wander;
   G.wv=G.wv*Math.exp(-dt/TAU)+AMP*Math.sqrt(1-Math.exp(-2*dt/TAU))*gauss();
-  const responsive=lerp(.29,1.06,a)*healthK()*G.temp.spd;   /* ÷4 к прежней скорости */
+  const responsive=lerp(.29,1.06,a)*healthK()*G.temp.spd;
   const v=G.steer*responsive+(1-a)*G.wv*.25;
   G.vel=v;
   G.py=clamp(G.py-v*GAP*dt,laneY(6),laneY(0));
@@ -2196,15 +2233,19 @@ function initInput(){
     if(e.code==='ArrowUp'||e.code==='KeyW')G.keyUp=false;
     if(e.code==='ArrowDown'||e.code==='KeyS')G.keyDown=false;
   });
-  addEventListener('blur',()=>{if(G){G.keyUp=false;G.keyDown=false;G.holdDir=0;}});
-  let lastY=null;
-  addEventListener('pointermove',e=>{
-    if(!G||G.state!=='play'){lastY=e.clientY;return;}
-    if(lastY!==null)G.pAccum+=e.clientY-lastY;
-    lastY=e.clientY;
-  },{passive:true});
-  addEventListener('pointerdown',e=>{lastY=e.clientY;},{passive:true});
-  addEventListener('pointerleave',()=>{lastY=null;});
+  addEventListener('blur',()=>{PTR.active=false;if(G){G.keyUp=false;G.keyDown=false;G.holdDir=0;}});
+  const onChrome=t=>!!(t&&t.closest&&t.closest('#hud,#fxbar,#touchpad,#gauge,.screen,#tip'));
+  const track=e=>{
+    PTR.kind=e.pointerType||'mouse';
+    PTR.chrome=onChrome(e.target);
+    PTR.y=e.clientY;
+    PTR.active=true;
+  };
+  addEventListener('pointermove',track,{passive:true});
+  addEventListener('pointerdown',track,{passive:true});
+  addEventListener('pointerup',e=>{if((e.pointerType||'mouse')!=='mouse')PTR.active=false;},{passive:true});
+  addEventListener('pointercancel',()=>{PTR.active=false;},{passive:true});
+  document.addEventListener('pointerleave',()=>{PTR.active=false;});
   $('stage').addEventListener('contextmenu',e=>e.preventDefault());
   const hold=(dir,el)=>{
     el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);if(G)G.holdDir=dir;});
@@ -2217,8 +2258,6 @@ function initInput(){
   $('btnNet').onclick=()=>{sfxClick();if(G&&G.state==='play')pauseGame();else showScreen('scrSetup');};
   const netToggle=()=>{sfxClick();NET.on=!NET.on;store.set('irl_net',NET.on);if(NET.on)NET.start();else NET.stop();updateNetUI();};
   $('netSwitch').onclick=netToggle;$('netSwitch2').onclick=netToggle;
-  $('btnOpenPeer').onclick=()=>{sfxClick();applyNetFields();openPeerTab();};
-  $('btnOpenPeer2').onclick=()=>{sfxClick();openPeerTab();};
   const applyNetFields=()=>{
     const r=($('roomInput').value.trim()||'samsara').replace(/[^\w-]/g,'').slice(0,20)||'samsara';
     const w=$('wsInput').value.trim();
@@ -2227,6 +2266,8 @@ function initInput(){
     if(changed&&NET.on)NET.start();
     updateNetUI();
   };
+  $('btnOpenPeer').onclick=()=>{sfxClick();applyNetFields();openPeerTab();};
+  $('btnOpenPeer2').onclick=()=>{sfxClick();openPeerTab();};
   $('roomInput').addEventListener('change',applyNetFields);
   $('wsInput').addEventListener('change',applyNetFields);
   $('btnPlay').onclick=()=>{sfxClick();toSetup();};
@@ -2266,7 +2307,7 @@ function loop(now){
   bgTargets(dt);
   NET.tick(dt);
   if(R3)refreshPeerLabels();
-  let ups=travel/CROSS_TIME;
+  const ups=travel/CROSS_TIME;
   const st=G?G.state:'title';
   if(st==='play'||st==='dying'){
     const ts=st==='dying'?.14:1,gdt=dt*ts;
@@ -2278,13 +2319,8 @@ function loop(now){
         G.age=na;G.yearLanes=shuffle([0,1,2,3,4,5,6]);G.yearSpawned=0;G.yearN=cardsPerYear(na);
         yearTick();
       }
-      if(G.state==='play'){
-        soulUpdate(gdt);
-        G.awPeak=Math.max(G.awPeak,aw());
-        yearSpawns();
-      }
+      if(G.state==='play'){soulUpdate(gdt);G.awPeak=Math.max(G.awPeak,aw());yearSpawns();}
     }else soulUpdate(gdt*.3);
-    /* касание: ищем ближайшую карту под душой */
     let cand=null,best=1e9;
     if(G.state==='play'){
       for(const c of cards){
@@ -2302,12 +2338,10 @@ function loop(now){
       const prev=c.x;
       if(c.state==='fly'){
         if(c===cand){
-          c.dwell+=gdt;
-          c.x-=ups*GRIP*gdt;
+          c.dwell+=gdt;c.x-=ups*GRIP*gdt;
           if(c.dwell>=G.dwellNeed){collect(c);continue;}
         }else{
-          c.dwell=Math.max(0,c.dwell-gdt*1.7);
-          c.x-=ups*gdt;
+          c.dwell=Math.max(0,c.dwell-gdt*1.7);c.x-=ups*gdt;
         }
         if(!c.passed&&prev>playerX-TOUCH_X&&c.x<=playerX-TOUCH_X){
           c.passed=true;
@@ -2322,11 +2356,12 @@ function loop(now){
     G.bgPulse*=Math.exp(-dt*2.2);
     G.shake*=Math.exp(-dt*5);
     updateHUD(dt);
-    if(!G._chipT||perfT-G._chipT>1.2){G._chipT=perfT;renderChips();}
+    if(perfT-G._chipT>1.2){G._chipT=perfT;renderChips();}
   }else if(st==='title'||st==='setup'){
     ghostT-=dt;
     if(ghostT<=0&&cards.length<12){ghostT=1.3;spawnCard(EVENTS.length?pick(EVENTS):pick(PREVIEW),true);}
     for(let i=cards.length-1;i>=0;i--){const c=cards[i];c.x-=ups*.4*dt;if(c.x<killX)releaseCard(i);}
+    $('pgCur').style.opacity='0';
   }
   for(let i=P.length-1;i>=0;i--){
     const p=P[i];p.l-=dt/p.max;
