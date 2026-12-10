@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#0b0820; --ink2:#141031; --surface:rgba(24,18,52,.82); --surface2:rgba(15,11,36,.9);
+  --ink:#0b0820; --ink2:#141031; --surface:rgba(24,18,52,.82); --surface2:rgba(15,11,36,.92);
   --line:rgba(255,176,32,.22); --line2:rgba(183,156,255,.22);
   --amber:#ffb020; --saffron:#ff9f43; --rose:#ff4d8d; --cyan:#22d3ee; --violet:#b79cff;
   --green:#3ddc84; --red:#ff3b30; --red2:#ff5a5f; --blue:#4d7bff; --teal:#2dd4bf;
@@ -26,7 +26,7 @@ body{background:var(--ink);color:var(--bone);font-family:Manrope,system-ui,sans-
 button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:8px}
 input{font-family:inherit}
-#stage{position:fixed;inset:0;z-index:0;touch-action:none}
+#stage{position:fixed;inset:0;z-index:0;touch-action:none;cursor:ns-resize}
 #stage canvas{display:block;width:100%;height:100%}
 #grain{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -35,19 +35,19 @@ input{font-family:inherit}
 #flash{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;background:#fff}
 #hud{position:fixed;top:0;left:0;right:0;z-index:20;opacity:0;pointer-events:none;transition:opacity .5s}
 body.playing #hud{opacity:1;pointer-events:auto}
-.hudrow{display:flex;align-items:center;gap:12px;padding:9px 14px;background:linear-gradient(180deg,rgba(13,9,32,.92),rgba(13,9,32,.72));backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.hudrow{display:flex;align-items:center;gap:10px;padding:9px 14px;background:linear-gradient(180deg,rgba(13,9,32,.92),rgba(13,9,32,.72));backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .logo{display:flex;align-items:center;gap:10px;min-width:0}
 .wheel{font-size:24px;color:var(--amber);animation:spin 40s linear infinite;display:inline-block;line-height:1}
 @keyframes spin{to{transform:rotate(360deg)}}
 .logotxt{font-family:Unbounded;font-weight:900;font-size:20px;letter-spacing:.06em;background:linear-gradient(100deg,var(--amber),var(--rose) 60%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
 #stageLabel{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.04em;white-space:nowrap}
-.stats{display:flex;gap:8px;flex:1;justify-content:center;flex-wrap:nowrap;min-width:0}
-.pill{display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:12px;background:var(--surface);border:1px solid var(--line2);min-width:84px;transition:transform .15s}
+.stats{display:flex;gap:7px;flex:1;justify-content:center;flex-wrap:nowrap;min-width:0}
+.pill{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--line2);min-width:80px;transition:transform .15s}
 .pill.bump{animation:bump .35s}
 @keyframes bump{30%{transform:scale(1.12)}}
 .pill .pic{font-size:15px}
 .pv{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;line-height:1.1}
-.pbar{height:3px;border-radius:2px;background:rgba(255,255,255,.12);margin-top:3px;overflow:hidden;width:46px}
+.pbar{height:3px;border-radius:2px;background:rgba(255,255,255,.12);margin-top:3px;overflow:hidden;width:44px}
 .pbar i{display:block;height:100%;border-radius:2px;transition:width .4s}
 #pHp .pv{color:var(--red2)} #pHp .pbar i{background:linear-gradient(90deg,var(--red),var(--red2))}
 #pMood .pv{color:var(--gold)} #pMood .pbar i{background:linear-gradient(90deg,var(--saffron),var(--gold))}
@@ -55,11 +55,14 @@ body.playing #hud{opacity:1;pointer-events:auto}
 #pKarma .pv{color:var(--violet)} #pKarma .pbar i{background:linear-gradient(90deg,var(--blue),var(--violet))}
 #pAw .pv{color:var(--teal)} #pAw .pbar i{background:linear-gradient(90deg,var(--teal),var(--green))}
 #pSe .pv{color:var(--cyan)} #pSe .pbar i{background:linear-gradient(90deg,#67e8f9,var(--cyan))}
-.hudbtns{display:flex;gap:8px;align-items:center}
-#ctlChip,#speedChip,#yearChip{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;padding:5px 9px;border-radius:10px;white-space:nowrap}
+.hudbtns{display:flex;gap:7px;align-items:center}
+.chipbtn,.chip{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;padding:5px 9px;border-radius:10px;white-space:nowrap}
 #ctlChip{color:var(--teal);border:1px solid rgba(45,212,191,.35);background:rgba(45,212,191,.09)}
-#speedChip{color:var(--cyan);border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.08)}
 #yearChip{color:var(--gold);border:1px solid rgba(255,209,102,.3);background:rgba(255,209,102,.08)}
+#speedChip{color:var(--cyan);border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.08)}
+#btnNet{color:var(--violet);border:1px solid rgba(183,156,255,.35);background:rgba(183,156,255,.1);transition:all .15s}
+#btnNet:hover{border-color:var(--violet);transform:translateY(-1px)}
+#btnNet.off{opacity:.45}
 .ibtn{width:38px;height:38px;border-radius:11px;background:var(--surface);border:1px solid var(--line2);font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s}
 .ibtn:hover{border-color:var(--amber);transform:translateY(-1px);box-shadow:0 4px 14px rgba(255,176,32,.25)}
 .ibtn:active{transform:scale(.93)}
@@ -68,6 +71,10 @@ body.playing #hud{opacity:1;pointer-events:auto}
 #timeline .seg{position:absolute;top:0;bottom:0;opacity:.55}
 #tlMarker{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--bone);border:2px solid var(--amber);transform:translate(-50%,-50%);box-shadow:0 0 10px var(--amber),0 0 22px rgba(255,176,32,.6);transition:left .3s linear;z-index:2}
 .tlTick{position:absolute;top:-2px;bottom:-2px;width:1px;background:rgba(255,255,255,.35)}
+#steerMeter{position:fixed;left:10px;top:50%;transform:translateY(-50%);z-index:19;width:8px;height:150px;border-radius:6px;background:rgba(255,255,255,.07);border:1px solid var(--line2);opacity:0;transition:opacity .4s;pointer-events:none}
+body.playing #steerMeter{opacity:.95}
+#steerFill{position:absolute;left:1px;right:1px;top:50%;height:0;background:linear-gradient(180deg,var(--teal),var(--cyan));border-radius:5px;transition:none}
+#steerMeter::after{content:'';position:absolute;left:-3px;right:-3px;top:50%;height:1px;background:rgba(255,255,255,.3)}
 #toasts{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(560px,94vw)}
 .toast{width:100%;display:flex;gap:12px;align-items:center;padding:10px 16px;border-radius:15px;background:var(--surface2);border:1px solid var(--line2);backdrop-filter:blur(10px);box-shadow:0 10px 34px rgba(0,0,0,.5);animation:tin .35s cubic-bezier(.2,1.4,.4,1);transition:opacity .4s,transform .4s}
 @keyframes tin{from{opacity:0;transform:translateY(-16px) scale(.92)}}
@@ -88,7 +95,7 @@ body.playing #fxbar{opacity:1;pointer-events:auto}
 #fxbar .lbl{font-family:Unbounded;font-size:9.5px;font-weight:700;letter-spacing:.18em;color:var(--muted);white-space:nowrap}
 #fxchips{display:flex;gap:8px;overflow-x:auto;padding:3px 2px;flex:1;align-items:center}
 #fxempty{font-size:12.5px;color:var(--muted);font-style:italic;white-space:nowrap}
-.chip{display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:11px;background:var(--surface);border:1px solid var(--line2);white-space:nowrap;animation:chipin .4s cubic-bezier(.2,1.5,.4,1)}
+.chip{display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:11px;background:var(--surface);border:1px solid var(--line2);white-space:nowrap;animation:chipin .4s cubic-bezier(.2,1.5,.4,1);font-family:Manrope}
 @keyframes chipin{from{transform:scale(.5);opacity:0}}
 .chip .ci{font-size:15px}.chip .cn{font-size:12px;font-weight:800}
 .chip .cd{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted);font-weight:700}
@@ -99,7 +106,7 @@ body.playing #fxbar{opacity:1;pointer-events:auto}
 @media(pointer:coarse){body.playing #touchpad{display:flex}}
 .tbtn{width:58px;height:58px;border-radius:18px;background:var(--surface2);border:1px solid var(--line);font-size:22px;color:var(--amber);backdrop-filter:blur(8px);touch-action:none;user-select:none;-webkit-user-select:none}
 .tbtn:active{background:rgba(255,176,32,.25);transform:scale(.92)}
-#hintchip{position:fixed;left:14px;bottom:76px;z-index:19;font-size:11.5px;color:var(--muted);background:var(--surface2);border:1px solid var(--line2);padding:6px 12px;border-radius:10px;opacity:0;transition:opacity .5s;pointer-events:none;max-width:min(560px,60vw)}
+#hintchip{position:fixed;left:32px;bottom:76px;z-index:19;font-size:11.5px;color:var(--muted);background:var(--surface2);border:1px solid var(--line2);padding:6px 12px;border-radius:10px;opacity:0;transition:opacity .5s;pointer-events:none;max-width:min(520px,58vw)}
 body.playing #hintchip{opacity:.9}
 @media(pointer:coarse){#hintchip{display:none}}
 .screen{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:22px 16px;overflow-y:auto;background:radial-gradient(ellipse at 50% 30%,rgba(20,12,48,.55),rgba(6,4,18,.82));backdrop-filter:blur(7px);animation:scrin .45s}
@@ -113,11 +120,11 @@ body.playing #hintchip{opacity:.9}
 .btn.primary:hover{box-shadow:0 12px 40px rgba(255,159,67,.55);filter:brightness(1.07)}
 .btn.primary:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;filter:grayscale(.4)}
 .btn.ghost{background:transparent}
-#scrTitle .panel{text-align:center;max-width:880px;position:relative;overflow:hidden}
+#scrTitle .panel{text-align:center;max-width:900px;position:relative;overflow:hidden}
 .bigwheel{position:absolute;top:-120px;left:50%;transform:translateX(-50%);font-size:380px;color:var(--violet);opacity:.08;animation:spin 90s linear infinite;pointer-events:none;line-height:1}
 .gametitle{font-family:Unbounded;font-weight:900;font-size:clamp(72px,15vw,148px);letter-spacing:.05em;line-height:1;background:linear-gradient(100deg,var(--amber) 5%,var(--rose) 42%,var(--violet) 72%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(255,77,141,.3));position:relative}
 .subtitle{font-size:clamp(15px,2.4vw,19px);font-weight:700;color:var(--bone);margin:14px 0 4px;position:relative}
-.subnote{font-size:13.5px;color:var(--muted);max-width:580px;margin:0 auto;line-height:1.6;position:relative}
+.subnote{font-size:13.5px;color:var(--muted);max-width:600px;margin:0 auto;line-height:1.6;position:relative}
 .tchips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0;position:relative}
 .tchip{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:700;padding:7px 14px;border-radius:11px;border:1px solid var(--line2);background:rgba(183,156,255,.07);color:#d9ccff}
 .tchip b{color:var(--amber)}
@@ -125,12 +132,20 @@ body.playing #hintchip{opacity:.9}
 .musicnote{margin-top:22px;font-size:12px;color:var(--muted);position:relative}
 .musicnote b{color:var(--teal)}
 #collectionBadge{margin-top:10px;font-size:12px;color:var(--gold);position:relative}
-.sethead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.sethead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
 .sethead h2{font-family:Unbounded;font-weight:700;font-size:clamp(19px,3vw,26px);flex:1}
 #abCount{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;color:var(--amber);padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,176,32,.08)}
+#sexRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.sexcard{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:15px;background:var(--surface);border:1.5px solid var(--line2);text-align:left;transition:all .16s}
+.sexcard:hover{transform:translateY(-2px);border-color:var(--violet)}
+.sexcard .si{font-size:28px}
+.sexcard .sn{font-weight:800;font-size:15px}
+.sexcard .sd{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35}
+.sexcard.sel{border-color:var(--rose);background:linear-gradient(140deg,rgba(70,20,45,.5),rgba(24,18,52,.85));box-shadow:0 0 20px rgba(255,77,141,.22)}
+.sexcard[data-sex="m"].sel{border-color:var(--blue);background:linear-gradient(140deg,rgba(18,32,72,.55),rgba(24,18,52,.85));box-shadow:0 0 20px rgba(77,123,255,.22)}
 #abGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
 @media(max-width:820px){#abGrid{grid-template-columns:repeat(2,1fr)}}
-.abcard{position:relative;text-align:left;padding:14px 13px;border-radius:16px;background:var(--surface);border:1.5px solid var(--line2);transition:all .16s;min-height:128px}
+.abcard{position:relative;text-align:left;padding:14px 13px;border-radius:16px;background:var(--surface);border:1.5px solid var(--line2);transition:all .16s;min-height:126px}
 .abcard:hover{transform:translateY(-3px);border-color:var(--violet)}
 .abcard.sel{border-color:var(--amber);background:linear-gradient(150deg,rgba(70,46,12,.55),rgba(24,18,52,.85));box-shadow:0 0 22px rgba(255,176,32,.25)}
 .abcard .ai{font-size:26px;display:block;margin-bottom:7px}
@@ -157,9 +172,16 @@ body.playing #hintchip{opacity:.9}
 #biasSummary{display:flex;gap:7px;flex-wrap:wrap;margin-top:16px;min-height:26px}
 .biastag{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;padding:4px 10px;border-radius:9px;background:rgba(45,212,191,.09);border:1px solid rgba(45,212,191,.3);color:var(--teal)}
 .biastag.neg{background:rgba(255,90,95,.08);border-color:rgba(255,90,95,.3);color:var(--red2)}
-.setfoot{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;align-items:center}
+.netrow{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:14px;background:rgba(183,156,255,.07);border:1px solid rgba(183,156,255,.25)}
+.netrow .nt{flex:1;font-size:12px;color:#d9ccff;line-height:1.45}
+.netrow .nt b{color:var(--violet)}
+.switch{width:52px;height:28px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid var(--line2);position:relative;transition:all .2s;flex-shrink:0}
+.switch i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:all .2s}
+.switch.on{background:rgba(183,156,255,.3);border-color:var(--violet)}
+.switch.on i{left:27px;background:var(--violet);box-shadow:0 0 10px var(--violet)}
+.setfoot{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;align-items:center}
 #btnBirth{flex:1;min-width:220px;padding:16px}
-#scrPause .panel{max-width:460px;text-align:center}
+#scrPause .panel{max-width:470px;text-align:center}
 #scrPause h2{font-family:Unbounded;font-weight:900;font-size:34px;margin-bottom:6px}
 #scrPause .pz{color:var(--muted);font-size:13.5px;margin-bottom:20px;font-style:italic}
 #pauseStats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
@@ -194,7 +216,7 @@ body.playing #hintchip{opacity:.9}
 .endfoot{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
 #btnAgain{flex:1;min-width:200px}
 #modalRules{z-index:50}
-#modalRules .panel{max-width:660px}
+#modalRules .panel{max-width:680px}
 #modalRules h2{font-family:Unbounded;font-weight:700;font-size:22px;margin-bottom:16px}
 .rule{display:flex;gap:13px;margin-bottom:13px;font-size:13.5px;line-height:1.6;color:#ded7f2}
 .rule .ri{font-size:21px;flex-shrink:0;width:30px;text-align:center}
@@ -211,7 +233,8 @@ body.playing #hintchip{opacity:.9}
   .pv{font-size:12.5px}
   #speedChip{display:none}
   .hudrow{gap:8px;padding:8px 10px;flex-wrap:wrap}
-  #toasts{top:104px}
+  #toasts{top:106px}
+  #steerMeter{height:110px;left:6px}
 }
 @media(prefers-reduced-motion:reduce){.wheel,.bigwheel{animation:none}}
 </style>
@@ -230,13 +253,14 @@ body.playing #hintchip{opacity:.9}
       <div class="pill" id="pMood"><span class="pic">😊</span><div><div class="pv" id="vMood">62</div><div class="pbar"><i id="bMood" style="width:62%"></i></div></div></div>
       <div class="pill" id="pCash"><span class="pic">💰</span><div><div class="pv" id="vCash">0к</div></div></div>
       <div class="pill" id="pKarma"><span class="pic">☸️</span><div><div class="pv" id="vKarma">0</div><div class="pbar"><i id="bKarma" style="width:50%"></i></div></div></div>
-      <div class="pill" id="pAw" title="Осознанность = доля вашего влияния на душу. После 40 убывает, тем быстрее, чем хуже здоровье"><span class="pic">☯</span><div><div class="pv" id="vAw">4%</div><div class="pbar"><i id="bAw" style="width:4%"></i></div></div></div>
+      <div class="pill" id="pAw" title="Осознанность: 10% при рождении → 100% к 40 годам, затем спад (тем быстрее, чем хуже здоровье)"><span class="pic">☯</span><div><div class="pv" id="vAw">10%</div><div class="pbar"><i id="bAw" style="width:10%"></i></div></div></div>
       <div class="pill" id="pSe" title="Чутьё — цвета категорий проявляются с ним"><span class="pic">🧿</span><div><div class="pv" id="vSe">6</div><div class="pbar"><i id="bSe" style="width:6%"></i></div></div></div>
     </div>
     <div class="hudbtns">
-      <span id="yearChip" title="Карт в этом году / всего за год">🎴 0/7</span>
-      <span id="ctlChip" title="позиция = осознанность·ваше_намерение + (1−осознанность)·блуждание">🎮 4%</span>
-      <span id="speedChip">⚡ ×1.0</span>
+      <span class="chip" id="yearChip" title="Карт в этом году / всего за год">🎴 0/33</span>
+      <span class="chip" id="ctlChip" title="Отзывчивость души растёт с осознанностью; блуждание — с нулевым средним">🎮 10%</span>
+      <span class="chip" id="speedChip">⚡ ×1.0</span>
+      <button class="chipbtn" id="btnNet" title="Сеть душ: когда появляется семья, к дорогам фоном присоединяются другие души (локальная симуляция сетевого режима)">👥 0</button>
       <button class="ibtn" id="btnPause" title="Пауза (Space)">⏸</button>
       <button class="ibtn" id="btnSound" title="Звук (M)">🔊</button>
     </div>
@@ -244,6 +268,7 @@ body.playing #hintchip{opacity:.9}
   <div id="timeline"><div id="tlMarker" style="left:0%"></div></div>
 </header>
 
+<div id="steerMeter"><div id="steerFill"></div></div>
 <div id="toasts"></div>
 <div id="fxlayer"></div>
 
@@ -253,22 +278,22 @@ body.playing #hintchip{opacity:.9}
 </footer>
 
 <div id="touchpad">
-  <button class="tbtn" id="tUp" aria-label="Вверх">▲</button>
-  <button class="tbtn" id="tDown" aria-label="Вниз">▼</button>
+  <button class="tbtn" id="tUp" aria-label="Вести вверх">▲</button>
+  <button class="tbtn" id="tDown" aria-label="Вести вниз">▼</button>
 </div>
-<div id="hintchip">↑/↓ · W/S · тап по пути — намерение. Бирюзовое кольцо — куда вы тянете душу, золотое — где она есть.</div>
+<div id="hintchip">Веди мышью или пальцем вверх-вниз — клик не нужен. Или держи ↑/↓ · W/S. Space — пауза.</div>
 
 <div class="screen" id="scrTitle">
   <div class="panel">
     <div class="bigwheel">☸</div>
     <div class="gametitle">IRL</div>
     <div class="subtitle">Тяжесть выбора на жизненном пути</div>
-    <p class="subnote">Жизнь начинается в <b>0 лет</b> и идёт медленно. Каждый год на семь путей приходит ровно <b>семь карт</b> — по одной на путь. Душа блуждает сама и почти не слушается: лишь <b>осознанность</b> даёт власть над ней, а <b>чутьё</b> проявляет цвета судеб. К старости время разгоняется, и выбор становится всё дороже.</p>
+    <p class="subnote">Жизнь начинается в <b>0 лет</b>: за первый год приходит <b>33 карты</b>, и с каждым годом их всё меньше — до <b>3</b> к концу. Карты всегда летят с одной скоростью; ускоряется само время. Душа блуждает, но слушается с первой секунды — просто плохо. Осознанность растёт до <b>100% к 40 годам</b>, а потом убывает тем быстрее, чем хуже здоровье.</p>
     <div class="tchips">
-      <span class="tchip"><b>7</b> путей · <b>7</b> карт в год</span>
+      <span class="tchip"><b>7</b> путей</span>
+      <span class="tchip"><b>33 → 3</b> карты в год</span>
       <span class="tchip">загружено <b id="deckCount">0</b> событий</span>
       <span class="tchip" id="fileCount">файлы: 0/100</span>
-      <span class="tchip">цель: <b>1 000 000</b></span>
     </div>
     <div class="titlerow">
       <button class="btn primary" id="btnPlay">Прожить жизнь ☸</button>
@@ -287,6 +312,8 @@ body.playing #hintchip{opacity:.9}
       <h2>Настройка души</h2>
       <span id="abCount">Выбрано 0/3</span>
     </div>
+    <div class="fieldlbl">ПОЛ — МЕНЯЕТ НАБОР СОБЫТИЙ И ЯЗЫК БИОГРАФИИ</div>
+    <div id="sexRow"></div>
     <div class="fieldlbl">БАЗОВЫЕ СПОСОБНОСТИ — ОНИ МЕНЯЮТ ВЕРОЯТНОСТИ СОБЫТИЙ</div>
     <div id="abGrid"></div>
     <div class="setrow">
@@ -302,6 +329,10 @@ body.playing #hintchip{opacity:.9}
       <div>
         <div class="fieldlbl">СЛОЖНОСТЬ БЫТИЯ</div>
         <div id="diffRow"></div>
+        <div class="netrow">
+          <div class="nt"><b>Сеть душ</b> — когда у тебя появляется семья, фоном присоединяются дорожки других игроков. Сейчас работает локальная симуляция слоя; движок готов к реальному серверу.</div>
+          <button class="switch on" id="netSwitch" aria-label="Сеть душ"><i></i></button>
+        </div>
       </div>
     </div>
     <div class="setfoot">
@@ -355,15 +386,15 @@ body.playing #hintchip{opacity:.9}
 <div class="screen hidden" id="modalRules">
   <div class="panel">
     <h2>Как играть в IRL</h2>
-    <div class="rule"><span class="ri">👶</span><div>Жизнь начинается <b>с 0 лет</b>. Год длится долго в детстве и всё короче к старости — время <b>постепенно разгоняется</b>. За каждый год на пути приходит ровно <b>7 карт</b>: по одной на каждый из семи путей.</div></div>
-    <div class="rule"><span class="ri">🛤</span><div>Душа начинает на <b>4-м пути</b>. Намерение задаётся <span class="keys">↑/↓</span> <span class="keys">W/S</span>, тапом или кликом по пути.</div></div>
-    <div class="rule"><span class="ri">☯</span><div><b>Душа слушается с первой секунды — но очень слабо.</b> Она сама блуждает вверх-вниз, а ваше влияние лишь подмешивается:
-      <span class="formula">позиция = осознанность × намерение_игрока + (1 − осознанность) × случайное_блуждание</span>
-      Осознанность растёт от <b>взросления, учёбы, практик и опыта</b>. <b>После 40 она убывает</b> — и тем быстрее, чем хуже здоровье. Алкоголь, болезни и глубокая старость ускоряют падение.</div></div>
-    <div class="rule"><span class="ri">🎴</span><div>Описание события занимает <b>всю карту</b>, категория — в <b>правом нижнем углу</b>. Бонусы и штрафы не показываются. <b>Цвет категории</b> проступает по мере роста 🧿 чутья.</div></div>
-    <div class="rule"><span class="ri">🌳</span><div>События — <b>причинное дерево</b>: чтобы поступить в институт, нужны школа и сданные экзамены. Каждое прожитое событие усиливает похожие будущие (+12% за совпадение).</div></div>
-    <div class="rule"><span class="ri">💀</span><div>Карты с красной пульсацией и пометкой «может убить» <b>убивают</b>. Уводи душу с их пути. Прожить до 96 — уже победа.</div></div>
-    <div class="rule"><span class="ri">📁</span><div>События лежат в файлах <b>events_001…events_100.js</b> по 10 000. Файлы подгружаются на лету; игра работает с любым их числом — пролог жизни встроен в движок.</div></div>
+    <div class="rule"><span class="ri">👶</span><div>Жизнь начинается <b>с 0 лет</b>. За первый год приходит <b>33 карты</b>, и каждый год их число убывает — до <b>3</b> в конце. Год длится долго в детстве и всё короче к старости. <b>Скорость карт постоянна</b> — ускоряется время, а не полёт.</div></div>
+    <div class="rule"><span class="ri">🕹</span><div><b>Кликать не нужно.</b> Просто веди мышью или пальцем <b>вверх-вниз</b> — душа рулится в каждый момент. Или держи <span class="keys">↑/↓</span> <span class="keys">W/S</span>. Прицела на конкретную дорожку нет: ты всё время подруливаешь. Полоска слева показывает направление и силу твоего ввода.</div></div>
+    <div class="rule"><span class="ri">☯</span><div>Душа блуждает, но <b>все дорожки достижимы с самого начала</b>: блуждание имеет нулевое среднее и не создаёт постоянного смещения.
+      <span class="formula">скорость = ввод × отзывчивость(осознанность) + (1 − осознанность) × блуждание</span>
+      Осознанность: <b>10% при рождении → 100% к 40 годам</b> (без бустов). Учёба, практики и опыт ускоряют рост. <b>Сразу после 40 начинается спад</b>, и тем быстрее, чем хуже здоровье. Алкоголь и болезни бьют по ней сразу.</div></div>
+    <div class="rule"><span class="ri">⚧</span><div>Пол выбирается при рождении: он открывает <b>свои события</b> и меняет язык биографии.</div></div>
+    <div class="rule"><span class="ri">🎴</span><div>Описание занимает всю карту, категория — в правом нижнем углу. Бонусы не показываются. <b>Цвет категории</b> проступает с ростом 🧿 чутья.</div></div>
+    <div class="rule"><span class="ri">👥</span><div><b>Сеть душ:</b> когда появляется семья, к твоим дорогам фоном присоединяются дорожки других душ — их видно позади карт. Это локальная симуляция сетевого слоя: адаптер <span class="keys">IRL.net.setAdapter()</span> готов к реальному серверу.</div></div>
+    <div class="rule"><span class="ri">💀</span><div>Карты с красной пульсацией и пометкой «может убить» убивают. Уводи душу. Дожить до 96 — победа.</div></div>
     <div class="rule"><span class="ri">🔔</span><div><span class="keys">Space</span> — пауза · <span class="keys">M</span> — звук.</div></div>
     <div style="text-align:right;margin-top:8px"><button class="btn primary" id="btnRulesClose">Понятно ☸</button></div>
   </div>
@@ -383,6 +414,13 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const lerp=(a,b,t)=>a+(b-a)*t;
 const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+let gaussSpare=null;
+function gauss(){
+  if(gaussSpare!==null){const v=gaussSpare;gaussSpare=null;return v;}
+  let u=0,v=0,s=0;
+  do{u=Math.random()*2-1;v=Math.random()*2-1;s=u*u+v*v;}while(s>=1||s===0);
+  const m=Math.sqrt(-2*Math.log(s)/s);gaussSpare=v*m;return u*m;
+}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function plural(n,a,b,c){const m=n%10,h=n%100;if(m===1&&h!==11)return a;if(m>=2&&m<=4&&(h<12||h>14))return b;return c;}
 function fmtCash(k){const s=k<0?'−':'';const a=Math.abs(k);return a>=1000?s+(a/1000).toFixed(a>=10000?0:1)+'М':s+Math.round(a)+'к';}
@@ -392,17 +430,46 @@ function css(c,a=1){return`rgba(${Math.round(c.r*255)},${Math.round(c.g*255)},${
 function lerpTo(c,t,k){c.r=lerp(c.r,t.r,k);c.g=lerp(c.g,t.g,k);c.b=lerp(c.b,t.b,k);}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 
+/* ============================== ЖЕНСКИЙ РОД ============================== */
+const FEM_IRR={'умер':'умерла','родился':'родилась','женился':'вышла замуж','развёлся':'развелась','развелся':'развелась',
+'ушёл':'ушла','ушел':'ушла','пришёл':'пришла','пришел':'пришла','нашёл':'нашла','нашел':'нашла','обрёл':'обрела','обрел':'обрела',
+'прочёл':'прочла','прочел':'прочла','смог':'смогла','был':'была','стал':'стала','взял':'взяла','дал':'дала','жил':'жила','сел':'села',
+'увлёкся':'увлеклась','увлекся':'увлеклась','завёл':'завела','завел':'завела','ввёл':'ввела','ввел':'ввела','продал':'продала',
+'поднялся':'поднялась','спустился':'спустилась','остался':'осталась','вернулся':'вернулась','проснулся':'проснулась'};
+const FEM_NOUN=new Set(['футбол','баскетбол','волейбол','финал','портал','журнал','сериал','материал','идеал','ритуал','вокзал','подвал','причал','терминал','карнавал','фестивал','аврал','скандал']);
+const FEM_PHRASE=[[/^Родился первый ребёнок/,'Родила первого ребёнка'],[/^Родился второй ребёнок/,'Родила второго ребёнка'],
+[/^Родился третий ребёнок/,'Родила третьего ребёнка'],[/^Родилась тройня/,'Родила тройню'],[/^Стал отцом/,'Стала матерью'],
+[/^Родились внуки/,'Появились внуки'],[/^Родился правнук/,'Появился правнук']];
+function capLike(src,dst){return src[0]===src[0].toUpperCase()?dst.charAt(0).toUpperCase()+dst.slice(1):dst;}
+function feminize(s){
+  if(!s)return s;
+  for(const p of FEM_PHRASE)if(p[0].test(s))return s.replace(p[0],p[1]);
+  const words=s.split(' ');
+  for(let i=0;i<Math.min(2,words.length);i++){
+    const w=words[i],low=w.toLowerCase().replace(/[^а-яё]/g,'');
+    if(!low)continue;
+    if(FEM_IRR[low]){words[i]=capLike(w,FEM_IRR[low]);break;}
+    if(/лся$/.test(low)&&low.length>=5){words[i]=w.slice(0,-3)+'лась';break;}
+    if(/(ил|ыл|ал|ел|ёл|ул|ял)$/.test(low)&&low.length>=6&&!FEM_NOUN.has(low)){words[i]=w+'а';break;}
+    if(i===0&&/(жен|лен|нен|ван|дан|ран)$/.test(low)&&low.length>=6){words[i]=w+'а';break;}
+  }
+  return words.join(' ');
+}
+const sexText=s=>(G&&G.sex==='f')?feminize(s):s;
+
 /* ============================== GEOMETRY / PACING ============================== */
 const GAP=2.15,HREQ=18.8,FOV=52;
 const CARD_W=4.26,CARD_H=1.92;
 const TEX_W=614,TEX_H=277,TITLE_PX=45;
-const CARD_GAP=CARD_W+1.05;
-const START_LANE=3;                 /* 4-я дорожка */
+const CARD_GAP=CARD_W+.6;
+const START_LANE=3;
 const AGE_MAX=96;
-const CARDS_PER_YEAR=7;             /* ровно 7 карт на каждый год */
-const YEAR_SLOW=9.0,YEAR_FAST=1.4,YEAR_POW=1.8;   /* детство медленное → старость быстрая */
-const CROSS_SLOW=6.5,CROSS_FAST=2.0;
+const YEAR_SLOW=9.0,YEAR_FAST=1.4,YEAR_POW=1.8;
+const CARDS_FIRST=33,CARDS_LAST=3;
+const AW_PEAK_AGE=40;
 const laneY=i=>(3-i)*GAP;
+let CROSS_TIME=5.2;                        /* постоянна для всей жизни, зависит только от раскладки */
+function cardsPerYear(age){return Math.max(CARDS_LAST,Math.round(lerp(CARDS_FIRST,CARDS_LAST,clamp(age/AGE_MAX,0,1))));}
 
 /* ============================== CATEGORIES / ABILITIES ============================== */
 const CATS={
@@ -418,19 +485,19 @@ function catColor(cat){
   return mixc(hx((CATS[cat]||CATS.life).c),NEU,1-SENSE_F);
 }
 const ABILS=[
-  {id:'mind',n:'Ум',ic:'🧠',d:'Учёба даётся легче. +12 осознанности на старте.',m:{study:1.7,mind:1.6,examfail:.5,scam:.5},lines:['+ учёба и наука','+ стартовая осознанность']},
+  {id:'mind',n:'Ум',ic:'🧠',d:'Учёба даётся легче. Быстрее растёт осознанность.',m:{study:1.7,mind:1.6,examfail:.5,scam:.5},lines:['+ учёба и наука','+ рост осознанности']},
   {id:'charm',n:'Харизма',ic:'✨',d:'Люди тянутся к тебе. Любовь, дружба, сцена.',m:{love:1.6,social:1.5,fame:1.6},lines:['+ любовь и люди','+ слава']},
   {id:'body',n:'Здоровье',ic:'💪',d:'Крепкое тело: +15 здоровья. Осознанность после 40 убывает медленнее.',m:{body:1.7,sport:1.6,illness:.55},lines:['+ спорт и долголетие','− болезни'],hp:15},
   {id:'luck',n:'Удача',ic:'🍀',d:'Монетка падает нужной стороной.',m:{luck:1.9,danger:.7,death:.6},lines:['+ счастливые случаи','− смертельные риски']},
-  {id:'will',n:'Воля',ic:'🗿',d:'Стержень внутри. +8 осознанности, зависимости реже.',m:{vice:.5,spirit:1.35,career:1.2,will:1.3},lines:['− зависимости и пороки','+ дух и осознанность']},
+  {id:'will',n:'Воля',ic:'🗿',d:'Стержень внутри. Практика держится дольше.',m:{vice:.5,spirit:1.35,career:1.2,will:1.3},lines:['− зависимости и пороки','+ дух и воля']},
   {id:'art',n:'Талант',ic:'🎭',d:'Ты видишь красоту и создаёшь её.',m:{art:1.8,fame:1.4},lines:['+ творчество','+ слава']},
   {id:'rich',n:'Наследство',ic:'💰',d:'Старт с капиталом +300к.',m:{money:1.5,buy:1.5},lines:['старт: +300к','+ деньги и покупки'],cash:300},
   {id:'sense',n:'Чутьё',ic:'🧿',d:'Цвета мира проявляются раньше; опасные события реже.',m:{danger:.6,death:.5,luck:1.35},lines:['+30 чутья на старте','− опасность и смерть'],se:30}
 ];
 const DIFFS={
-  easy:{id:'easy',n:'Созерцание',d:'медленнее поток, мягче мир',spd:.85,bad:.75,drain:.7,nat:.75,fatal:.7,year:1.12},
+  easy:{id:'easy',n:'Созерцание',d:'медленнее время, мягче мир',spd:.9,bad:.75,drain:.7,nat:.75,fatal:.7,year:1.14},
   norm:{id:'norm',n:'Жизнь',d:'как есть, без скидок',spd:1,bad:1,drain:1,nat:1,fatal:1,year:1},
-  hard:{id:'hard',n:'Сансара',d:'быстрее, злее, без пощады',spd:1.22,bad:1.3,drain:1.25,nat:1.3,fatal:1.25,year:.88}
+  hard:{id:'hard',n:'Сансара',d:'быстрее время, злее мир',spd:1.1,bad:1.3,drain:1.25,nat:1.3,fatal:1.25,year:.86}
 };
 const TAGLABEL={study:'учёба',mind:'наука',love:'любовь',social:'люди',fame:'слава',body:'тело',sport:'спорт',illness:'болезни',luck:'удача',danger:'риск',death:'смерть',vice:'пороки',spirit:'дух',career:'карьера',will:'воля',art:'творчество',money:'деньги',buy:'покупки',scam:'обман',examfail:'провалы'};
 
@@ -438,8 +505,8 @@ const TAGLABEL={study:'учёба',mind:'наука',love:'любовь',social:
 const EFFS={};
 function ef(id,name,ic,kind,o){EFFS[id]=Object.assign({id,name,ic,kind,dur:1e9,tick:{},mods:{}},o);}
 ef('love_first','Первая любовь','💘','good',{dur:3,tick:{m:4},mods:{love:1.5},slot:'romance',flags:['hadlove'],onEnd:{t:'Первая любовь угасла',ic:'🥀',fx:{m:-6}}});
-ef('partner','Отношения','💞','good',{tick:{m:2},mods:{love:.4,affair:1.3},slot:'romance',flags:['partner']});
-ef('married','В браке','💍','good',{tick:{m:2,c:-3},mods:{affair:1.3,family:1.5},slot:'romance',flags:['married','partner']});
+ef('partner','Отношения','💞','good',{tick:{m:2},mods:{love:.4,affair:1.3},slot:'romance',flags:['partner','family']});
+ef('married','В браке','💍','good',{tick:{m:2,c:-3},mods:{affair:1.3,family:1.5},slot:'romance',flags:['married','partner','family']});
 ef('heartbreak','Разбитое сердце','💔','bad',{dur:3,tick:{m:-4},mods:{love:.5,spirit:1.4},slot:'romance',flags:['heartbreak']});
 ef('student','Студент','🎓','neutral',{dur:5,tick:{c:-8,m:1},mods:{study:1.9},flags:['student'],onEnd:{t:'Выпустился из института!',ic:'🎓',fx:{m:8,k:2},give:['graduate_b']}});
 ef('graduate_b','Выпускник','🎓','good',{mods:{career:1.3},flags:['graduate']});
@@ -465,13 +532,15 @@ ef('battle','Борьба с болезнью','🎗','bad',{dur:3,tick:{h:-4,m:
 ef('fame','Известность','🌟','neutral',{tick:{m:1,c:30},mods:{fame:1.9,scam:1.4},flags:['fame']});
 ef('bff','Лучший друг','🤝','good',{tick:{m:2},flags:['bff']});
 ef('club','Клуб по интересам','🎲','good',{dur:5,tick:{m:2,c:-3},mods:{social:1.4}});
-ef('grandkids','Внуки','👶','good',{tick:{m:4},flags:['grandkids']});
-ef('parent','Родитель','🍼','neutral',{tick:{c:-12,m:3,h:-1},mods:{family:1.8,love:.7},flags:['parent']});
+ef('grandkids','Внуки','👶','good',{tick:{m:4},flags:['grandkids','family']});
+ef('parent','Родитель','🍼','neutral',{tick:{c:-12,m:3,h:-1},mods:{family:1.8,love:.7},flags:['parent','family']});
 ef('car','Машина','🚗','neutral',{tick:{c:-15,m:1},mods:{danger:1.25},slot:'vehicle',flags:['car']});
 ef('moto','Мотоцикл','🏍','neutral',{tick:{c:-10,m:2},mods:{death:1.35,danger:1.4},slot:'vehicle',flags:['moto']});
 ef('pet','Питомец','🐾','good',{tick:{m:2,c:-4},flags:['pet']});
-const AW_ON_ADD={addicted:-6,depression:-3.5,burnout:-2.5,hospital:-1.5,smoking:-1,gambling:-2,meditation:3.5,mindful:2.5,student:1.5,graduate_b:2,therapy:2,healthy:1,runner:1};
-const AW_ON_REMOVE={addicted:4,depression:3,burnout:2,smoking:2,gambling:2};
+ef('decree','Декрет','🍼','neutral',{dur:3,tick:{c:-20,m:2},slot:'job',flags:['decree']});
+ef('army','Служба','🪖','neutral',{dur:2,tick:{h:-1,m:-3,c:12},flags:['serving'],onEnd:{t:'Дембель. Свобода!',ic:'🎖',fx:{m:12,k:2}}});
+const AW_ADD={addicted:-.07,depression:-.045,burnout:-.03,hospital:-.02,smoking:-.015,gambling:-.025,meditation:.05,mindful:.035,student:.02,graduate_b:.025,therapy:.03,healthy:.015,runner:.012};
+const AW_REM={addicted:.05,depression:.04,burnout:.025,smoking:.02,gambling:.025};
 
 /* ============================== EVENT REGISTRY ============================== */
 const EVENTS=[],FLAG_INDEX={},OFFERS={};
@@ -484,7 +553,7 @@ function normEvent(n,a){
     fx:{h:fx[0]||0,m:fx[1]||0,c:fx[2]||0,k:fx[3]||0,aw:fx[4]||0},
     tags:a[7]&&a[7].length?a[7]:[a[2]],
     need:a[8]||[],set:a[9]||[],
-    once:0,star:0,death:null,roll:null,give:null,rm:null,cnt:null,bio:null,cd:null,of:null,mod:null,special:null
+    once:0,star:0,death:null,roll:null,give:null,rm:null,cnt:null,bio:null,cd:null,of:null,mod:null,sex:null
   };
   if(a[10])Object.assign(e,a[10]);
   e.cd=e.cd==null?(e.star||e.once?4:2):e.cd;
@@ -501,7 +570,7 @@ function ingest(n,list,countFile){
   }
   if(countFile){filesLoaded++;refreshCounts();}
   if(G&&G.flags&&G.state!=='title'&&G.state!=='setup'){
-    for(const e of added)if(ageOk(e)&&needOk(e)&&!deckSet.has(e.id)){deck.push(e);deckSet.add(e.id);}
+    for(const e of added)if(sexOk(e)&&ageOk(e)&&needOk(e)&&!deckSet.has(e.id)){deck.push(e);deckSet.add(e.id);}
   }
 }
 window.IRL={
@@ -515,7 +584,8 @@ window.IRL={
     const list=[];let i=0;
     const E=(...a)=>{a.__i=++i;list.push(a);};
     fn(E);ingest(0,list,false);
-  }
+  },
+  net:{adapter:null,setAdapter(a){this.adapter=a;}}
 };
 function loadEventFiles(){
   let i=1,miss=0;
@@ -533,6 +603,7 @@ function refreshCounts(){
   $('deckCount').textContent=EVENTS.length.toLocaleString('ru-RU');
   $('fileCount').textContent='файлы: '+filesLoaded+'/100';
 }
+function sexOk(e){return !e.sex||e.sex===G.sex;}
 function ageOk(e){return G.age>=e.age[0]&&G.age<=e.age[1];}
 function needOk(e){
   for(const r of e.need){
@@ -542,7 +613,7 @@ function needOk(e){
   return true;
 }
 function valid(e){
-  if(!ageOk(e))return false;
+  if(!sexOk(e)||!ageOk(e))return false;
   if(e.once&&G.done.has(e.id))return false;
   if((G.cd.get(e.id)||0)>G.age)return false;
   return needOk(e);
@@ -550,7 +621,7 @@ function valid(e){
 function fullRebuild(){
   deck=[];deckSet=new Set();
   for(const e of EVENTS){
-    if(!ageOk(e))continue;
+    if(!sexOk(e)||!ageOk(e))continue;
     if(e.once&&G.done.has(e.id))continue;
     if((G.cd.get(e.id)||0)>G.age)continue;
     if(!needOk(e))continue;
@@ -561,7 +632,7 @@ function unlockByFlag(f){
   const arr=FLAG_INDEX[f];if(!arr)return;
   for(const e of arr){
     if(deckSet.has(e.id))continue;
-    if(!ageOk(e))continue;
+    if(!sexOk(e)||!ageOk(e))continue;
     if(e.once&&G.done.has(e.id))continue;
     if(!needOk(e))continue;
     deck.push(e);deckSet.add(e.id);
@@ -597,9 +668,10 @@ const PREVIEW=[
   {id:-6,t:'Родился ребёнок',ic:'🍼',cat:'family',age:[0,96],w:1,fx:{},tags:['family'],need:[],set:[]}
 ];
 
-/* ============================== ПРОЛОГ ЖИЗНИ (встроен, 0–6 лет + вневременные) ============================== */
+/* ============================== ПРОЛОГ + ПОЛОВЫЕ СОБЫТИЯ (ядро) ============================== */
 function registerCore(){
 IRL.core(E=>{
+  /* --- младенчество и раннее детство --- */
   E('Первый вдох','🌬','life',0,0,70,[3,6,0,2,2],['life','spirit'],[],['f_born'],{once:1,star:1,cd:0});
   E('Первый крик','😭','life',0,0,44,[0,3,0,0,1],['life'],[],[],{once:1,cd:0});
   E('Открыл глаза','👁','life',0,0,34,[0,4,0,1,2],['life'],[],[],{once:1,cd:0});
@@ -666,7 +738,99 @@ IRL.core(E=>{
   E('Обжёгся','🔥','danger',0,6,6,[-7,-6,-5,0,1],['danger'],[],[],{cd:3});
   E('Проглотил монету','🪙','danger',1,4,5,[-6,-6,-10,1,1],['danger'],[],[],{give:['hospital'],cd:4});
   E('Больница в первый год','🏥','health',0,2,6,[-8,-6,-25,2,3],['illness'],[],[],{give:['hospital'],cd:4});
-  /* вневременные — гарантируют 7 карт в год при любом наборе файлов */
+
+  /* --- ЖЕНСКИЕ СОБЫТИЯ --- */
+  E('Первый цикл','🌙','health',10,15,16,[-2,-4,0,3,6],['health','spirit'],['f_kindergarten'],['f_cycle'],{once:1,sex:'f',star:1});
+  E('Боли каждый месяц','🌡','health',12,50,10,[-4,-5,-4,1,3],['health','illness'],['f_cycle'],[],{sex:'f',cd:3});
+  E('Научилась жить с циклом','🌗','spirit',14,50,8,[1,5,-5,4,7],['spirit','health'],['f_cycle'],[],{sex:'f',cd:5});
+  E('Гинеколог впервые','🩺','health',13,22,10,[0,-3,-12,3,6],['health','mind'],['f_cycle'],[],{sex:'f',once:1});
+  E('Тест положительный','🤰','family',18,45,8,[0,10,-5,4,5],['family','health'],['partner'],[],{sex:'f',cd:5});
+  E('Беременность','🤰','family',18,45,9,[2,12,-30,6,7],['family','health'],['partner'],['f_preg'],{sex:'f',cd:6});
+  E('Токсикоз','🤢','health',18,45,7,[-7,-6,-8,2,4],['health','illness'],['f_preg'],[],{sex:'f',cd:5});
+  E('Первое шевеление','👶','family',20,45,7,[0,15,0,5,7],['family','spirit'],['f_preg'],[],{sex:'f',once:1,star:1});
+  E('Роды','🍼','family',18,46,10,[-8,18,-60,8,10],['family','health'],['f_preg'],['kids1'],{sex:'f',cnt:['kids'],give:['parent'],cd:6});
+  E('Кесарево','🏥','family',18,46,4,[-14,12,-90,7,9],['family','health'],['f_preg'],['kids1'],{sex:'f',cnt:['kids'],give:['hospital','parent'],cd:8});
+  E('Послеродовая депрессия','🌧','health',18,46,5,[-5,-15,-20,4,6],['health','mind'],['kids1'],[],{sex:'f',give:['depression'],cd:8});
+  E('Грудное вскармливание','🤱','family',18,46,8,[-2,9,-10,6,6],['family','health'],['kids1'],[],{sex:'f',cd:4});
+  E('Декрет','🍼','career',18,46,7,[1,6,-20,3,5],['career','family'],['kids1'],[],{sex:'f',give:['decree'],cd:8});
+  E('Вернулась к работе после декрета','💼','career',20,52,6,[0,7,20,3,6],['career','will'],['kids1'],[],{sex:'f',rm:['decree'],cd:8});
+  E('Менопауза','🌡','health',44,58,10,[-3,-5,-10,5,9],['health','spirit'],[],['f_meno'],{sex:'f',once:1});
+  E('Приливы','🔥','health',45,62,7,[-4,-5,-5,2,5],['health','illness'],['f_meno'],[],{sex:'f',cd:4});
+  E('Гормональная терапия','💊','health',45,65,5,[5,4,-25,3,6],['health'],['f_meno'],[],{sex:'f',cd:6});
+  E('Маммография','🔬','health',38,85,6,[2,1,-12,3,6],['health','will'],[],[],{sex:'f',cd:5});
+  E('Проверка на онкологию','🎗','health',25,85,5,[2,2,-15,4,7],['health','will'],[],[],{sex:'f',cd:6});
+  E('Киста','🩺','health',20,52,4,[-8,-7,-25,2,5],['health','illness'],[],[],{sex:'f',give:['hospital'],cd:8});
+  E('Эндометриоз','🩺','health',20,48,3,[-9,-8,-30,3,6],['health','illness'],[],[],{sex:'f',cd:9});
+  E('Миома','🩺','health',25,55,3,[-8,-7,-35,2,5],['health','illness'],[],[],{sex:'f',cd:9});
+  E('Бесплодие: диагноз','📋','family',22,45,3,[-2,-14,-30,4,8],['family','health'],[],['f_infertile'],{sex:'f',once:1});
+  E('ЭКО: попытка','🧫','family',24,46,3,[-5,-4,-180,5,8],['family','health'],['f_infertile'],[],{sex:'f',cd:4});
+  E('ЭКО: получилось','👶','family',24,46,2,[6,20,-60,9,10],['family','health'],['f_infertile'],['kids1'],{sex:'f',once:1,star:1,cnt:['kids'],give:['parent']});
+  E('Потеря беременности','🕯','family',18,45,2,[-12,-18,-40,6,10],['family','spirit'],['f_preg'],[],{sex:'f',give:['depression'],cd:12});
+  E('Подруга детства','👭','social',6,16,12,[0,9,0,3,4],['social'],[],['f_gf'],{sex:'f',once:1});
+  E('Женская дружба','👭','social',14,92,8,[0,9,-5,4,5],['social'],['f_gf'],[],{sex:'f',cd:4});
+  E('Женский круг','🌸','spirit',20,88,5,[1,9,-10,7,9],['spirit','social'],[],[],{sex:'f',give:['club'],cd:6});
+  E('Первая косметика','💄','life',12,20,8,[0,6,-6,0,2],['life'],[],[],{sex:'f',cd:3});
+  E('Платье на выпускной','👗','life',15,19,8,[0,9,-25,1,3],['life','social'],[],[],{sex:'f',once:1});
+  E('Каблуки впервые','👠','life',14,24,6,[-1,5,-12,0,2],['life'],[],[],{sex:'f',cd:4});
+  E('Дискриминация на работе','⚖️','career',20,62,5,[0,-9,-15,-2,6],['career','danger'],['employed'],[],{sex:'f',cd:7});
+  E('Стеклянный потолок','🧊','career',28,60,4,[0,-8,0,-1,7],['career','will'],['employed'],[],{sex:'f',cd:8});
+  E('Стала наставницей для девочки','🧑‍🏫','social',30,85,4,[0,9,0,10,9],['deed','social'],[],[],{sex:'f',cd:7});
+  E('Сменила фамилию','📜','family',18,62,4,[0,3,-5,1,3],['family'],['married'],[],{sex:'f',once:1});
+  E('Оставила свою фамилию','📜','family',18,62,4,[0,6,0,4,6],['family','will'],['married'],[],{sex:'f',once:1});
+  E('Мать-одиночка','🤱','family',18,50,3,[-4,-6,-40,8,9],['family','will'],['kids1'],[],{sex:'f',rm:['partner','married'],cd:10});
+  E('Научилась защищать границы','🛡','spirit',16,75,6,[1,8,0,7,10],['spirit','will'],[],[],{sex:'f',cd:6});
+  E('Короткая стрижка','💇','life',16,75,5,[0,7,-6,2,4],['life','will'],[],[],{sex:'f',cd:6});
+  E('Танец в платье','💃','life',14,88,5,[1,8,-5,2,4],['life','art'],[],[],{sex:'f',cd:5});
+  E('Стала бабушкой','👵','family',45,85,6,[0,15,-30,7,9],['family'],['kids1'],[],{sex:'f',once:1,star:1,give:['grandkids']});
+  E('Учила дочь','👧','family',25,75,6,[0,9,-5,6,7],['family','deed'],['kids1'],[],{sex:'f',cd:4});
+  E('Учила сына','👦','family',25,75,6,[0,9,-5,6,7],['family','deed'],['kids1'],[],{sex:'f',cd:4});
+
+  /* --- МУЖСКИЕ СОБЫТИЯ --- */
+  E('Голос сломался','🎙','health',12,17,14,[0,-3,0,2,5],['health','body'],[],[],{sex:'m',once:1});
+  E('Первая щетина','🧔','life',13,19,12,[0,4,0,1,4],['life','body'],[],[],{sex:'m',once:1});
+  E('Побрился впервые','🪒','life',13,20,12,[-1,5,-5,1,4],['life','will'],[],[],{sex:'m',once:1});
+  E('Повестка','📋','career',17,27,14,[0,-4,0,1,5],['career','will'],['f_school'],[],{sex:'m',cd:4});
+  E('Армия','🪖','career',18,27,10,[-3,-8,10,3,8],['career','will','body'],['f_school'],['f_served'],{sex:'m',give:['army'],once:1,star:1});
+  E('Отсрочка по учёбе','🎓','career',18,27,7,[0,4,0,1,4],['career','study'],['student'],[],{sex:'m',cd:5});
+  E('Уклонился от призыва','🕳','danger',18,27,4,[0,-3,-30,-4,3],['vice','danger'],['f_school'],[],{sex:'m',cd:8});
+  E('Служба по контракту','🎖','career',19,45,5,[-2,-2,120,3,6],['career','will'],[],[],{sex:'m',give:['army'],cd:8});
+  E('Стал ветераном','🎖','spirit',20,92,4,[0,5,0,7,9],['spirit','will'],['f_served'],[],{sex:'m',once:1});
+  E('Простатит','🩺','health',30,85,5,[-8,-7,-25,2,5],['health','illness'],[],[],{sex:'m',cd:8});
+  E('Проверка простаты','🔬','health',40,88,5,[2,0,-12,3,6],['health','will'],[],[],{sex:'m',cd:6});
+  E('Лысение началось','🧑‍🦲','life',24,58,7,[0,-5,-5,2,5],['life'],[],[],{sex:'m',once:1});
+  E('Побрился наголо','🪒','life',20,75,5,[0,6,-3,3,5],['life','will'],[],[],{sex:'m',cd:7});
+  E('Отрастил бороду','🧔','life',16,75,5,[0,7,-4,2,4],['life'],[],[],{sex:'m',cd:7});
+  E('Стал отцом','👨‍👧','family',18,62,9,[0,16,-50,8,9],['family'],['partner'],['kids1'],{sex:'m',once:1,star:1,cnt:['kids'],give:['parent']});
+  E('Учил сына','👦','family',25,78,6,[0,9,-5,6,7],['family','deed'],['kids1'],[],{sex:'m',cd:4});
+  E('Учил дочь','👧','family',25,78,6,[0,9,-5,6,7],['family','deed'],['kids1'],[],{sex:'m',cd:4});
+  E('Мужская дружба','🤜','social',10,92,8,[0,9,-5,4,5],['social'],[],['f_bf'],{sex:'m',cd:4});
+  E('Друг детства','🧒','social',6,16,12,[0,9,0,3,4],['social'],[],['f_bf'],{sex:'m',once:1});
+  E('Первая драка','👊','danger',7,18,8,[-5,-2,0,-2,4],['danger','body'],[],[],{sex:'m',cd:5});
+  E('Дрался за друга','🛡','social',10,28,5,[-5,4,0,5,6],['deed','danger','social'],['f_bf'],[],{sex:'m',cd:7});
+  E('Армрестлинг','💪','social',10,65,5,[1,5,0,1,3],['sport','social'],[],[],{sex:'m',cd:4});
+  E('Гараж с друзьями','🔧','social',16,85,5,[1,8,-10,3,5],['social','life'],[],[],{sex:'m',cd:5});
+  E('Рыбалка с отцом','🎣','family',6,45,7,[1,9,-5,4,6],['family','spirit'],[],[],{sex:'m',cd:5});
+  E('Отец научил','🧰','family',6,22,7,[1,8,0,4,7],['family','mind'],[],[],{sex:'m',cd:4});
+  E('Стал опорой семьи','🏛','family',20,75,6,[-2,7,-20,8,8],['family','will'],['family'],[],{sex:'m',cd:5});
+  E('Не плакал при всех','🪨','spirit',12,75,6,[0,-6,0,-1,4],['spirit','will'],[],[],{sex:'m',cd:5});
+  E('Научился говорить о чувствах','💬','spirit',20,88,5,[1,10,0,9,12],['spirit','mind'],[],[],{sex:'m',cd:6});
+  E('Тяжесть роли добытчика','🪨','career',25,65,5,[-3,-8,20,2,6],['career','burnout'],['employed'],[],{sex:'m',give:['burnout'],cd:7});
+  E('Выгорел как добытчик','🔥','health',28,62,4,[-6,-12,0,2,6],['health','burnout'],['employed'],[],{sex:'m',give:['burnout'],cd:8});
+  E('Травма на стройке','🧱','danger',18,62,4,[-12,-8,-25,1,4],['danger','illness'],[],[],{sex:'m',give:['hospital'],cd:8});
+  E('Спортзал впервые','🏋️','health',14,45,7,[4,6,-10,2,5],['sport','body'],[],[],{sex:'m',give:['runner'],cd:5});
+  E('Разряд по спорту','🏅','health',12,32,5,[3,10,-8,3,6],['sport','body'],[],[],{sex:'m',cd:7});
+  E('Проверил сердце','❤️','health',35,92,5,[3,1,-15,3,6],['health','will'],[],[],{sex:'m',cd:6});
+  E('Инфаркт: выжил','🫀','health',40,94,2,[-18,7,-80,7,12],['health','illness'],[],[],{sex:'m',give:['hospital','battle'],cd:14});
+  E('«Мужская простуда»','🤧','health',18,85,4,[-3,-4,-3,0,2],['illness','life'],[],[],{sex:'m',cd:4});
+  E('Собрал мебель','🪑','life',18,85,5,[0,6,-8,2,4],['life','will'],[],[],{sex:'m',cd:4});
+  E('Починил машину','🔧','life',18,85,5,[0,7,-15,2,5],['life','career'],['car'],[],{sex:'m',cd:4});
+  E('Стал дедом','👴','family',45,88,6,[0,15,-30,7,9],['family'],['kids1'],[],{sex:'m',once:1,star:1,give:['grandkids']});
+  E('Научил внука','🧒','family',50,95,6,[0,10,0,7,9],['family','deed'],['grandkids'],[],{sex:'m',cd:4});
+  E('Сменил профессию в сорок','🔀','career',38,52,4,[0,-3,-40,5,10],['career','will'],['employed'],[],{sex:'m',rm:['job'],cd:10});
+  E('Кризис мужской роли','🌫','spirit',35,58,5,[0,-10,0,5,10],['spirit','mind'],[],[],{sex:'m',cd:8});
+  E('Отпустил чужие ожидания','🍃','spirit',30,90,5,[1,9,0,9,12],['spirit','will'],[],[],{sex:'m',cd:7});
+
+  /* --- вневременные: гарантируют нужное число карт в год --- */
   E('Тихий день','🌤','life',0,96,1.2,[0,2,0,1,1],['life'],[],[],{cd:1});
   E('Вдох и выдох','🌬','spirit',0,96,1.2,[1,2,0,1,2],['spirit','practice'],[],[],{cd:1});
   E('Смотрел в окно','🪟','life',0,96,1.2,[0,2,0,1,2],['life'],[],[],{cd:1});
@@ -693,26 +857,26 @@ function newCtx(){
   C={f:f=>G.flags.has(f),e:id=>G.effs.some(x=>x.def.id===id),a:k=>G.abil.includes(k),n:k=>G.cnt[k]||0,
      inst:id=>G.effs.find(x=>x.def.id===id),
      s:{get h(){return G.hp;},get m(){return G.mood;},get c(){return G.cash;},get k(){return G.karma;}},
-     get age(){return G.age;},get aw(){return G.aw;},get sense(){return senseVal();}};
+     get age(){return G.age;},get aw(){return aw()*100;},get sense(){return senseVal();},get sex(){return G.sex;}};
 }
 function senseVal(){
   if(!G||!G.diff)return 10;
-  return clamp(4+G.age*.8+G.aw*.35+(G.abil.includes('sense')?30:0),0,100);
+  return clamp(4+G.age*.8+aw()*35+(G.abil.includes('sense')?30:0),0,100);
 }
-const aw01=()=>clamp((G&&G.aw||0)/100,0,1);
+function aw(){return G&&G.diff?clamp(G.awBase+G.awBonus,.02,1):.1;}
 function rebuildFlags(){
   G.flags=new Set(G.pflags);
   G.effs.forEach(x=>(x.def.flags||[]).forEach(f=>G.flags.add(f)));
 }
 function score(e){const f=e.fx||{};return(f.h||0)+(f.m||0)+(f.k||0)*1.2+(f.c||0)/40+(f.aw||0)*2+(e.star?6:0)+(e.death?-8:0);}
-function addAw(d){if(!G||!d)return;G.aw=clamp(G.aw+d,0,100);}
+function addAw(d){if(!G||!d)return;G.awBonus=clamp(G.awBonus+d,-.45,.55);}
 function applyFx(fx){
   if(!fx)return;
   if(fx.h)G.hp=clamp(G.hp+fx.h,0,100);
   if(fx.m)G.mood=clamp(G.mood+fx.m,0,100);
   if(fx.c){G.cash+=fx.c;if(G.cash>G.maxCash)G.maxCash=G.cash;}
   if(fx.k)G.karma=clamp(G.karma+fx.k,-100,100);
-  if(fx.aw)addAw(fx.aw);
+  if(fx.aw)addAw(fx.aw/100);
 }
 function renderChips(){
   const box=$('fxchips');box.innerHTML='';
@@ -730,8 +894,8 @@ function renderChips(){
       if(t.c)parts.push('💰'+(t.c>0?'+':'')+Math.round(t.c*(x.mul||1))+'к');
       if(t.k)parts.push('☸️'+(t.k>0?'+':'')+t.k);
     }
-    el.title=(x.name||x.def.name)+(parts.length?' · каждый год: '+parts.join(' '):'');
-    el.innerHTML=`<span class="ci">${x.def.ic}</span><span class="cn">${x.name||x.def.name}</span><span class="cd">${dur}</span>`;
+    el.title=sexText(x.name||x.def.name)+(parts.length?' · каждый год: '+parts.join(' '):'');
+    el.innerHTML=`<span class="ci">${x.def.ic}</span><span class="cn">${sexText(x.name||x.def.name)}</span><span class="cd">${dur}</span>`;
     box.appendChild(el);
   });
 }
@@ -746,7 +910,7 @@ function addEffect(g){
     const inst={def,left:def.dur,mul:g.mul||1};
     if(g.sal!=null){inst.sal=g.sal;inst.stress=g.stress||0;inst.name='Работа · '+(g.nm||'');}
     G.effs.push(inst);
-    if(AW_ON_ADD[id]){addAw(AW_ON_ADD[id]);floatFx({aw:AW_ON_ADD[id]});}
+    if(AW_ADD[id]){addAw(AW_ADD[id]);floatFx({aw:AW_ADD[id]*100});}
   }
   rebuildFlags();renderChips();
 }
@@ -754,7 +918,7 @@ function removeEffect(id){
   const i=G.effs.findIndex(x=>x.def.id===id);
   if(i>=0){
     G.effs.splice(i,1);
-    if(AW_ON_REMOVE[id]){addAw(AW_ON_REMOVE[id]);floatFx({aw:AW_ON_REMOVE[id]});}
+    if(AW_REM[id]){addAw(AW_REM[id]);floatFx({aw:AW_REM[id]*100});}
     rebuildFlags();renderChips();
   }
 }
@@ -783,27 +947,23 @@ function yearTick(){
   if(a>45)applyFx({h:-(a-45)*.085*G.diff.drain});
   applyFx({m:G.mood>50?-.8:.8,k:G.karma>0?-.6:.6});
 
-  /* ---- осознанность ---- */
-  let daw=a<22?1.5:.7;                                  /* взросление */
-  if(G.flags.has('student'))daw+=1.2;                   /* обучение */
-  if(G.flags.has('graduate'))daw+=.4;
-  if(G.flags.has('meditating'))daw+=1.6;                /* практики */
-  if(G.flags.has('f_daily'))daw+=.8;
-  if(G.effs.some(x=>x.def.id==='mindful'))daw+=.9;
-  if(G.flags.has('addicted'))daw-=3.6;                  /* алкоголь */
-  if(G.flags.has('smoking'))daw-=.5;
-  if(G.effs.some(x=>x.def.id==='depression'))daw-=2.2;  /* болезни */
-  if(G.effs.some(x=>x.def.id==='burnout'))daw-=1.2;
-  if(G.effs.some(x=>x.def.id==='hospital'))daw-=1.4;
-  if(G.effs.some(x=>x.def.id==='battle'))daw-=1.6;
-  if(G.flags.has('f_dementia'))daw-=6;
-  /* после 40 — спад, тем быстрее, чем хуже здоровье */
-  if(a>40){
-    const ageK=(a-40)/56;                               /* 0 → 1 к 96 годам */
-    const illK=1+(100-G.hp)/100*2.2;                    /* 1 при ❤️100 → 3.2 при ❤️0 */
-    daw-=ageK*2.6*illK;
+  /* ==== осознанность: 0.1 при рождении → 1.0 к 40, затем спад по здоровью ==== */
+  if(a<=AW_PEAK_AGE){
+    G.awBase=.1+.9*(a/AW_PEAK_AGE);
+  }else{
+    const illK=1+(100-G.hp)/100*2.2;
+    G.awBase=Math.max(.05,G.awBase-.006*(1+(a-AW_PEAK_AGE)/50)*illK);
   }
-  addAw(daw);
+  if(G.flags.has('addicted'))addAw(-.035);
+  if(G.flags.has('smoking'))addAw(-.005);
+  if(G.effs.some(x=>x.def.id==='depression'))addAw(-.022);
+  if(G.effs.some(x=>x.def.id==='hospital'))addAw(-.014);
+  if(G.flags.has('f_dementia'))addAw(-.06);
+  if(G.flags.has('meditating'))addAw(.016);
+  if(G.flags.has('student'))addAw(.012);
+  if(G.effs.some(x=>x.def.id==='mindful'))addAw(.009);
+  G.awBonus*=.95;
+  if(G.abil.includes('mind')&&a<=AW_PEAK_AGE)addAw(.004);
 
   if(G.mood<15)applyFx({h:-2});
   if(G.cash<-150&&!G.effs.some(x=>x.def.id==='debt')){addEffect('debt');toast('🕳','Долги давят',{},'bad');}
@@ -811,7 +971,7 @@ function yearTick(){
   if(G.hp<8)G.pflags.add('near_edge');
   if(G.hp>25&&G.pflags.has('near_edge'))G.pflags.add('survived_edge');
   if(a===7&&!G.flags.has('f_school')){G.pflags.add('f_school');unlockByFlag('f_school');toast('🏫','Жизнь привела в школу',{m:3,aw:2},'spirit');applyFx({m:3,aw:2});}
-  if(a===40)toast('🍂','После сорока осознанность убывает. Чем хуже здоровье — тем быстрее.',{},'spirit');
+  if(a===AW_PEAK_AGE)toast('🍂','Сорок. Осознанность на пике — дальше спад, и тем быстрее, чем хуже здоровье.',{},'spirit');
   if(a===63&&!G.flags.has('retired'))doRetire();
   const of=OFFERS[a];
   if(of)for(const e of of){if(valid(e)&&!G.queue.some(q=>q.ev.id===e.id))G.queue.push({ev:e,until:a+2});}
@@ -842,14 +1002,14 @@ function collect(card){
   const e=card.ev;card.state='collect';card.ct=0;card.hit=true;
   G.bgPulse=.55;G.bgPulseC=catColor(e.cat);
   let fx=Object.assign({},e.fx);
-  let title=e.t,ic=e.ic,val=score(e);
+  let title=sexText(e.t),ic=e.ic,val=score(e);
   if(e.death){
-    if(Math.random()<fatalP(e)){G.lastDamage=e.t;startDeath(e.t,!!e.death.gentle);return;}
-    fx={h:-30,m:-12,aw:-2};addEffect('hospital');title=e.t+' — чудом выжил';val=-8;
+    if(Math.random()<fatalP(e)){G.lastDamage=e.t;startDeath(title,!!e.death.gentle);return;}
+    fx={h:-30,m:-12,aw:-2};addEffect('hospital');title+=' — чудом выжил'+(G.sex==='f'?'а':'');val=-8;
     toast('🫀',title,fx,'bad');sfxBad();shake(.4);dmgFlash();
   }else if(e.roll){
     const ok=Math.random()<e.roll.p(C);const br=ok?e.roll.win:e.roll.lose;
-    fx=br.fx||{};title=br.t;ic=br.ic||e.ic;val=score({fx});
+    fx=br.fx||{};title=sexText(br.t);ic=br.ic||e.ic;val=score({fx});
     (br.set||[]).forEach(f=>{G.pflags.add(f);unlockByFlag(f);});
     (br.give||[]).forEach(g=>addEffect(g));
     toast(ic,title,fx,ok?'good':'bad');ok?sfxGood(2):sfxBad();if(!ok){shake(.25);dmgFlash();}
@@ -859,7 +1019,7 @@ function collect(card){
     if(fx.c&&fx.c>=50)sfxCoin();
   }
   applyFx(fx);
-  addAw(.12-(e.tags.includes('illness')?.5:0)-(e.tags.includes('vice')?.6:0));
+  addAw(.0015-(e.tags.includes('illness')?.005:0)-(e.tags.includes('vice')?.006:0));
   for(const f of (e.set||[])){G.pflags.add(f);unlockByFlag(f);}
   (e.rm||[]).forEach(id=>removeEffect(id));
   (e.give||[]).forEach(g=>addEffect(g));
@@ -868,11 +1028,12 @@ function collect(card){
   G.cnt[e.cat]=(G.cnt[e.cat]||0)+1;
   e.tags.forEach(t=>G.cnt[t]=(G.cnt[t]||0)+1);
   (e.cnt||[]).forEach(k=>G.cnt[k]=(G.cnt[k]||0)+1);
-  G.log.push({age:G.age,t:e.t,bio:e.bio||lc(e.t),score:Math.abs(score(e)),star:e.star,cat:e.cat});
+  const rawBio=e.bio||lc(e.t);
+  G.log.push({age:G.age,t:title,bio:sexText(rawBio),score:Math.abs(score(e)),star:e.star,cat:e.cat});
   floatFx(fx);
   burst(playerX,G.py,catColor(e.cat),e.star?40:24);
   rebuildFlags();checkAch();
-  if(G.hp<=0){G.lastDamage=e.t;startDeath('подорванное здоровье');}
+  if(G.hp<=0){G.lastDamage=title;startDeath('подорванное здоровье');}
 }
 function startDeath(cause,gentle){
   if(G.state!=='play')return;
@@ -887,18 +1048,17 @@ const ACH=[
  {id:'school',n:'Школьник',ic:'🏫',d:'Пойти в школу',c:g=>g.flags.has('f_school')},
  {id:'love',n:'Первая любовь',ic:'💘',d:'Встретить первую любовь',c:g=>g.flags.has('hadlove')},
  {id:'grad',n:'Выпускник',ic:'🎓',d:'Диплом института',c:g=>g.flags.has('f_grad')||g.flags.has('graduate')},
- {id:'phd',n:'Магистр наук',ic:'📜',d:'Защитить диссертацию',c:g=>g.flags.has('f_phd')},
- {id:'awaken',n:'Пробуждение',ic:'☯',d:'Осознанность 80',c:g=>g.aw>=80},
- {id:'steer',n:'Твёрдая рука',ic:'🎮',d:'Управление душой 95%',c:g=>g.aw>=95},
+ {id:'peak',n:'Полная осознанность',ic:'☯',d:'Дойти до 100% осознанности',c:g=>aw()>=.995},
+ {id:'steer',n:'Твёрдая рука',ic:'🎮',d:'Держать 95% после 60',c:g=>g.age>60&&aw()>=.95},
  {id:'clear',n:'Ясное око',ic:'🧿',d:'Чутьё 90 — мир в полном цвете',c:g=>senseVal()>=90},
  {id:'parent',n:'Родитель',ic:'🍼',d:'Родить ребёнка',c:g=>(g.cnt.kids||0)>=1},
+ {id:'net',n:'Сеть душ',ic:'👥',d:'Увидеть дорожки других душ',c:g=>g.net.peaks>=3},
  {id:'rich',n:'Магнат',ic:'💰',d:'Капитал 2М на пике',c:g=>g.maxCash>=2000},
  {id:'light',n:'Просветлённый',ic:'☸️',d:'Карма +80',c:g=>g.karma>=80},
  {id:'elder',n:'Долгожитель',ic:'🐢',d:'Дожить до 85',c:g=>g.age>=85},
  {id:'dodge',n:'Танцующий со смертью',ic:'💀',d:'Обойти 3 карты смерти',c:g=>(g.cnt.dodgedDeath||0)>=3},
  {id:'book',n:'Книжный червь',ic:'📚',d:'8 прочитанных книг',c:g=>(g.cnt.book||0)>=8},
  {id:'practice',n:'Практик',ic:'🧘',d:'25 практик',c:g=>(g.cnt.practice||0)>=25},
- {id:'sober',n:'Трезвость',ic:'🕊',d:'Год без алкоголя',c:g=>g.flags.has('f_sober')},
  {id:'samsara',n:'Сансара пройдена',ic:'🌀',d:'Прожить жизнь на «Сансаре»',c:g=>g.finished&&g.diff.id==='hard'}
 ];
 function checkAch(){
@@ -922,10 +1082,11 @@ const STAGES=[
 ];
 function stageOf(a){return a<=2?0:a<=13?1:a<=21?2:a<=35?3:a<=55?4:5;}
 function buildBio(){
+  const f=G.sex==='f';
   const name=G.name,abn=G.abil.map(id=>ABILS.find(a=>a.id===id).n.toLowerCase()).join(', ');
-  const diffFl={easy:'Мир был к нему мягок.',norm:'Мир не делал скидок.',hard:'Сансара не знала пощады.'}[G.diff.id];
+  const diffFl={easy:f?'Мир был к ней мягок.':('Мир был к нему мягок.'),norm:'Мир не делал скидок.',hard:'Сансара не знала пощады.'}[G.diff.id];
   const html=[],plain=[];
-  const intro=`«${name}» вошёл в эту жизнь с дарами: ${abn}. ${diffFl}`;
+  const intro=`«${name}» ${f?'вошла':'вошёл'} в эту жизнь с дарами: ${abn}. ${diffFl}`;
   html.push(`<p>${intro}</p>`);plain.push(intro);
   STAGES.forEach(st=>{
     let es=G.log.filter(l=>l.age>=st.r[0]&&l.age<=st.r[1]);
@@ -936,36 +1097,32 @@ function buildBio(){
     plain.push(st.n.toUpperCase()+': '+es.map(l=>`в ${l.age} — ${l.bio}`).join('; ')+'.');
   });
   const kt=G.karma>=50?0:G.karma<=-40?2:1,mt=G.mood>=65?0:G.mood<=35?2:1;
-  const verdicts=[
+  const V=f?[
+    ['Уходила легко и светло: карма чиста, сердце полно. Редкая жизнь.','Не всё было гладко, но совесть чиста. Этого достаточно.','Мир был тяжёл, но она не озлобилась. Тихий подвиг.'],
+    ['Обычная жизнь, прожитая счастливо. Возможно, это и есть мастерство.','Жизнь как жизнь: потери, находки, немного смысла посередине.','Много усталости и мало света. Но она дошла до конца — уже что-то.'],
+    ['Счастье было, но куплено дорого. Карма помнит каждую сделку.','Она брала больше, чем отдавала. Мир вернул счёт в конце.','Тяжёлая жизнь и тяжёлые следы. Сансара предложит ещё один круг.']
+  ]:[
     ['Уходил легко и светло: карма чиста, сердце полно. Редкая жизнь.','Не всё было гладко, но совесть чиста. Этого достаточно.','Мир был тяжёл, но он не озлобился. Тихий подвиг.'],
     ['Обычная жизнь, прожитая счастливо. Возможно, это и есть мастерство.','Жизнь как жизнь: потери, находки, немного смысла посередине.','Много усталости и мало света. Но он дошёл до конца — уже что-то.'],
     ['Счастье было, но куплено дорого. Карма помнит каждую сделку.','Он брал больше, чем отдавал. Мир вернул счёт в конце.','Тяжёлая жизнь и тяжёлые следы. Сансара предложит ещё один круг.']
   ];
-  const v=verdicts[kt][mt];
+  const v=V[kt][mt];
   const extras=[];
   if(G.maxCash>=1000)extras.push('Капитал на пике: '+fmtCash(G.maxCash)+' ₽');
-  if((G.cnt.kids||0)>0)extras.push('После него остались дети ('+G.cnt.kids+')');
+  if((G.cnt.kids||0)>0)extras.push((f?'После неё остались дети (':'После него остались дети (')+G.cnt.kids+')');
   if((G.cnt.trip||0)>=5)extras.push('Чемодан так и не убран до конца');
-  extras.push('Осознанность: '+Math.round(G.aw)+'% · Чутьё: '+Math.round(senseVal()));
+  extras.push('Осознанность на пике: '+Math.round(G.awPeak*100)+'% · Чутьё: '+Math.round(senseVal()));
   const cause=`Жизнь завершилась в ${G.age} ${plural(G.age,'год','года','лет')}: ${G.cause}.`;
   html.push(`<h4>Итог</h4><p>${cause} ${v}</p>`);plain.push('ИТОГ: '+cause+' '+v);
   html.push(`<p>${extras.join('. ')}.</p>`);plain.push(extras.join('. ')+'.');
   const dom=['spirit','money','love','mind','body','career','art','social','study'].sort((a,b)=>(G.cnt[b]||0)-(G.cnt[a]||0))[0];
-  const epit={
-    spirit:'«Всё приходит и уходит. Он научился отпускать.»',
-    money:'«Он знал цену всему — и почти научился не путать её со смыслом.»',
-    love:'«Его главной валютой были люди.»',
-    mind:'«Он так и не перестал задавать вопросы.»',
-    body:'«Тело несло его далеко — и всегда возвращало домой.»',
-    career:'«Он строил, пока хватало сил. Потом просто смотрел.»',
-    art:'«Он оставил после себя больше красоты, чем нашёл.»',
-    social:'«Двери его дома редко закрывались.»',
-    study:'«Он всю жизнь оставался учеником — и в этом его сила.»'
-  }[dom]||'«Он был здесь. Этого достаточно.»';
+  const EP=f?{spirit:'«Всё приходит и уходит. Она научилась отпускать.»',money:'«Она знала цену всему — и почти научилась не путать её со смыслом.»',love:'«Её главной валютой были люди.»',mind:'«Она так и не перестала задавать вопросы.»',body:'«Тело несло её далеко — и всегда возвращало домой.»',career:'«Она строила, пока хватало сил. Потом просто смотрела.»',art:'«Она оставила после себя больше красоты, чем нашла.»',social:'«Двери её дома редко закрывались.»',study:'«Она всю жизнь оставалась ученицей — и в этом её сила.»'}
+  :{spirit:'«Всё приходит и уходит. Он научился отпускать.»',money:'«Он знал цену всему — и почти научился не путать её со смыслом.»',love:'«Его главной валютой были люди.»',mind:'«Он так и не перестал задавать вопросы.»',body:'«Тело несло его далеко — и всегда возвращало домой.»',career:'«Он строил, пока хватало сил. Потом просто смотрел.»',art:'«Он оставил после себя больше красоты, чем нашёл.»',social:'«Двери его дома редко закрывались.»',study:'«Он всю жизнь оставался учеником — и в этом его сила.»'};
+  const epit=EP[dom]||(f?'«Она была здесь. Этого достаточно.»':'«Он был здесь. Этого достаточно.»');
   html.push(`<blockquote>${epit}</blockquote>`);plain.push(epit);
   const un=ACH.filter(a=>G.unlocked.has(a.id)).map(a=>a.ic+' '+a.n).join(' · ');
   if(un)plain.push('Достижения: '+un);
-  return{html:html.join(''),plain:[`IRL — биография. ${name}, ${G.age} ${plural(G.age,'год','года','лет')}.`,'',...plain].join('\n')};
+  return{html:html.join(''),plain:[`IRL — биография. ${name}, ${f?'женский':'мужской'} пол, ${G.age} ${plural(G.age,'год','года','лет')}.`,'',...plain].join('\n')};
 }
 
 /* ============================== AUDIO ============================== */
@@ -1064,7 +1221,7 @@ function sfxWhoosh(){
   const n=AC.createBufferSource();n.buffer=noiseBuf;
   const bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.5;
   bp.frequency.setValueAtTime(400,t);bp.frequency.exponentialRampToValueAtTime(1400,t+.15);
-  const g=AC.createGain();g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);
+  const g=AC.createGain();g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);
   n.connect(bp);bp.connect(g);g.connect(sfxG);n.start(t);n.stop(t+.2);
 }
 function sfxBell(){if(sfxGuard())[660,880,1100].forEach((f,i)=>setTimeout(()=>bowl(f,2,.1,sfxG),i*90));}
@@ -1099,7 +1256,7 @@ const STAGEPAL=[
 let cards=[],P=[],DUST=[],TRAIL=[],STREAKS=[];
 const texCache=new Map();
 let cardPool=[],trailSprites=[],burstGeo,burstPos,burstCol,dustGeo,dustPos,playerGrp,playerCore,playerRing,playerGlow,
-    intentRing,intentLine,laneMeshes=[],laneNums=[],bgUni,glowTex,streakMat;
+    steerArrow,laneMeshes=[],laneNums=[],bgUni,glowTex,streakMat,peerGroup;
 let ghostT=0,trailT=0,senseBand=-1;
 function radialCanvas(){
   const cv=document.createElement('canvas');cv.width=cv.height=128;
@@ -1151,7 +1308,7 @@ function drawCardCanvas(e){
   c.textBaseline='middle';c.textAlign='left';
   c.font='800 '+TITLE_PX+'px Manrope, Arial';c.fillStyle='#f7f3ff';
   const PADX=30,MAXW=TEX_W-PADX*2;
-  const lines=wrapBig(c,e.t,MAXW,4);
+  const lines=wrapBig(c,sexText(e.t),MAXW,4);
   const LH=47,bodyTop=22,bodyH=190;
   const startY=bodyTop+(bodyH-lines.length*LH)/2+LH/2;
   lines.forEach((l,i)=>c.fillText(l,PADX,startY+i*LH));
@@ -1161,6 +1318,7 @@ function drawCardCanvas(e){
   let mark='',mc='#ffd166';
   if(e.death){mark='☠ может убить';mc='#ff8a80';}
   else if(e.roll){mark='исход неизвестен…';mc='rgba(255,209,102,.92)';}
+  else if(e.sex){mark=e.sex==='f'?'♀ её путь':'♂ его путь';mc=e.sex==='f'?'#ff8ab5':'#8ab0ff';}
   else if(e.star){mark='✦ судьба';mc='#ffd166';}
   if(mark){c.font='700 20px Manrope, Arial';c.fillStyle=mc;c.fillText(mark,PADX+46,FY);}
   c.font='700 19px Manrope, Arial';c.textAlign='right';
@@ -1168,12 +1326,14 @@ function drawCardCanvas(e){
   c.fillText((CATS[e.cat]||CATS.life).n.toUpperCase(),TEX_W-PADX,FY);
   return cv;
 }
+function texKey(e){return e.id+'_'+(G&&G.sex==='f'?'f':'m');}
 function getTex(e){
-  if(texCache.has(e.id)){const t=texCache.get(e.id);texCache.delete(e.id);texCache.set(e.id,t);return t;}
+  const k=texKey(e);
+  if(texCache.has(k)){const t=texCache.get(k);texCache.delete(k);texCache.set(k,t);return t;}
   const t=new THREE.CanvasTexture(drawCardCanvas(e));
   t.minFilter=THREE.LinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;
-  texCache.set(e.id,t);
-  if(texCache.size>150){const k=texCache.keys().next().value;texCache.get(k).dispose();texCache.delete(k);}
+  texCache.set(k,t);
+  if(texCache.size>170){const kk=texCache.keys().next().value;texCache.get(kk).dispose();texCache.delete(kk);}
   return t;
 }
 function flushTex(){
@@ -1194,6 +1354,14 @@ function numSprite(txt){
   const t=new THREE.CanvasTexture(cv);t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,opacity:.3,depthWrite:false}));
   s.scale.set(.8,.8,1);return s;
+}
+function labelSprite(text,color){
+  const cv=document.createElement('canvas');cv.width=256;cv.height=64;
+  const c=cv.getContext('2d');c.font='700 26px Manrope, Arial';c.textAlign='center';c.textBaseline='middle';
+  c.fillStyle=color;c.fillText(text,128,34);
+  const t=new THREE.CanvasTexture(cv);t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,opacity:.5,depthWrite:false}));
+  s.scale.set(2.6,.65,1);return s;
 }
 function initThree(){
   if(typeof THREE==='undefined')return false;
@@ -1247,7 +1415,7 @@ gl_FragColor=vec4(col,1.0);}`
   }
   glowTex=new THREE.CanvasTexture(radialCanvas());glowTex.minFilter=THREE.LinearFilter;glowTex.generateMipmaps=false;
   const cg=new THREE.PlaneGeometry(CARD_W,CARD_H);
-  for(let i=0;i<48;i++){
+  for(let i=0;i<56;i++){
     const mat=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false});
     const mesh=new THREE.Mesh(cg,mat);mesh.visible=false;mesh.renderOrder=2;
     const gm=new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:.2,depthWrite:false,blending:THREE.AdditiveBlending});
@@ -1255,6 +1423,7 @@ gl_FragColor=vec4(col,1.0);}`
     mesh.add(glow);scene.add(mesh);
     cardPool.push({mesh,glow,free:true});
   }
+  peerGroup=new THREE.Group();peerGroup.renderOrder=-1;scene.add(peerGroup);
   playerGrp=new THREE.Group();
   playerCore=new THREE.Mesh(new THREE.SphereGeometry(.4,24,18),new THREE.MeshStandardMaterial({color:0xfff3d8,emissive:0xffb020,emissiveIntensity:.85,roughness:.35,metalness:.55}));
   playerGrp.add(playerCore);
@@ -1265,10 +1434,8 @@ gl_FragColor=vec4(col,1.0);}`
   playerGrp.add(new THREE.PointLight(0xffcf90,1.1,11));
   scene.add(playerGrp);
   scene.add(new THREE.AmbientLight(0x9a8fd0,.75));
-  intentRing=new THREE.Mesh(new THREE.RingGeometry(.60,.70,36),new THREE.MeshBasicMaterial({color:0x2dd4bf,transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
-  intentRing.renderOrder=3;scene.add(intentRing);
-  intentLine=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0x2dd4bf,transparent:true,opacity:.2,depthWrite:false,blending:THREE.AdditiveBlending}));
-  intentLine.renderOrder=3;scene.add(intentLine);
+  steerArrow=new THREE.Mesh(new THREE.ConeGeometry(.22,.5,14),new THREE.MeshBasicMaterial({color:0x2dd4bf,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending}));
+  steerArrow.renderOrder=4;scene.add(steerArrow);
   for(let i=0;i<26;i++){
     const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffb85c,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
     s.visible=false;scene.add(s);trailSprites.push(s);
@@ -1309,31 +1476,38 @@ function burst(x,y,col,n,spd){
     P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,max:rnd(.5,1),c:col});
   }
 }
+function laneFree(ln){return !cards.some(c=>c.lane===ln&&c.x>spawnX-CARD_GAP&&c.state==='fly');}
 function spawnCard(forceEv,ghost,lane){
-  let order;
-  if(lane!=null)order=[lane].concat(shuffle([0,1,2,3,4,5,6].filter(l=>l!==lane)));
-  else order=shuffle([0,1,2,3,4,5,6]);
-  for(const ln of order){
-    if(cards.some(c=>c.lane===ln&&c.x>spawnX-CARD_GAP&&c.state!=='collect'))continue;
-    const e=forceEv||pickEvent();
-    if(!e)return false;
-    if(e.death&&cards.some(c=>c.ev.death&&Math.abs(c.lane-ln)<=1&&c.x>playerX+2&&c.state!=='collect'))continue;
-    const card={ev:e,lane:ln,x:spawnX,state:ghost?'ghost':'fly',ct:0,hit:false,passed:false,phase:rnd(6.28),pool:null};
-    if(R3){
-      const p=cardPool.find(pp=>pp.free);
-      if(!p)return false;
-      p.free=false;card.pool=p;
-      p.mesh.material.map=getTex(e);p.mesh.material.opacity=ghost?.4:1;p.mesh.material.needsUpdate=true;
-      p.mesh.visible=true;p.glow.visible=true;
-      const gc=catColor(e.cat);
-      p.glow.material.color.setRGB(gc.r,gc.g,gc.b);
-      p.glow.material.opacity=e.death?.5:ghost?.1:.16+.12*SENSE_F;
-      p.glow.scale.set(CARD_W+1.05,CARD_H+.8,1);
+  const all=[0,1,2,3,4,5,6];
+  const order=lane!=null?[lane].concat(shuffle(all.filter(l=>l!==lane))):shuffle(all.slice());
+  let chosen=-1;
+  for(const ln of order)if(laneFree(ln)){chosen=ln;break;}
+  if(chosen<0){
+    let bestD=-1e9;
+    for(const ln of order){
+      let near=-1e9;
+      for(const c of cards)if(c.lane===ln&&c.state==='fly'&&c.x>near)near=c.x;
+      const d=spawnX-near;
+      if(d>bestD){bestD=d;chosen=ln;}
     }
-    cards.push(card);
-    return true;
+    if(chosen<0)chosen=order[0];
   }
-  return false;
+  const e=forceEv||pickEvent();
+  if(!e)return false;
+  const card={ev:e,lane:chosen,x:spawnX,state:ghost?'ghost':'fly',ct:0,hit:false,passed:false,phase:rnd(6.28),pool:null};
+  if(R3){
+    const p=cardPool.find(pp=>pp.free);
+    if(!p)return false;
+    p.free=false;card.pool=p;
+    p.mesh.material.map=getTex(e);p.mesh.material.opacity=ghost?.16:1;p.mesh.material.needsUpdate=true;
+    p.mesh.visible=true;p.glow.visible=!ghost;
+    const gc=catColor(e.cat);
+    p.glow.material.color.setRGB(gc.r,gc.g,gc.b);
+    p.glow.material.opacity=e.death?.5:.16+.12*SENSE_F;
+    p.glow.scale.set(CARD_W+1.05,CARD_H+.8,1);
+  }
+  cards.push(card);
+  return true;
 }
 function releaseCard(i){
   const c=cards[i];
@@ -1346,6 +1520,8 @@ function computeLayout(){
   const tan=Math.tan(FOV/2*Math.PI/180),z=(HREQ/2)/tan;
   halfW=z*tan*aspect;
   spawnX=halfW+CARD_W*.6+1.2;killX=-halfW-CARD_W*.6-1.2;playerX=-halfW*.6;travel=spawnX-playerX;
+  /* скорость карт постоянна всю жизнь; подбирается только под раскладку, чтобы карты не слипались */
+  CROSS_TIME=clamp(1.25*travel/CARD_GAP,2.2,5.6);
   if(R3){
     R3.renderer.setSize(W,H);
     cam.aspect=aspect;cam.updateProjectionMatrix();
@@ -1364,6 +1540,55 @@ function computeLayout(){
 }
 const sx=x=>(x+halfW)/(2*halfW)*W;
 const sy=y=>(0.5-y/HREQ)*H;
+
+/* ============================== СЕТЬ ДУШ (локальный адаптер) ============================== */
+const PEER_NAMES=['Ася','Мира','Тео','Юна','Ким','Рэй','Ника','Сэм','Дан','Эль','Валя','Женя','Ива','Лео','Аса','Марк'];
+const PEER_HUES=['#ff4d8d','#22d3ee','#b79cff','#3ddc84','#ffb020','#2dd4bf','#4d7bff','#ff8a3d'];
+function netActive(){return G&&G.net&&G.net.on&&G.flags&&G.flags.has('family');}
+function netUpdate(dt){
+  if(!G||!G.net)return;
+  const N=G.net;
+  if(!netActive()){
+    if(N.peers.length){N.peers.forEach(p=>{if(p.orb){peerGroup.remove(p.orb);peerGroup.remove(p.label);}});N.peers=[];updateNetChip();}
+    return;
+  }
+  const want=Math.min(4,1+(G.flags.has('married')?1:0)+(G.flags.has('parent')?1:0)+(G.flags.has('grandkids')?1:0));
+  while(N.peers.length<want){
+    const hue=PEER_HUES[N.peers.length%PEER_HUES.length];
+    const p={name:pick(PEER_NAMES),hue,lane:ri(0,6),py:0,wv:0,t:rnd(.4,1.4),x:0,orb:null,label:null,age:ri(18,70)};
+    p.py=laneY(p.lane);
+    p.x=-halfW*.15+N.peers.length*(halfW*.34);
+    if(R3){
+      const c=hx(hue);
+      p.orb=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:new THREE.Color(c.r,c.g,c.b),transparent:true,opacity:.3,depthWrite:false,blending:THREE.AdditiveBlending}));
+      p.orb.scale.set(1.9,1.9,1);
+      p.label=labelSprite(p.name+' · '+p.age,hue);
+      peerGroup.add(p.orb);peerGroup.add(p.label);
+    }
+    N.peers.push(p);
+    if(N.peers.length===1)toast('👥','Сеть душ: к твоим дорогам присоединилась '+p.name,{},'spirit');
+    N.peaks=Math.max(N.peaks,N.peers.length);
+    updateNetChip();
+  }
+  N.peers.forEach(p=>{
+    p.t-=dt;
+    if(p.t<=0){p.t=rnd(.8,2.0);p.lane=clamp(p.lane+pick([-1,0,1]),0,6);}
+    p.wv=p.wv*Math.exp(-dt/.8)+1.1*Math.sqrt(1-Math.exp(-2*dt/.8))*gauss();
+    const target=laneY(p.lane);
+    p.py+=(target-p.py)*(1-Math.exp(-dt*1.6))+p.wv*dt*.4;
+    p.py=clamp(p.py,laneY(6),laneY(0));
+    if(p.orb){p.orb.position.set(p.x,p.py,-1.4);p.label.position.set(p.x,p.py+.85,-1.4);}
+  });
+  N.ghostT-=dt;
+  if(N.ghostT<=0){N.ghostT=rnd(2.6,5.2);if(cards.length<50)spawnCard(null,true);}
+}
+function updateNetChip(){
+  const n=G&&G.net?G.net.peers.length:0;
+  $('btnNet').textContent='👥 '+n;
+  $('btnNet').classList.toggle('off',!(G&&G.net&&G.net.on));
+}
+
+/* ============================== RENDER ============================== */
 function render3D(t,dt,ups){
   const u=bgUni;
   u.cT.value.setRGB(cur.T.r,cur.T.g,cur.T.b);
@@ -1376,9 +1601,10 @@ function render3D(t,dt,ups){
   if(G)u.uPulseC.value.setRGB(G.bgPulseC.r,G.bgPulseC.g,G.bgPulseC.b);
   R3.scene.fog.color.setRGB(cur.T.r*.7,cur.T.g*.7,cur.T.b*.7);
   const playing=G&&G.state!=='title'&&G.state!=='setup';
+  const nearLane=playing?clamp(Math.round(3-G.py/GAP),0,6):-1;
   laneMeshes.forEach((m,i)=>{
     m.material.map.offset.x-=ups*dt*.02;
-    const active=playing&&Math.round(3-G.py/GAP)===i;
+    const active=i===nearLane;
     m.material.opacity=lerp(m.material.opacity,active?.85:.3,dt*6);
     const tc=active?cur.B:{r:.5,g:.45,b:.79};
     m.material.color.r=lerp(m.material.color.r,tc.r,dt*4);
@@ -1395,35 +1621,31 @@ function render3D(t,dt,ups){
       m.material.opacity=1-k;
       c.pool.glow.material.opacity=(1-k)*.4;
     }else{
-      m.position.set(c.x,laneY(c.lane)+bob,0);
-      m.scale.setScalar(1);
+      m.position.set(c.x,laneY(c.lane)+bob,c.state==='ghost'?-1.1:0);
+      m.scale.setScalar(c.state==='ghost'?.82:1);
       m.rotation.z=Math.sin(t*1.5+c.phase)*.015;
-      if(c.ev.death&&c.state!=='ghost'){
+      if(c.ev.death&&c.state==='fly'){
         c.pool.glow.material.opacity=.35+.3*Math.sin(t*6);
         c.pool.glow.scale.set(CARD_W+1.05+.5*Math.sin(t*6),CARD_H+.8+.3*Math.sin(t*6),1);
       }
     }
   });
   playerGrp.visible=playing;
-  const a=aw01();
   if(playing){
     playerGrp.position.set(playerX,G.py,.55);
-    const mv=G.targetY-G.py;
-    playerCore.scale.set(1-Math.min(.25,Math.abs(mv)*.06),1+Math.min(.3,Math.abs(mv)*.08),1);
+    const v=G.vel;
+    playerCore.scale.set(1-Math.min(.22,Math.abs(v)*.035),1+Math.min(.3,Math.abs(v)*.05),1);
     playerRing.scale.setScalar(1+.12*Math.sin(t*4));
     playerGlow.material.opacity=G.state==='dying'?Math.max(0,.55-G.deathT*.3):.55;
-    const iy=laneY(G.desired),diff=iy-G.py;
-    intentRing.visible=G.state==='play';
-    intentRing.position.set(playerX,iy,.25);
-    intentRing.material.opacity=(.22+.34*(1-a))*(.8+.2*Math.sin(t*3));
-    intentRing.scale.setScalar(1+.06*Math.sin(t*3));
-    intentLine.visible=G.state==='play'&&Math.abs(diff)>.3;
-    if(intentLine.visible){
-      intentLine.position.set(playerX,(iy+G.py)/2,.22);
-      intentLine.scale.set(.035,Math.abs(diff),1);
-      intentLine.material.opacity=.08+.22*(1-a);
+    const s=G.steer;
+    steerArrow.visible=G.state==='play'&&Math.abs(s)>.06;
+    if(steerArrow.visible){
+      steerArrow.position.set(playerX,G.py+(s<0?.95:-.95),.6);
+      steerArrow.rotation.z=s<0?0:Math.PI;
+      steerArrow.material.opacity=.25+.55*Math.abs(s);
+      steerArrow.scale.setScalar(.7+.5*Math.abs(s));
     }
-  }else{intentRing.visible=false;intentLine.visible=false;}
+  }else steerArrow.visible=false;
   trailSprites.forEach((s,i)=>{
     const tr=TRAIL[TRAIL.length-1-i];
     if(tr&&playing){s.visible=true;s.position.set(tr.x,tr.y,.4);s.material.opacity=tr.l*.3;s.scale.setScalar(.4+tr.l*1.1);}
@@ -1438,14 +1660,14 @@ function render3D(t,dt,ups){
   burstGeo.attributes.position.needsUpdate=true;burstGeo.attributes.color.needsUpdate=true;
   DUST.forEach((d,i)=>{dustPos[i*3]=d.x;dustPos[i*3+1]=d.y;dustPos[i*3+2]=d.z;});
   dustGeo.attributes.position.needsUpdate=true;
-  const ratio=ups/(travel/CROSS_SLOW);
-  streakMat.opacity=clamp((ratio-1.4)*.18,0,.3);
+  const ratio=ups/(travel/CROSS_TIME);
+  streakMat.opacity=clamp((ratio-1.05)*.5,0,.22);
   STREAKS.forEach(s=>{
     s.mesh.visible=streakMat.opacity>.01;
     if(s.mesh.visible){
       s.x-=ups*2.4*dt;
       if(s.x<-halfW-6){s.x=halfW+rnd(0,6);s.y=rnd(-8.5,8.5);}
-      s.mesh.position.set(s.x,s.y,-.1);s.mesh.scale.x=s.len*(ratio*.6);
+      s.mesh.position.set(s.x,s.y,-.1);s.mesh.scale.x=s.len;
     }
   });
   const sh=G?G.shake:0;
@@ -1463,17 +1685,26 @@ function render2D(t,dt,ups){
   sg.addColorStop(0,css(cur.S,.5));sg.addColorStop(1,css(cur.S,0));
   c.fillStyle=sg;c.fillRect(0,0,W,H);
   const playing=G&&G.state!=='title'&&G.state!=='setup';
+  if(playing&&G.net)G.net.peers.forEach(p=>{
+    const px=sx(p.x),py=sy(p.py);
+    const cc=hx(p.hue);
+    const pg=c.createRadialGradient(px,py,2,px,py,26);
+    pg.addColorStop(0,css(cc,.35));pg.addColorStop(1,css(cc,0));
+    c.fillStyle=pg;c.fillRect(px-28,py-28,56,56);
+    c.fillStyle=css(cc,.55);c.font='700 12px Manrope, Arial';c.textAlign='center';c.textBaseline='middle';
+    c.fillText(p.name+' · '+p.age,px,py-22);
+  });
   c.setLineDash([14,22]);c.lineDashOffset=t*ups*8;
+  const nearLane=playing?clamp(Math.round(3-G.py/GAP),0,6):-1;
   for(let i=0;i<7;i++){
-    const active=playing&&Math.round(3-G.py/GAP)===i;
-    c.strokeStyle=active?css(cur.B,.8):'rgba(127,116,201,.35)';
-    c.lineWidth=active?3:2;
+    c.strokeStyle=i===nearLane?css(cur.B,.8):'rgba(127,116,201,.35)';
+    c.lineWidth=i===nearLane?3:2;
     c.beginPath();c.moveTo(0,sy(laneY(i)));c.lineTo(W,sy(laneY(i)));c.stroke();
   }
   c.setLineDash([]);
   const cw=CARD_W/(2*halfW)*W,ch=CARD_H/HREQ*H;
   cards.forEach(cd=>{
-    let x=sx(cd.x),y=sy(laneY(cd.lane)),sc=1,al=cd.state==='ghost'?.4:1;
+    let x=sx(cd.x),y=sy(laneY(cd.lane)),sc=cd.state==='ghost'?.82:1,al=cd.state==='ghost'?.16:1;
     if(cd.state==='collect'){const k=Math.min(1,cd.ct);x=lerp(x,sx(playerX),k);y=lerp(y,sy(G.py),k);sc=1-k*.85;al=1-k;}
     const cc=catColor(cd.ev.cat);
     c.save();c.translate(x,y);c.scale(sc,sc);c.globalAlpha=al;
@@ -1486,7 +1717,7 @@ function render2D(t,dt,ups){
     const pad=cw*.05;
     c.textAlign='left';c.textBaseline='middle';
     c.font='800 '+Math.max(9,Math.round(ch*(TITLE_PX/TEX_H)))+'px Manrope, Arial';c.fillStyle='#f7f3ff';
-    const ls=wrapBig(c,cd.ev.t,cw-pad*2,4),lh=ch*.17,bodyH=ch*.68,top=-ch/2+ch*.08;
+    const ls=wrapBig(c,sexText(cd.ev.t),cw-pad*2,4),lh=ch*.17,bodyH=ch*.68,top=-ch/2+ch*.08;
     const startY=top+(bodyH-ls.length*lh)/2+lh/2;
     ls.forEach((l,i)=>c.fillText(l,-cw/2+pad,startY+i*lh));
     const fy=ch/2-ch*.12;
@@ -1500,23 +1731,23 @@ function render2D(t,dt,ups){
   DUST.forEach(d=>{c.fillStyle=`rgba(207,198,255,${d.a*.6})`;c.fillRect(sx(d.x),sy(d.y),2,2);});
   P.forEach(p=>{if(p.l>0){c.fillStyle=css(p.c,p.l);c.beginPath();c.arc(sx(p.x),sy(p.y),3*p.l+1,0,6.28);c.fill();}});
   if(playing){
-    const a=aw01(),px=sx(playerX),py=sy(G.py),iy=sy(laneY(G.desired));
-    if(G.state==='play'){
-      c.strokeStyle=`rgba(45,212,191,${.25+.35*(1-a)})`;c.lineWidth=2;
-      c.beginPath();c.arc(px,iy,14,0,6.28);c.stroke();
-      if(Math.abs(iy-py)>6){c.strokeStyle=`rgba(45,212,191,${.1+.2*(1-a)})`;c.lineWidth=2;c.beginPath();c.moveTo(px,py);c.lineTo(px,iy);c.stroke();}
-    }
+    const px=sx(playerX),py=sy(G.py);
     TRAIL.forEach(tr=>{c.fillStyle=`rgba(255,184,92,${tr.l*.25})`;c.beginPath();c.arc(sx(tr.x),sy(tr.y),8*tr.l,0,6.28);c.fill();});
     const pg=c.createRadialGradient(px,py,2,px,py,34);
     pg.addColorStop(0,'rgba(255,220,150,.9)');pg.addColorStop(1,'rgba(255,176,32,0)');
     c.fillStyle=pg;c.fillRect(px-36,py-36,72,72);
     c.fillStyle='#fff3d8';c.beginPath();c.arc(px,py,8,0,6.28);c.fill();
     c.strokeStyle='rgba(255,217,160,.6)';c.lineWidth=2;c.beginPath();c.arc(px,py,12+2*Math.sin(t*4),0,6.28);c.stroke();
+    if(G.state==='play'&&Math.abs(G.steer)>.06){
+      const s=G.steer,ay=py+(s<0?-26:26);
+      c.fillStyle=`rgba(45,212,191,${.25+.55*Math.abs(s)})`;
+      c.beginPath();c.moveTo(px,ay+(s<0?-9:9));c.lineTo(px-7,ay+(s<0?7:-7));c.lineTo(px+7,ay+(s<0?7:-7));c.closePath();c.fill();
+    }
   }
 }
 
 /* ============================== UI ============================== */
-let toasts=[],floats=[],selAbil=[],selDiff='norm',bioPlain='';
+let toasts=[],floats=[],selAbil=[],selDiff='norm',selSex=null,netOn=true,bioPlain='';
 function toast(ic,title,fx,kind){
   const el=document.createElement('div');
   el.className='toast '+(kind||'good');
@@ -1542,15 +1773,15 @@ function floatFx(fx){
     floats.push({el,l:1.15,ox:rnd(-30,30),oy:i*22});i++;
   });
 }
-let disp={hp:80,mood:62,cash:0,karma:0,aw:4,se:6},lastPulse={hp:80,mood:62,cash:0,karma:0,aw:4,se:6};
+let disp={hp:80,mood:62,cash:0,karma:0,aw:10,se:6},lastPulse={hp:80,mood:62,cash:0,karma:0,aw:10,se:6};
 function bump(id){const el=$(id);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}
 function updateHUD(dt){
   if(!G||!G.diff)return;
-  const se=senseVal(),k=Math.min(1,dt*8);
+  const a=aw()*100,se=senseVal(),k=Math.min(1,dt*8);
   disp.hp=lerp(disp.hp,G.hp,k);disp.mood=lerp(disp.mood,G.mood,k);
   disp.cash=lerp(disp.cash,G.cash,k);disp.karma=lerp(disp.karma,G.karma,k);
-  disp.aw=lerp(disp.aw,G.aw,k);disp.se=lerp(disp.se,se,k);
-  if(Math.abs(G.aw-lastPulse.aw)>4){bump('pAw');lastPulse.aw=G.aw;}
+  disp.aw=lerp(disp.aw,a,k);disp.se=lerp(disp.se,se,k);
+  if(Math.abs(a-lastPulse.aw)>4){bump('pAw');lastPulse.aw=a;}
   if(Math.abs(G.hp-lastPulse.hp)>4){bump('pHp');lastPulse.hp=G.hp;}
   if(Math.abs(G.cash-lastPulse.cash)>25){bump('pCash');lastPulse.cash=G.cash;}
   $('vHp').textContent=Math.round(disp.hp);$('bHp').style.width=clamp(disp.hp,0,100)+'%';
@@ -1560,10 +1791,15 @@ function updateHUD(dt){
   $('vAw').textContent=Math.round(disp.aw)+'%';$('bAw').style.width=clamp(disp.aw,0,100)+'%';
   $('vSe').textContent=Math.round(disp.se);$('bSe').style.width=clamp(disp.se,0,100)+'%';
   $('ctlChip').textContent='🎮 '+Math.round(disp.aw)+'%';
-  $('yearChip').textContent='🎴 '+G.yearSpawned+'/'+CARDS_PER_YEAR;
-  $('stageLabel').textContent=`${STAGES[stageOf(G.age)].n} · ${G.age} ${plural(G.age,'год','года','лет')}`;
+  $('yearChip').textContent='🎴 '+G.yearSpawned+'/'+G.yearN;
+  $('stageLabel').textContent=`${STAGES[stageOf(G.age)].n} · ${G.age} ${plural(G.age,'год','года','лет')} ${G.sex==='f'?'♀':'♂'}`;
   $('tlMarker').style.left=clamp(G.ageF/AGE_MAX*100,0,100)+'%';
-  $('speedChip').textContent='⚡ ×'+(CROSS_SLOW/crossTime(G.ageF)).toFixed(1);
+  $('speedChip').textContent='⚡ ×'+(9/yearLen(G.ageF)).toFixed(1);
+  const s=G.steer,f=$('steerFill');
+  const h=Math.abs(s)*72;
+  f.style.height=h+'px';
+  f.style.top=s<0?(75-h)+'px':'75px';
+  f.style.background=s<0?'linear-gradient(180deg,var(--cyan),var(--teal))':'linear-gradient(180deg,var(--teal),var(--cyan))';
 }
 function bgTargets(dt){
   const idx=(!G||G.state==='title'||G.state==='setup')?Math.floor((perfT*.06)%6):stageOf(G.age);
@@ -1585,6 +1821,15 @@ function shake(a){if(G)G.shake=Math.max(G.shake,RM?a*.25:a);}
 function showScreen(id){['scrTitle','scrSetup','scrPause','scrEnd','modalRules'].forEach(s=>$(s).classList.toggle('hidden',s!==id));}
 function hideScreens(){showScreen(null);}
 function buildSetup(){
+  const sr=$('sexRow');sr.innerHTML='';
+  [{id:'f',ic:'♀',n:'Женский',d:'Свой набор событий: цикл, беременность, роды, менопауза, женские круги и барьеры.'},
+   {id:'m',ic:'♂',n:'Мужской',d:'Свой набор событий: призыв и служба, отцовство, мужская дружба и роль добытчика.'}].forEach(s=>{
+    const el=document.createElement('button');
+    el.className='sexcard';el.dataset.sex=s.id;
+    el.innerHTML=`<span class="si">${s.ic}</span><div><div class="sn">${s.n}</div><div class="sd">${s.d}</div></div>`;
+    el.onclick=()=>{sfxClick();selSex=s.id;refreshSetup();};
+    sr.appendChild(el);
+  });
   const grid=$('abGrid');grid.innerHTML='';
   ABILS.forEach(a=>{
     const el=document.createElement('button');
@@ -1607,13 +1852,16 @@ function buildSetup(){
     el.onclick=()=>{sfxClick();selDiff=d.id;refreshSetup();};
     dr.appendChild(el);
   });
+  if(!selSex)selSex=Math.random()<.5?'f':'m';
   refreshSetup();
 }
 function refreshSetup(){
+  document.querySelectorAll('.sexcard').forEach(el=>el.classList.toggle('sel',el.dataset.sex===selSex));
   document.querySelectorAll('.abcard').forEach(el=>el.classList.toggle('sel',selAbil.includes(el.dataset.id)));
   document.querySelectorAll('.diffcard').forEach(el=>el.classList.toggle('sel',el.dataset.id===selDiff));
   $('abCount').textContent=`Выбрано ${selAbil.length}/3`;
-  $('btnBirth').disabled=selAbil.length!==3;
+  $('btnBirth').disabled=selAbil.length!==3||!selSex;
+  $('netSwitch').classList.toggle('on',netOn);
   const mult={};
   selAbil.forEach(id=>{const a=ABILS.find(x=>x.id===id);Object.entries(a.m).forEach(([t,v])=>{mult[t]=(mult[t]||1)*v;});});
   const bs=$('biasSummary');bs.innerHTML='';
@@ -1631,15 +1879,15 @@ function buildEnd(){
   $('bioPanel').innerHTML=bio.html;
   $('endIcon').textContent=G.karma>=50?'🪷':G.karma<=-40?'🌑':'🕯';
   $('endTitle').textContent=`${G.name}: жизнь завершена`;
-  $('endCause').textContent=`${G.age} ${plural(G.age,'год','года','лет')} · ${G.cause} · сложность «${G.diff.n}»`;
+  $('endCause').textContent=`${G.age} ${plural(G.age,'год','года','лет')} · ${G.sex==='f'?'♀':'♂'} · ${G.cause} · «${G.diff.n}»`;
   const stats=[
     ['Прожито',G.age+' '+plural(G.age,'год','года','лет')],
     ['Событий',G.log.length],
     ['Обошёл смерть',(G.cnt.dodgedDeath||0)+'×'],
     ['Пик капитала',fmtCash(Math.round(G.maxCash))+' ₽'],
     ['Карма',(G.karma>0?'+':'')+Math.round(G.karma)],
-    ['☯ Осознанность',Math.round(G.aw)+'%'],
-    ['🧿 Чутьё',Math.round(senseVal())]
+    ['☯ Пик',Math.round(G.awPeak*100)+'%'],
+    ['👥 Душ в сети',G.net.peaks]
   ];
   $('endStats').innerHTML=stats.map(s=>`<span class="estat">${s[0]}: <b>${s[1]}</b></span>`).join('');
   const ag=$('achGrid');ag.innerHTML='';
@@ -1663,97 +1911,78 @@ function yearLen(age){
   const t=clamp(age/90,0,1);
   return (YEAR_FAST+(YEAR_SLOW-YEAR_FAST)*Math.pow(1-t,YEAR_POW))*(G&&G.diff?G.diff.year:1);
 }
-function crossTime(age){
-  const t=Math.pow(clamp(age/90,0,1),.85);
-  return lerp(CROSS_SLOW,CROSS_FAST,t)/(G&&G.diff?G.diff.spd:1);
-}
 function startRun(){
   const name=($('nameInput').value.trim()||'Странник').slice(0,18);
   store.set('irl_name',name);
   clearCards();P=[];TRAIL=[];toasts.forEach(t=>t.el.remove());toasts=[];floats.forEach(f=>f.el.remove());floats=[];
   const abil=[...selAbil],abMult={};
   abil.forEach(id=>{const a=ABILS.find(x=>x.id===id);Object.entries(a.m).forEach(([t,v])=>{abMult[t]=(abMult[t]||1)*v;});});
-  const startAw=clamp(4+(abil.includes('mind')?12:0)+(abil.includes('will')?8:0),0,100);
-  G={state:'play',name,abil,abMult,diff:DIFFS[selDiff],
+  G={state:'play',name,sex:selSex,abil,abMult,diff:DIFFS[selDiff],
     age:0,ageF:0,hp:clamp(80+(abil.includes('body')?15:0)+(selDiff==='easy'?8:0)-(selDiff==='hard'?6:0),0,100),
     mood:62,cash:abil.includes('rich')?300:0,karma:0,maxCash:abil.includes('rich')?300:0,
-    aw:startAw,
-    desired:START_LANE,wanderLane:START_LANE,wanderY:laneY(START_LANE),wanderT:.9,
-    py:laneY(START_LANE),targetY:laneY(START_LANE),
-    yearLanes:shuffle([0,1,2,3,4,5,6]),yearSpawned:0,
+    awBase:.1,awBonus:0,awPeak:.1,
+    py:laneY(START_LANE),vel:0,wv:0,steer:0,pSteer:0,pAccum:0,keyUp:false,keyDown:false,holdDir:0,
+    yearLanes:shuffle([0,1,2,3,4,5,6]),yearSpawned:0,yearN:cardsPerYear(0),
     pflags:new Set(),flags:new Set(),cnt:{},done:new Set(),cd:new Map(),effs:[],log:[],
     queue:[],unlocked:new Set(),shake:0,bgPulse:0,bgPulseC:{r:1,g:1,b:1},
-    lastDamage:'',deathT:0,cause:'',finished:false,holdDir:0,holdT:0};
-  newCtx();rebuildFlags();fullRebuild();renderChips();
-  disp={hp:G.hp,mood:G.mood,cash:G.cash,karma:0,aw:G.aw,se:senseVal()};lastPulse={...disp};
+    lastDamage:'',deathT:0,cause:'',finished:false,
+    net:{on:netOn,peers:[],peaks:0,ghostT:3}};
+  newCtx();rebuildFlags();fullRebuild();renderChips();updateNetChip();
+  disp={hp:G.hp,mood:G.mood,cash:G.cash,karma:0,aw:10,se:senseVal()};lastPulse={...disp};
   document.body.classList.add('playing');
   hideScreens();duckMusic(false);
   $('btnPause').textContent='⏸';
-  toast('👶','Ты родился. Душа на 4-м пути, твоё влияние '+Math.round(G.aw)+'%.',{},'spirit');
+  toast('👶','Ты '+(G.sex==='f'?'родилась':'родился')+'. Душа на 4-м пути, влияние 10% — веди её вверх-вниз.',{},'spirit');
   sfxGong(.25);
 }
 function pauseGame(){
   if(!G||G.state!=='play')return;
   G.state='pause';duckMusic(true);
-  $('pauseStats').innerHTML=[['❤️',Math.round(G.hp)],['😊',Math.round(G.mood)],['💰',fmtCash(Math.round(G.cash))],['☸️',Math.round(G.karma)],['☯',Math.round(G.aw)+'%'],['🎂',G.age+' '+plural(G.age,'год','года','лет')]].map(s=>`<span class="estat">${s[0]} <b>${s[1]}</b></span>`).join('');
+  $('pauseStats').innerHTML=[['❤️',Math.round(G.hp)],['😊',Math.round(G.mood)],['💰',fmtCash(Math.round(G.cash))],['☸️',Math.round(G.karma)],['☯',Math.round(aw()*100)+'%'],['🎂',G.age+' '+plural(G.age,'год','года','лет')]].map(s=>`<span class="estat">${s[0]} <b>${s[1]}</b></span>`).join('');
   showScreen('scrPause');$('btnPause').textContent='▶';
 }
 function resumeGame(){if(!G||G.state!=='pause')return;G.state='play';duckMusic(false);hideScreens();$('btnPause').textContent='⏸';}
 function toSetup(){
   clearCards();document.body.classList.remove('playing');
-  G={state:'setup',py:0,aw:0,bgPulse:0,bgPulseC:{r:1,g:1,b:1},shake:0};
-  refreshSetup();showScreen('scrSetup');duckMusic(false);
+  if(R3&&peerGroup)peerGroup.clear();
+  G={state:'setup',py:0,awBase:.1,awBonus:0,steer:0,bgPulse:0,bgPulseC:{r:1,g:1,b:1},shake:0};
+  refreshSetup();showScreen('scrSetup');duckMusic(false);updateNetChip();
 }
 function toTitle(){
   clearCards();document.body.classList.remove('playing');
-  G={state:'title',py:0,aw:0,bgPulse:0,bgPulseC:{r:1,g:1,b:1},shake:0};
-  refreshCollection();showScreen('scrTitle');duckMusic(false);
+  if(R3&&peerGroup)peerGroup.clear();
+  G={state:'title',py:0,awBase:.1,awBonus:0,steer:0,bgPulse:0,bgPulseC:{r:1,g:1,b:1},shake:0};
+  refreshCollection();showScreen('scrTitle');duckMusic(false);updateNetChip();
 }
-function setDesired(l){
-  if(!G||G.state!=='play')return;
-  l=clamp(l,0,6);
-  if(l!==G.desired){G.desired=l;sfxWhoosh();}
-}
-function move(d){if(G&&G.state==='play')setDesired(G.desired+d);}
-function laneFromPointer(cx,cy){
-  if(R3){
-    const v=new THREE.Vector3((cx/W)*2-1,1-(cy/H)*2,.5).unproject(cam);
-    const dir=v.sub(cam.position).normalize();
-    const t=(0-cam.position.z)/dir.z;
-    return clamp(Math.round(3-(cam.position.y+dir.y*t)/GAP),0,6);
-  }
-  return clamp(Math.round(3-((0.5-cy/H)*HREQ)/GAP),0,6);
-}
-/* ==== ДУША: итог = осознанность·намерение + (1−осознанность)·блуждание ==== */
+/* ==== ДУША: блуждание с нулевым средним → все дорожки достижимы ==== */
 function soulUpdate(dt){
-  const a=aw01();
-  G.wanderT-=dt;
-  if(G.wanderT<=0){
-    G.wanderT=rnd(.7,1.6);
-    G.wanderLane=clamp(G.wanderLane+pick([-1,-1,0,1,1]),0,6);
-  }
-  const wy=laneY(G.wanderLane);
-  G.wanderY+=(wy-G.wanderY)*(1-Math.exp(-dt*2.2));
-  const targetY=a*laneY(G.desired)+(1-a)*G.wanderY;
-  G.targetY=targetY;
-  const rate=lerp(2.4,6.5,a);
-  let step=(targetY-G.py)*(1-Math.exp(-dt*rate));
-  const cap=GAP*lerp(1.7,3.2,a)*dt;
-  if(Math.abs(step)>cap)step=Math.sign(step)*cap;
-  G.py=clamp(G.py+step,laneY(6)-.15,laneY(0)+.15);
+  const a=aw();
+  const keySteer=(G.keyDown?1:0)-(G.keyUp?1:0);
+  const hold=G.holdDir||0;
+  const pTarget=clamp(G.pAccum/Math.max(dt,.001)/620,-1,1);
+  G.pAccum=0;
+  G.pSteer=lerp(G.pSteer,pTarget,1-Math.exp(-dt*14));
+  G.steer=clamp(keySteer+hold+G.pSteer,-1,1);
+  /* OU-процесс со стационарным средним 0 — никакого постоянного смещения */
+  const TAU=.55,AMP=1.6;
+  G.wv=G.wv*Math.exp(-dt/TAU)+AMP*Math.sqrt(1-Math.exp(-2*dt/TAU))*gauss();
+  const responsive=lerp(1.15,4.2,a);
+  const v=G.steer*responsive+(1-a)*G.wv;
+  G.vel=v;
+  G.py=clamp(G.py-v*GAP*dt,laneY(6),laneY(0));
 }
-/* ==== ровно 7 карт за год: по одной на каждый путь, равномерно по фазе года ==== */
 function yearSpawns(){
   const phase=G.ageF-G.age;
-  const want=Math.min(CARDS_PER_YEAR,Math.floor(phase*CARDS_PER_YEAR)+1);
-  while(G.yearSpawned<want&&G.state==='play'){
+  const want=Math.min(G.yearN,Math.floor(phase*G.yearN)+1);
+  let guard=0;
+  while(G.yearSpawned<want&&G.state==='play'&&guard++<40){
     let forced=null;
     if(G.queue.length){
       const q=G.queue[0];
-      if(G.age>q.until||(q.ev.once&&G.done.has(q.ev.id))||!needOk(q.ev))G.queue.shift();
+      if(G.age>q.until||(q.ev.once&&G.done.has(q.ev.id))||!needOk(q.ev)||!sexOk(q.ev))G.queue.shift();
       else forced=q.ev;
     }
-    const ok=spawnCard(forced,false,G.yearLanes[G.yearSpawned]);
+    const ok=spawnCard(forced,false,G.yearLanes[G.yearSpawned%7]);
     if(ok&&forced)G.queue.shift();
     G.yearSpawned++;
   }
@@ -1768,43 +1997,48 @@ function initInput(){
     if(e.code==='KeyM'){toggleMute();return;}
     if(!G)return;
     if(G.state==='play'){
-      if(e.code==='ArrowUp'||e.code==='KeyW'){move(-1);e.preventDefault();}
-      else if(e.code==='ArrowDown'||e.code==='KeyS'){move(1);e.preventDefault();}
+      if(e.code==='ArrowUp'||e.code==='KeyW'){G.keyUp=true;e.preventDefault();}
+      else if(e.code==='ArrowDown'||e.code==='KeyS'){G.keyDown=true;e.preventDefault();}
       else if(e.code==='Space'||e.code==='Escape'){pauseGame();e.preventDefault();}
     }else if(G.state==='pause'){
       if(e.code==='Space'||e.code==='Escape'){resumeGame();e.preventDefault();}
-    }else if(G.state==='setup'&&e.code==='Enter'&&selAbil.length===3)startRun();
+    }else if(G.state==='setup'&&e.code==='Enter'&&selAbil.length===3&&selSex)startRun();
   });
-  let pDown=false,pY=0,pMoved=0,pSteps=0;
+  addEventListener('keyup',e=>{
+    if(!G)return;
+    if(e.code==='ArrowUp'||e.code==='KeyW')G.keyUp=false;
+    if(e.code==='ArrowDown'||e.code==='KeyS')G.keyDown=false;
+  });
+  addEventListener('blur',()=>{if(G){G.keyUp=false;G.keyDown=false;G.holdDir=0;}});
+  /* ведение мышью/пальцем без клика */
+  let lastY=null;
+  addEventListener('pointermove',e=>{
+    if(!G||G.state!=='play'){lastY=e.clientY;return;}
+    if(lastY!==null)G.pAccum+=e.clientY-lastY;
+    lastY=e.clientY;
+  },{passive:true});
+  addEventListener('pointerdown',e=>{lastY=e.clientY;},{passive:true});
+  addEventListener('pointerleave',()=>{lastY=null;});
   const stage=$('stage');
-  stage.addEventListener('pointerdown',e=>{pDown=true;pY=e.clientY;pMoved=0;pSteps=0;});
-  stage.addEventListener('pointermove',e=>{
-    if(!pDown||!G||G.state!=='play')return;
-    const dy=e.clientY-pY;pMoved+=Math.abs(dy);
-    if(Math.abs(dy)>34){move(dy>0?1:-1);pY=e.clientY;pSteps++;}
-  });
-  stage.addEventListener('pointerup',e=>{
-    if(pDown&&pSteps===0&&pMoved<12&&G&&G.state==='play')setDesired(laneFromPointer(e.clientX,e.clientY));
-    pDown=false;
-  });
-  stage.addEventListener('pointercancel',()=>{pDown=false;});
   stage.addEventListener('contextmenu',e=>e.preventDefault());
   const hold=(dir,el)=>{
-    el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);move(dir);if(G){G.holdDir=dir;G.holdT=0;}});
-    ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>{if(G)G.holdDir=0;}));
+    el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);if(G)G.holdDir=dir;sfxWhoosh();});
+    ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>{if(G&&G.holdDir===dir)G.holdDir=0;}));
     el.addEventListener('contextmenu',e=>e.preventDefault());
   };
   hold(-1,$('tUp'));hold(1,$('tDown'));
   $('btnPause').onclick=()=>{sfxClick();if(G&&G.state==='play')pauseGame();else if(G&&G.state==='pause')resumeGame();};
   $('btnSound').onclick=()=>{initAudio();if(AC&&AC.state==='suspended')AC.resume();toggleMute();sfxClick();};
+  $('btnNet').onclick=()=>{sfxClick();netOn=!netOn;if(G&&G.net)G.net.on=netOn;updateNetChip();refreshSetup();};
+  $('netSwitch').onclick=()=>{sfxClick();netOn=!netOn;if(G&&G.net)G.net.on=netOn;refreshSetup();updateNetChip();};
   $('btnPlay').onclick=()=>{sfxClick();toSetup();};
   $('btnRules0').onclick=()=>{sfxClick();showScreen('modalRules');};
   $('btnRulesP').onclick=()=>{sfxClick();showScreen('modalRules');};
   $('btnRulesClose').onclick=()=>{sfxClick();if(G&&G.state==='pause')showScreen('scrPause');else if(G&&G.state==='setup')showScreen('scrSetup');else showScreen('scrTitle');};
   $('btnBackTitle').onclick=()=>{sfxClick();toTitle();};
-  $('btnBirth').onclick=()=>{if(selAbil.length===3){sfxClick();startRun();}};
+  $('btnBirth').onclick=()=>{if(selAbil.length===3&&selSex){sfxClick();startRun();}};
   $('btnRandomAb').onclick=()=>{sfxClick();selAbil=[...ABILS].sort(()=>Math.random()-.5).slice(0,3).map(a=>a.id);refreshSetup();};
-  $('btnNameDice').onclick=()=>{sfxClick();$('nameInput').value=pick(['Саша','Женя','Валя','Алекс','Мика','Юра','Сэм','Тео','Ника','Аса','Ким','Рэй','Эль','Дан']);};
+  $('btnNameDice').onclick=()=>{sfxClick();$('nameInput').value=selSex==='f'?pick(['Ася','Мира','Юна','Ника','Ива','Аса','Эль','Валя','Женя','Лия']):pick(['Тео','Ким','Рэй','Сэм','Дан','Марк','Лео','Юра','Алекс','Мика']);};
   $('btnResume').onclick=()=>{sfxClick();resumeGame();};
   $('btnRestartP').onclick=()=>{sfxClick();toSetup();};
   $('btnAgain').onclick=()=>{sfxClick();toSetup();};
@@ -1831,11 +2065,10 @@ function loop(now){
   const sb=Math.floor(SENSE_F*5);
   if(sb!==senseBand){senseBand=sb;if(R3)flushTex();}
   bgTargets(dt);
-  let ups=travel/9;
+  let ups=travel/CROSS_TIME;
   const st=G?G.state:'title';
   if(st==='play'||st==='dying'){
     const ts=st==='dying'?.14:1,gdt=dt*ts;
-    ups=travel/crossTime(G.ageF);
     if(st==='play'){
       G.ageF+=gdt/yearLen(G.ageF);
       const na=Math.floor(G.ageF);
@@ -1843,12 +2076,14 @@ function loop(now){
         G.age=na;
         G.yearLanes=shuffle([0,1,2,3,4,5,6]);
         G.yearSpawned=0;
+        G.yearN=cardsPerYear(na);
         yearTick();
       }
       if(G.state==='play'){
         soulUpdate(gdt);
-        if(G.holdDir){G.holdT+=dt;if(G.holdT>.32){move(G.holdDir);G.holdT=0;}}
+        G.awPeak=Math.max(G.awPeak,aw());
         yearSpawns();
+        netUpdate(gdt);
       }
     }else soulUpdate(gdt*.3);
     for(let i=cards.length-1;i>=0;i--){
@@ -1856,7 +2091,7 @@ function loop(now){
       if(c.state==='collect'){c.ct+=dt*6;if(c.ct>=1)releaseCard(i);continue;}
       const prev=c.x;
       c.x-=ups*gdt;
-      if(!c.passed&&prev>playerX&&c.x<=playerX){
+      if(c.state==='fly'&&!c.passed&&prev>playerX&&c.x<=playerX){
         c.passed=true;
         if(G.state==='play'&&Math.abs(G.py-laneY(c.lane))<GAP*.45){collect(c);continue;}
         else if(c.ev.death&&G.state==='play'){G.cnt.dodgedDeath=(G.cnt.dodgedDeath||0)+1;checkAch();}
@@ -1872,7 +2107,7 @@ function loop(now){
   }else if(st==='title'||st==='setup'){
     ghostT-=dt;
     if(ghostT<=0&&cards.length<12){ghostT=1.3;spawnCard(EVENTS.length?pick(EVENTS):pick(PREVIEW),true);}
-    for(let i=cards.length-1;i>=0;i--){const c=cards[i];c.x-=ups*dt;if(c.x<killX)releaseCard(i);}
+    for(let i=cards.length-1;i>=0;i--){const c=cards[i];c.x-=ups*.4*dt;if(c.x<killX)releaseCard(i);}
   }
   for(let i=P.length-1;i>=0;i--){
     const p=P[i];p.l-=dt/p.max;
@@ -1922,8 +2157,8 @@ function init(){
   registerCore();
   buildSetup();initTimeline();initDust();
   if(!initThree())init2D();
-  computeLayout();initInput();refreshCollection();refreshCounts();
-  G={state:'title',py:0,aw:0,bgPulse:0,bgPulseC:{r:1,g:1,b:1},shake:0};
+  computeLayout();initInput();refreshCollection();refreshCounts();updateNetChip();
+  G={state:'title',py:0,awBase:.1,awBonus:0,steer:0,bgPulse:0,bgPulseC:{r:1,g:1,b:1},shake:0};
   loadEventFiles();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(R3)flushTex();});
   requestAnimationFrame(loop);
