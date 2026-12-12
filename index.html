@@ -15,13 +15,11 @@
   --amber:#ffb020; --saffron:#ff9f43; --rose:#ff4d8d; --cyan:#22d3ee; --violet:#b79cff;
   --green:#3ddc84; --red:#ff3b30; --red2:#ff5a5f; --blue:#4d7bff; --teal:#2dd4bf;
   --bone:#f2edff; --muted:#9a93b8; --gold:#ffd166;
-  --t0:#ffd9a0; --t1:#ffb020; --t2:#22d3ee; --t3:#ff4d8d; --t4:#4d7bff; --t5:#b79cff; --t6:#efe9dc;
 }
 *{margin:0;padding:0;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#8a6fd0 rgba(26,20,54,.7)}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track{background:rgba(26,20,54,.75);border-radius:8px}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--amber),var(--violet));border-radius:8px;border:2px solid rgba(26,20,54,.75)}
-::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--gold),var(--rose))}
 html,body{height:100%;overflow:hidden}
 body{background:var(--ink);color:var(--bone);font-family:Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
@@ -44,22 +42,17 @@ body.playing #pressGuide{opacity:1}
 body.playing #gauge{opacity:.97}
 #steerMeter{position:absolute;inset:0;border-radius:8px;border:1px solid var(--line2);
   background:linear-gradient(180deg,rgba(45,212,191,.10),rgba(255,255,255,.05) 50%,rgba(45,212,191,.10))}
-#steerFill{position:absolute;left:2px;right:2px;top:50%;height:0;border-radius:6px;
-  background:linear-gradient(180deg,var(--cyan),var(--teal));box-shadow:0 0 16px rgba(45,212,191,.55)}
+#steerFill{position:absolute;left:2px;right:2px;top:50%;height:0;border-radius:6px;background:linear-gradient(180deg,var(--cyan),var(--teal));box-shadow:0 0 16px rgba(45,212,191,.55)}
 #steerMeter .sm-t{position:absolute;left:-6px;right:-6px;height:1px;background:rgba(45,212,191,.55)}
 #steerMeter .sm-t.a{top:0}#steerMeter .sm-t.b{bottom:0}
 #steerMeter .sm-q{position:absolute;left:-3px;right:-3px;height:1px;background:rgba(255,255,255,.16)}
 #steerMeter .sm-mid{position:absolute;left:-8px;right:-8px;top:50%;height:1px;background:rgba(255,255,255,.55)}
-#gaugeCursor{position:absolute;left:-7px;right:-7px;height:2px;top:50%;border-radius:2px;
-  background:var(--gold);box-shadow:0 0 12px rgba(255,209,102,.85);opacity:0;transition:opacity .2s}
-.g-lbl{position:absolute;left:24px;transform:translateY(-50%);font-family:'JetBrains Mono',monospace;
-  font-size:9.5px;letter-spacing:.08em;color:rgba(45,212,191,.7);white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+#gaugeCursor{position:absolute;left:-7px;right:-7px;height:2px;top:50%;border-radius:2px;background:var(--gold);box-shadow:0 0 12px rgba(255,209,102,.85);opacity:0;transition:opacity .2s}
+.g-lbl{position:absolute;left:24px;transform:translateY(-50%);font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.08em;color:rgba(45,212,191,.7);white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.9)}
 .g-lbl.top{top:0}.g-lbl.mid{top:50%;color:rgba(255,255,255,.55)}.g-lbl.bot{top:100%}
-#pressReadout{position:absolute;left:-3px;display:flex;flex-direction:column;gap:1px;
-  font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--teal);background:var(--surface2);
-  border:1px solid rgba(45,212,191,.34);border-radius:9px;padding:4px 8px;pointer-events:auto;cursor:help;white-space:nowrap}
+#pressReadout{position:absolute;left:-3px;display:flex;flex-direction:column;gap:1px;font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--teal);background:var(--surface2);border:1px solid rgba(45,212,191,.34);border-radius:9px;padding:4px 8px;pointer-events:auto;cursor:help;white-space:nowrap}
 #prVal{font-size:11px}
-#prForce{font-size:9.5px;color:var(--gold);letter-spacing:.02em}
+#prForce{font-size:9.5px;color:var(--gold)}
 #hud{position:fixed;top:0;left:0;right:0;z-index:20;opacity:0;pointer-events:none;transition:opacity .5s}
 body.playing #hud{opacity:1;pointer-events:auto}
 .hudrow{display:flex;align-items:center;gap:9px;padding:9px 14px;background:linear-gradient(180deg,rgba(13,9,32,.93),rgba(13,9,32,.74));backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -86,7 +79,7 @@ body.playing #hud{opacity:1;pointer-events:auto}
 .hudbtns{display:flex;gap:6px;align-items:center}
 .chip{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;padding:5px 9px;border-radius:10px;white-space:nowrap;cursor:help;transition:all .15s}
 .chip:hover{transform:translateY(-1px)}
-#tierChip{color:var(--t2);border:1px solid rgba(34,211,238,.4);background:rgba(34,211,238,.1)}
+#tierChip{color:#22d3ee;border:1px solid rgba(34,211,238,.4);background:rgba(34,211,238,.1)}
 #ctlChip{color:var(--teal);border:1px solid rgba(45,212,191,.35);background:rgba(45,212,191,.09)}
 #dwellChip{color:var(--saffron);border:1px solid rgba(255,159,67,.35);background:rgba(255,159,67,.1)}
 #yearChip{color:var(--gold);border:1px solid rgba(255,209,102,.3);background:rgba(255,209,102,.08)}
@@ -95,14 +88,14 @@ body.playing #hud{opacity:1;pointer-events:auto}
 #btnNet.live{box-shadow:0 0 14px rgba(183,156,255,.4);border-color:var(--violet)}
 #btnNet.off{opacity:.45}
 .ibtn{width:38px;height:38px;border-radius:11px;background:var(--surface);border:1px solid var(--line2);font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s}
-.ibtn:hover{border-color:var(--amber);transform:translateY(-1px);box-shadow:0 4px 14px rgba(255,176,32,.25)}
+.ibtn:hover{border-color:var(--amber);transform:translateY(-1px)}
 .ibtn:active{transform:scale(.93)}
 .ibtn.off{opacity:.55;border-color:rgba(255,90,95,.4)}
 #timeline{position:relative;height:6px;background:rgba(255,255,255,.06)}
 #timeline .seg{position:absolute;top:0;bottom:0;opacity:.55}
-#tlMarker{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--bone);border:2px solid var(--amber);transform:translate(-50%,-50%);box-shadow:0 0 10px var(--amber),0 0 22px rgba(255,176,32,.6);transition:left .3s linear;z-index:2}
+#tlMarker{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--bone);border:2px solid var(--amber);transform:translate(-50%,-50%);box-shadow:0 0 10px var(--amber);transition:left .3s linear;z-index:2}
 .tlTick{position:absolute;top:-2px;bottom:-2px;width:1px;background:rgba(255,255,255,.35)}
-#tip{position:fixed;z-index:60;max-width:330px;padding:11px 14px;border-radius:13px;background:linear-gradient(160deg,rgba(30,22,64,.98),rgba(12,9,30,.98));border:1px solid var(--amber);box-shadow:0 16px 44px rgba(0,0,0,.65),0 0 22px rgba(255,176,32,.16);pointer-events:none;opacity:0;transform:translateY(-6px);transition:opacity .16s,transform .16s}
+#tip{position:fixed;z-index:60;max-width:330px;padding:11px 14px;border-radius:13px;background:linear-gradient(160deg,rgba(30,22,64,.98),rgba(12,9,30,.98));border:1px solid var(--amber);box-shadow:0 16px 44px rgba(0,0,0,.65);pointer-events:none;opacity:0;transform:translateY(-6px);transition:opacity .16s,transform .16s}
 #tip.on{opacity:1;transform:translateY(0)}
 #tip .tth{font-family:Unbounded;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--amber);margin-bottom:5px}
 #tip .ttb{font-size:12.5px;line-height:1.5;color:#e4ddf6}
@@ -111,30 +104,26 @@ body.playing #hud{opacity:1;pointer-events:auto}
 .toast{width:100%;display:flex;gap:12px;align-items:center;padding:10px 16px;border-radius:15px;background:var(--surface2);border:1px solid var(--line2);backdrop-filter:blur(10px);box-shadow:0 10px 34px rgba(0,0,0,.5);animation:tin .35s cubic-bezier(.2,1.4,.4,1);transition:opacity .4s,transform .4s}
 @keyframes tin{from{opacity:0;transform:translateY(-16px) scale(.92)}}
 .toast.out{opacity:0;transform:translateY(-10px) scale(.95)}
-.toast .ti{font-size:26px;filter:drop-shadow(0 0 8px rgba(255,255,255,.3))}
+.toast .ti{font-size:26px}
 .toast .tt{font-weight:800;font-size:14.5px;line-height:1.25}
 .toast .td{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;margin-top:3px;display:flex;gap:9px;flex-wrap:wrap}
 .toast.good{border-color:rgba(61,220,132,.45)}
-.toast.bad{border-color:rgba(255,59,48,.5);box-shadow:0 10px 34px rgba(0,0,0,.5),0 0 18px rgba(255,59,48,.15)}
+.toast.bad{border-color:rgba(255,59,48,.5)}
 .toast.spirit{border-color:rgba(183,156,255,.5)}
-.toast.net{border-color:var(--violet);box-shadow:0 0 22px rgba(183,156,255,.28)}
-.toast.tier{border-color:var(--gold);background:linear-gradient(120deg,rgba(52,36,10,.95),rgba(24,18,52,.95));box-shadow:0 0 30px rgba(255,209,102,.4)}
-.toast.tier .tt{color:var(--gold)}
-.toast.ach{border-color:var(--amber);background:linear-gradient(120deg,rgba(60,40,10,.94),rgba(24,18,52,.94));box-shadow:0 0 26px rgba(255,176,32,.35)}
-.toast.ach .tt{color:var(--gold)}
+.toast.net{border-color:var(--violet)}
+.toast.tier,.toast.ach{border-color:var(--gold);background:linear-gradient(120deg,rgba(52,36,10,.95),rgba(24,18,52,.95))}
+.toast.tier .tt,.toast.ach .tt{color:var(--gold)}
 .up{color:var(--green)} .dn{color:var(--red2)}
 #fxlayer{position:fixed;inset:0;z-index:25;pointer-events:none;overflow:hidden}
 .floatn{position:absolute;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;text-shadow:0 2px 8px rgba(0,0,0,.8);white-space:nowrap}
-/* ---- нижний док: лестница уровней + состояния ---- */
 #bottomDock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .5s}
 body.playing #bottomDock{opacity:1;pointer-events:auto}
 #ladder{display:flex;align-items:stretch;gap:5px;padding:6px 12px;background:linear-gradient(0deg,rgba(13,9,32,.9),rgba(13,9,32,.55));backdrop-filter:blur(10px);border-top:1px solid var(--line2)}
 #ladder .lbl{font-family:Unbounded;font-size:9px;font-weight:700;letter-spacing:.16em;color:var(--muted);align-self:center;white-space:nowrap;padding-right:4px}
-.tier{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:10px;
-  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);overflow:hidden;transition:all .2s;cursor:help}
+.tier{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);overflow:hidden;transition:all .2s;cursor:help}
 .tier:hover{transform:translateY(-2px);border-color:var(--amber)}
 .tier .tfill{position:absolute;left:0;top:0;bottom:0;width:0;opacity:.2;transition:width .5s}
-.tier .tnum{position:relative;font-family:Unbounded;font-weight:900;font-size:12px;letter-spacing:.02em;opacity:.6}
+.tier .tnum{position:relative;font-family:Unbounded;font-weight:900;font-size:12px;opacity:.6}
 .tier .tname{position:relative;font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.65}
 .tier .tprog{position:relative;margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;opacity:.7;white-space:nowrap}
 .tier.done{border-color:rgba(61,220,132,.3)}
@@ -148,9 +137,8 @@ body.playing #bottomDock{opacity:1;pointer-events:auto}
 #fxbar .lbl{font-family:Unbounded;font-size:9.5px;font-weight:700;letter-spacing:.18em;color:var(--muted);white-space:nowrap}
 #fxchips{display:flex;gap:8px;overflow-x:auto;padding:3px 2px;flex:1;align-items:center}
 #fxempty{font-size:12.5px;color:var(--muted);font-style:italic;white-space:nowrap}
-.fchip{display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:11px;background:var(--surface);border:1px solid var(--line2);white-space:nowrap;animation:chipin .4s cubic-bezier(.2,1.5,.4,1);cursor:help;transition:all .15s}
+.fchip{display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:11px;background:var(--surface);border:1px solid var(--line2);white-space:nowrap;cursor:help;transition:all .15s}
 .fchip:hover{transform:translateY(-2px);border-color:var(--amber)}
-@keyframes chipin{from{transform:scale(.5);opacity:0}}
 .fchip .ci{font-size:15px}.fchip .cn{font-size:12px;font-weight:800}
 .fchip .cd{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted);font-weight:700}
 .fchip.good{border-color:rgba(61,220,132,.4)} .fchip.good .cn{color:#a8f0c8}
@@ -170,27 +158,26 @@ body.playing #hintchip{opacity:.9}
 .screen{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:22px 16px;overflow-y:auto;background:radial-gradient(ellipse at 50% 30%,rgba(20,12,48,.55),rgba(6,4,18,.84));backdrop-filter:blur(7px);animation:scrin .45s}
 @keyframes scrin{from{opacity:0}}
 .screen.hidden{display:none}
-.panel{width:100%;max-width:1100px;margin:auto;background:linear-gradient(165deg,rgba(28,20,60,.9),rgba(12,9,30,.95));border:1px solid var(--line);border-radius:24px;padding:clamp(20px,4vw,42px);box-shadow:0 30px 90px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.07)}
+.panel{width:100%;max-width:1100px;margin:auto;background:linear-gradient(165deg,rgba(28,20,60,.9),rgba(12,9,30,.95));border:1px solid var(--line);border-radius:24px;padding:clamp(20px,4vw,42px);box-shadow:0 30px 90px rgba(0,0,0,.6)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 24px;border-radius:14px;font-weight:800;font-size:15px;border:1px solid var(--line2);background:var(--surface);transition:all .16s}
-.btn:hover{transform:translateY(-2px);border-color:var(--amber);box-shadow:0 8px 26px rgba(255,176,32,.22)}
+.btn:hover{transform:translateY(-2px);border-color:var(--amber)}
 .btn:active{transform:scale(.96)}
 .btn.sm{padding:9px 15px;font-size:13px}
 .btn.primary{background:linear-gradient(105deg,var(--amber),var(--saffron) 55%,var(--rose));color:#241300;border:none;box-shadow:0 8px 30px rgba(255,159,67,.35);font-size:16px}
-.btn.primary:hover{box-shadow:0 12px 40px rgba(255,159,67,.55);filter:brightness(1.07)}
 .btn.primary:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;filter:grayscale(.4)}
 .btn.ghost{background:transparent}
 #scrTitle .panel{text-align:center;max-width:940px;position:relative;overflow:hidden}
 .bigwheel{position:absolute;top:-120px;left:50%;transform:translateX(-50%);font-size:380px;color:var(--violet);opacity:.08;animation:spin 90s linear infinite;pointer-events:none;line-height:1}
-.gametitle{font-family:Unbounded;font-weight:900;font-size:clamp(72px,15vw,148px);letter-spacing:.05em;line-height:1;background:linear-gradient(100deg,var(--amber) 5%,var(--rose) 42%,var(--violet) 72%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(255,77,141,.3));position:relative}
-.subtitle{font-size:clamp(15px,2.4vw,19px);font-weight:700;color:var(--bone);margin:14px 0 4px;position:relative}
+.gametitle{font-family:Unbounded;font-weight:900;font-size:clamp(72px,15vw,148px);letter-spacing:.05em;line-height:1;background:linear-gradient(100deg,var(--amber) 5%,var(--rose) 42%,var(--violet) 72%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;position:relative}
+.subtitle{font-size:clamp(15px,2.4vw,19px);font-weight:700;margin:14px 0 4px;position:relative}
 .subnote{font-size:13.5px;color:var(--muted);max-width:660px;margin:0 auto;line-height:1.6;position:relative}
-.tchips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px 0;position:relative}
-.tchip{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:700;padding:7px 14px;border-radius:11px;border:1px solid var(--line2);background:rgba(183,156,255,.07);color:#d9ccff}
-.tchip b{color:var(--amber)}
-#titleLadder{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 18px;position:relative}
+#titleLadder{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:16px 0 8px;position:relative}
 .tl-t{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:11px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);font-size:11.5px;font-weight:800}
 .tl-t b{font-family:Unbounded;font-size:11px}
 .tl-t span{color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700}
+.tchips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0;position:relative}
+.tchip{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:700;padding:7px 14px;border-radius:11px;border:1px solid var(--line2);background:rgba(183,156,255,.07);color:#d9ccff}
+.tchip b{color:var(--amber)}
 .titlerow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px;position:relative}
 .musicnote{margin-top:18px;font-size:12px;color:var(--muted);position:relative}
 .musicnote b{color:var(--teal)}
@@ -205,13 +192,13 @@ body.playing #hintchip{opacity:.9}
 .sexcard .si{font-size:26px}
 .sexcard .sn{font-weight:800;font-size:14.5px}
 .sexcard .sd{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35}
-.sexcard.sel{border-color:var(--rose);background:linear-gradient(140deg,rgba(70,20,45,.5),rgba(24,18,52,.85));box-shadow:0 0 20px rgba(255,77,141,.22)}
-.sexcard[data-sex="m"].sel{border-color:var(--blue);background:linear-gradient(140deg,rgba(18,32,72,.55),rgba(24,18,52,.85));box-shadow:0 0 20px rgba(77,123,255,.22)}
+.sexcard.sel{border-color:var(--rose);background:linear-gradient(140deg,rgba(70,20,45,.5),rgba(24,18,52,.85))}
+.sexcard[data-sex="m"].sel{border-color:var(--blue);background:linear-gradient(140deg,rgba(18,32,72,.55),rgba(24,18,52,.85))}
 #tempRow{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
 @media(max-width:820px){#tempRow{grid-template-columns:repeat(2,1fr)}}
 .tempcard{padding:11px 12px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line2);text-align:left;transition:all .16s}
 .tempcard:hover{transform:translateY(-2px);border-color:var(--violet)}
-.tempcard.sel{border-color:var(--saffron);background:linear-gradient(150deg,rgba(70,40,12,.5),rgba(24,18,52,.85));box-shadow:0 0 18px rgba(255,159,67,.22)}
+.tempcard.sel{border-color:var(--saffron);background:linear-gradient(150deg,rgba(70,40,12,.5),rgba(24,18,52,.85))}
 .tempcard .ti{font-size:20px}
 .tempcard .tn{font-weight:800;font-size:13.5px;margin-top:4px}
 .tempcard .td{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.4}
@@ -220,10 +207,8 @@ body.playing #hintchip{opacity:.9}
 @media(max-width:820px){#abGrid{grid-template-columns:repeat(2,1fr)}}
 .abcard{position:relative;text-align:left;padding:13px 12px;border-radius:16px;background:var(--surface);border:1.5px solid var(--line2);transition:all .16s;min-height:120px}
 .abcard:hover{transform:translateY(-3px);border-color:var(--violet)}
-.abcard.sel{border-color:var(--amber);background:linear-gradient(150deg,rgba(70,46,12,.55),rgba(24,18,52,.85));box-shadow:0 0 22px rgba(255,176,32,.25)}
+.abcard.sel{border-color:var(--amber);background:linear-gradient(150deg,rgba(70,46,12,.55),rgba(24,18,52,.85))}
 .abcard .ai{font-size:24px;display:block;margin-bottom:6px}
-.abcard.sel .ai{animation:pop .35s}
-@keyframes pop{40%{transform:scale(1.3) rotate(-8deg)}}
 .abcard .an{font-weight:800;font-size:14px}
 .abcard .ad{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.45}
 .abcard .am{font-size:10.5px;font-family:'JetBrains Mono',monospace;margin-top:6px;line-height:1.5;color:var(--teal)}
@@ -237,8 +222,7 @@ body.playing #hintchip{opacity:.9}
 #wsInput{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500}
 #diffRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .diffcard{padding:10px 11px;border-radius:13px;background:var(--surface);border:1.5px solid var(--line2);text-align:left;transition:all .15s}
-.diffcard:hover{border-color:var(--violet)}
-.diffcard.sel{border-color:var(--cyan);background:rgba(34,211,238,.09);box-shadow:0 0 16px rgba(34,211,238,.18)}
+.diffcard.sel{border-color:var(--cyan);background:rgba(34,211,238,.09)}
 .diffcard .dn2{font-weight:800;font-size:13px}
 .diffcard.sel .dn2{color:var(--cyan)}
 .diffcard .dd{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.4}
@@ -269,7 +253,7 @@ body.playing #hintchip{opacity:.9}
 #pauseNet{text-align:left;margin-bottom:14px}
 #scrEnd .panel{max-width:1120px}
 .endhead{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
-.endhead .ei{font-size:44px;filter:drop-shadow(0 0 16px rgba(183,156,255,.5))}
+.endhead .ei{font-size:44px}
 .endhead h2{font-family:Unbounded;font-weight:900;font-size:clamp(22px,4vw,34px);line-height:1.1}
 #endCause{color:var(--muted);font-size:14px;margin-top:5px;font-weight:600}
 #endStats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
@@ -281,13 +265,11 @@ body.playing #hintchip{opacity:.9}
 .secttl span{color:var(--gold);font-family:'JetBrains Mono',monospace;letter-spacing:0}
 #achGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:420px;overflow-y:auto;padding:2px}
 @media(max-width:520px){#achGrid{grid-template-columns:repeat(3,1fr)}}
-.ach{padding:10px 8px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);text-align:center;opacity:.38;transition:all .2s}
+.ach{padding:10px 8px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);text-align:center;opacity:.38}
 .ach .aci{font-size:22px;display:block}
 .ach .acn{font-size:10px;font-weight:800;margin-top:5px;line-height:1.25}
-.ach.got{opacity:1;border-color:var(--amber);background:linear-gradient(150deg,rgba(70,46,12,.5),rgba(24,18,52,.8));box-shadow:0 0 14px rgba(255,176,32,.2)}
+.ach.got{opacity:1;border-color:var(--amber);background:linear-gradient(150deg,rgba(70,46,12,.5),rgba(24,18,52,.8))}
 .ach.got .acn{color:var(--gold)}
-.ach.new{animation:achpop .6s cubic-bezier(.2,1.5,.4,1)}
-@keyframes achpop{0%{transform:scale(.4)}60%{transform:scale(1.12)}}
 #bioPanel{max-height:420px;overflow-y:auto;padding:16px 18px;border-radius:16px;background:rgba(10,7,26,.6);border:1px solid var(--line2);border-left:3px solid var(--amber);font-size:14.5px;line-height:1.75}
 #bioPanel h4{font-family:Unbounded;font-size:11.5px;font-weight:700;color:var(--amber);letter-spacing:.1em;margin:16px 0 6px}
 #bioPanel h4:first-child{margin-top:0}
@@ -311,32 +293,14 @@ body.playing #hintchip{opacity:.9}
 .keys{font-family:'JetBrains Mono',monospace;font-size:11.5px;background:rgba(255,255,255,.08);padding:2px 7px;border-radius:6px;border:1px solid rgba(255,255,255,.15)}
 #glfail{display:none;margin-top:16px;padding:12px 16px;border-radius:12px;border:1px solid rgba(255,59,48,.5);background:rgba(255,59,48,.1);font-size:13px;color:#ffb3b0;position:relative}
 @media(max-width:820px){
-  .pill{min-width:0;padding:4px 7px}
-  .pbar{display:none}
-  .logotxt{font-size:16px}
-  #stageLabel{font-size:10px}
-  .stats{gap:4px;flex-wrap:wrap}
-  .pv{font-size:12.5px}
-  #speedChip,#dwellChip{display:none}
-  .hudrow{gap:7px;padding:8px 10px;flex-wrap:wrap}
-  #toasts{top:112px}
-  #gauge{left:7px;width:12px}
-  .g-lbl{display:none}
-  #prForce{display:none}
-  .pg-lbl{display:none}
-  #tip{max-width:min(300px,88vw)}
-  .tier .tname{display:none}
-  .tier{padding:5px 6px;gap:4px}
-  #ladder .lbl{display:none}
-  #touchpad{bottom:104px}
+  .pill{min-width:0;padding:4px 7px}.pbar{display:none}.logotxt{font-size:16px}#stageLabel{font-size:10px}
+  .stats{gap:4px;flex-wrap:wrap}.pv{font-size:12.5px}#speedChip,#dwellChip{display:none}
+  .hudrow{gap:7px;padding:8px 10px;flex-wrap:wrap}#toasts{top:112px}
+  #gauge{left:7px;width:12px}.g-lbl{display:none}#prForce{display:none}.pg-lbl{display:none}
+  #tip{max-width:min(300px,88vw)}.tier .tname{display:none}.tier{padding:5px 6px;gap:4px}
+  #ladder .lbl{display:none}#touchpad{bottom:104px}
 }
-@media(max-height:640px){
-  #prForce{display:none}
-  #ladder{padding:4px 10px}
-  .tier{padding:3px 7px}
-  #fxbar{padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
-  #touchpad,#hintchip{bottom:92px}
-}
+@media(max-height:640px){#prForce{display:none}#ladder{padding:4px 10px}.tier{padding:3px 7px}#fxbar{padding:6px 12px calc(6px + env(safe-area-inset-bottom))}#touchpad,#hintchip{bottom:92px}}
 @media(prefers-reduced-motion:reduce){.wheel,.bigwheel{animation:none}}
 </style>
 </head>
@@ -357,14 +321,10 @@ body.playing #hintchip{opacity:.9}
   <div id="steerMeter">
     <div class="sm-t a"></div><div class="sm-t b"></div>
     <div class="sm-q" style="top:25%"></div><div class="sm-q" style="top:75%"></div>
-    <div class="sm-mid"></div>
-    <div id="steerFill"></div>
-    <div id="gaugeCursor"></div>
+    <div class="sm-mid"></div><div id="steerFill"></div><div id="gaugeCursor"></div>
   </div>
-  <div class="g-lbl top">▲ 100%</div>
-  <div class="g-lbl mid">0</div>
-  <div class="g-lbl bot">▼ 100%</div>
-  <div id="pressReadout" data-tip="🎮 Давление и сила|Верхняя строка — насколько сильно ты давишь (мышь относительно середины поля). Нижняя — сила давления: растёт с осознанностью и физическими тренировками. Шкала по высоте равна всему ходу мыши.">
+  <div class="g-lbl top">▲ 100%</div><div class="g-lbl mid">0</div><div class="g-lbl bot">▼ 100%</div>
+  <div id="pressReadout" data-tip="🎮 Давление и сила|Верхняя строка — сила нажатия. Нижняя — сила давления: растёт с осознанностью и тренировками.">
     <span id="prVal">· 0%</span><span id="prForce">сила ×0.15</span>
   </div>
 </div>
@@ -373,33 +333,27 @@ body.playing #hintchip{opacity:.9}
 
 <header id="hud">
   <div class="hudrow">
-    <div class="logo" data-tip="IRL · жизнь|Семь путей несут события. Давление мыши ведёт душу; удерживай касание карты, чтобы прожить событие.Higher-уровни открываются только через пройденные низшие.">
+    <div class="logo" data-tip="IRL · жизнь|Семь путей несут события. Давление мыши ведёт душу; удерживай касание карты, чтобы прожить событие. Высшие уровни открываются только через низшие.">
       <span class="wheel">☸</span>
       <div><div class="logotxt">IRL</div><div id="stageLabel">Младенчество · 0 лет</div></div>
     </div>
     <div class="stats">
-      <div class="pill" id="pHp" data-tip="❤️ Здоровье|Тело. От него зависит скорость души и то, как быстро осознанность убывает после 40. Тренировки и ЗОЖ поднимают, болезни и возраст снижают.">
-        <span class="pic">❤️</span><div><div class="pv" id="vHp">80</div><div class="pbar"><i id="bHp" style="width:80%"></i></div></div></div>
-      <div class="pill" id="pMood" data-tip="😊 Настроение|Чем ниже — тем сильнее размываются карты: смысл событий труднее разглядеть.">
-        <span class="pic">😊</span><div><div class="pv" id="vMood">62</div><div class="pbar"><i id="bMood" style="width:62%"></i></div></div></div>
-      <div class="pill" id="pCash" data-tip="💰 Деньги|Тысячи рублей. Если на покупку не хватает — вместо неё приходят долги, рассрочки или бесплатные радости.">
-        <span class="pic">💰</span><div><div class="pv" id="vCash">0к</div></div></div>
-      <div class="pill" id="pKarma" data-tip="☸️ Карма|След поступков. Меняет то, какие события тянутся к тебе, и тон итога жизни.">
-        <span class="pic">☸️</span><div><div class="pv" id="vKarma">0</div><div class="pbar"><i id="bKarma" style="width:50%"></i></div></div></div>
-      <div class="pill" id="pAw" data-tip="☯ Осознанность|1% при рождении → 100% к 40 годам. Чем она ниже, тем сильнее случайное блуждание и тем слабее твоё давление. После 40 убывает тем быстрее, чем хуже здоровье.">
-        <span class="pic">☯</span><div><div class="pv" id="vAw">1%</div><div class="pbar"><i id="bAw" style="width:1%"></i></div></div></div>
-      <div class="pill" id="pSe" data-tip="🧿 Чутьё|Проявляет цвета категорий на картах. Растёт с возрастом и осознанностью.">
-        <span class="pic">🧿</span><div><div class="pv" id="vSe">6</div><div class="pbar"><i id="bSe" style="width:6%"></i></div></div></div>
+      <div class="pill" id="pHp" data-tip="❤️ Здоровье|Тело. Скорость души и спад осознанности после 40. Мир жесток: здоровье чаще падает, чем растёт."><span class="pic">❤️</span><div><div class="pv" id="vHp">80</div><div class="pbar"><i id="bHp" style="width:80%"></i></div></div></div>
+      <div class="pill" id="pMood" data-tip="😊 Настроение|Чем ниже — тем сильнее размываются карты. Жизнь скупа на радость: минусы настроения сильнее плюсов."><span class="pic">😊</span><div><div class="pv" id="vMood">62</div><div class="pbar"><i id="bMood" style="width:62%"></i></div></div></div>
+      <div class="pill" id="pCash" data-tip="💰 Деньги|Тысячи рублей. Банк даёт в долг только до предела, зависящего от работы, здоровья, партнёра, осознанности и кармы."><span class="pic">💰</span><div><div class="pv" id="vCash">0к</div></div></div>
+      <div class="pill" id="pKarma" data-tip="☸️ Карма|След поступков. Влияет на события и на кредитный предел."><span class="pic">☸️</span><div><div class="pv" id="vKarma">0</div><div class="pbar"><i id="bKarma" style="width:50%"></i></div></div></div>
+      <div class="pill" id="pAw" data-tip="☯ Осознанность|1% при рождении → 100% к 40. После 40 убывает тем быстрее, чем хуже здоровье. Также повышает кредитный предел."><span class="pic">☯</span><div><div class="pv" id="vAw">1%</div><div class="pbar"><i id="bAw" style="width:1%"></i></div></div></div>
+      <div class="pill" id="pSe" data-tip="🧿 Чутьё|Проявляет цвета категорий на картах."><span class="pic">🧿</span><div><div class="pv" id="vSe">6</div><div class="pbar"><i id="bSe" style="width:6%"></i></div></div></div>
     </div>
     <div class="hudbtns">
-      <span class="chip" id="tierChip" data-tip="🎓 Уровень карт|Высшие уровни открываются только после прохождения низших. Лестница внизу показывает прогресс.">🎓 I</span>
-      <span class="chip" id="dwellChip" data-tip="⏱ Касание|Сколько нужно удерживать душу на карте, чтобы прожить событие. Зависит от темперамента и осознанности.">⏱ 1.0с</span>
-      <span class="chip" id="yearChip" data-tip="🎴 Карты года|Сколько карт уже пришло в этом году из общего числа. В первый год — 33, к концу жизни — 3.">🎴 0/33</span>
-      <span class="chip" id="ctlChip" data-tip="🎮 Управление|Давление = отклонение мыши от середины поля ÷ четверть экрана. Сила растёт с осознанностью и тренировками.">🎮 1%</span>
-      <span class="chip" id="speedChip" data-tip="⚡ Время|Во сколько раз год короче первого. Карты всегда летят с одной скоростью — ускоряется само время.">⚡ ×1.0</span>
-      <button class="chip" id="btnNet" data-tip="👥 Сеть душ|Реальные души из других вкладок и окон видны фоном на своих дорожках.">👥 0</button>
-      <button class="ibtn" id="btnPause" data-tip="⏸ Пауза|Остановить жизнь, чтобы спокойно прочитать подсказки. Клавиша Space.">⏸</button>
-      <button class="ibtn" id="btnSound" data-tip="🔊 Звук|Храмовые чаши, ом, ветер и отклик событий. Клавиша M.">🔊</button>
+      <span class="chip" id="tierChip" data-tip="🎓 Уровень карт|Высшие уровни открываются после низших. Лестница внизу показывает прогресс.">🎓 I</span>
+      <span class="chip" id="dwellChip" data-tip="⏱ Касание|Сколько удерживать душу на карте.">⏱ 1.0с</span>
+      <span class="chip" id="yearChip" data-tip="🎴 Карты года|В первый год — 33, к концу — 3.">🎴 0/33</span>
+      <span class="chip" id="ctlChip" data-tip="🎮 Управление|Давление = отклонение мыши от середины поля.">🎮 1%</span>
+      <span class="chip" id="speedChip" data-tip="⚡ Время|Во сколько раз год короче первого.">⚡ ×1.0</span>
+      <button class="chip" id="btnNet" data-tip="👥 Сеть душ|Души из других вкладок видны фоном.">👥 0</button>
+      <button class="ibtn" id="btnPause" data-tip="⏸ Пауза|Остановить жизнь и прочитать подсказки. Space.">⏸</button>
+      <button class="ibtn" id="btnSound" data-tip="🔊 Звук|Чаши, ом, ветер. Клавиша M.">🔊</button>
     </div>
   </div>
   <div id="timeline"><div id="tlMarker" style="left:0%"></div></div>
@@ -420,14 +374,14 @@ body.playing #hintchip{opacity:.9}
   <button class="tbtn" id="tUp" aria-label="Давить вверх">▲</button>
   <button class="tbtn" id="tDown" aria-label="Давить вниз">▼</button>
 </div>
-<div id="hintchip">Держи мышь выше или ниже середины поля. Четверть экрана = максимум. Уровни открываются по порядку.</div>
+<div id="hintchip">Держи мышь выше или ниже середины поля. Работа даёт доход; банк кредитует только до предела.</div>
 
 <div class="screen" id="scrTitle">
   <div class="panel">
     <div class="bigwheel">☸</div>
     <div class="gametitle">IRL</div>
     <div class="subtitle">Тяжесть выбора на жизненном пути</div>
-    <p class="subnote">Жизнь — <b>лестница уровней</b>. Карты высшего уровня не приходят, пока не прожиты низшие: сначала первые шаги, потом детство, школа — и только затем институт, ремесло, мастерство и мудрость. Мышь — руль давления: <b>отклони от середины поля</b>, четверть экрана — максимум. Чтобы прожить событие, <b>удержи касание карты около секунды</b>.</p>
+    <p class="subnote">Жизнь — <b>лестница уровней</b>: высшие карты не приходят, пока не прожиты низшие. Мир суров: настроение и здоровье чаще падают, чем растут, а деньги утекают. <b>Работа даёт доход</b>, <b>банк кредитует лишь до предела</b> — он зависит от дела, тела, близких, осознанности и кармы. Мышь — руль давления; чтобы прожить событие, <b>удержи касание карты около секунды</b>.</p>
     <div id="titleLadder"></div>
     <div class="tchips">
       <span class="tchip"><b>7</b> путей · <b>7</b> уровней</span>
@@ -440,8 +394,8 @@ body.playing #hintchip{opacity:.9}
       <button class="btn ghost" id="btnRules0">Как играть</button>
     </div>
     <div id="collectionBadge"></div>
-    <div class="musicnote">🎧 играет буддийская медитация: <b>храмовые чаши, ом и ветер</b> · звук включён, кнопка 🔊 сверху</div>
-    <div id="glfail">⚠️ WebGL недоступен — включён запасной 2D-режим, игра полностью работает.</div>
+    <div class="musicnote">🎧 буддийская медитация: <b>чаши, ом, ветер</b></div>
+    <div id="glfail">⚠️ WebGL недоступен — включён запасной 2D-режим.</div>
   </div>
 </div>
 
@@ -473,7 +427,7 @@ body.playing #hintchip{opacity:.9}
         <div id="diffRow"></div>
         <div class="netbox">
           <div class="nethead"><span class="nt">СЕТЬ ДУШ</span><button class="switch on" id="netSwitch" aria-label="Сетевой режим"><i></i></button></div>
-          <div class="netdesc">Реальный сетевой режим: души из <b>других вкладок и окон</b> этого браузера соединяются напрямую и идут фоном на своих дорожках. Можно подключить и свой WebSocket-сервер.</div>
+          <div class="netdesc">Души из <b>других вкладок и окон</b> соединяются напрямую. Можно подключить свой WebSocket.</div>
           <div class="netgrid">
             <input id="roomInput" maxlength="20" placeholder="комната: samsara">
             <button class="btn sm" id="btnOpenPeer">Открыть вторую душу ↗</button>
@@ -498,10 +452,9 @@ body.playing #hintchip{opacity:.9}
     <div id="pauseStats"></div>
     <div class="netbox" id="pauseNet">
       <div class="nethead"><span class="nt">СЕТЬ ДУШ</span><button class="switch on" id="netSwitch2" aria-label="Сетевой режим"><i></i></button></div>
-      <div class="netdesc">Открой вторую вкладку — и вы увидите души друг друга на фоне своих путей.</div>
+      <div class="netdesc">Открой вторую вкладку — увидите души друг друга.</div>
       <button class="btn sm" id="btnOpenPeer2" style="width:100%">Открыть вторую душу ↗</button>
-      <div id="netStatus2"></div>
-      <div id="netPeers2"></div>
+      <div id="netStatus2"></div><div id="netPeers2"></div>
     </div>
     <div class="pcol">
       <button class="btn primary" id="btnResume">Продолжить жизнь</button>
@@ -515,21 +468,12 @@ body.playing #hintchip{opacity:.9}
   <div class="panel">
     <div class="endhead">
       <span class="ei" id="endIcon">🪷</span>
-      <div style="flex:1;min-width:200px">
-        <h2 id="endTitle">Жизнь завершена</h2>
-        <div id="endCause"></div>
-      </div>
+      <div style="flex:1;min-width:200px"><h2 id="endTitle">Жизнь завершена</h2><div id="endCause"></div></div>
     </div>
     <div id="endStats"></div>
     <div class="endgrid">
-      <div>
-        <div class="secttl">ДОСТИЖЕНИЯ <span id="achCount"></span></div>
-        <div id="achGrid"></div>
-      </div>
-      <div>
-        <div class="secttl">БИОГРАФИЯ</div>
-        <div id="bioPanel"></div>
-      </div>
+      <div><div class="secttl">ДОСТИЖЕНИЯ <span id="achCount"></span></div><div id="achGrid"></div></div>
+      <div><div class="secttl">БИОГРАФИЯ</div><div id="bioPanel"></div></div>
     </div>
     <div class="endfoot">
       <button class="btn primary" id="btnAgain">Прожить ещё раз ☸</button>
@@ -542,19 +486,17 @@ body.playing #hintchip{opacity:.9}
 <div class="screen hidden" id="modalRules">
   <div class="panel">
     <h2>Как играть в IRL</h2>
-    <div class="rule"><span class="ri">🪜</span><div><b>Лестница уровней — главное правило.</b> У каждой карты есть уровень I–VII. <b>Карты высшего уровня приходят только после того, как прожиты карты низшего.</b> Например: институт (IV) не появится, пока не прожито 7 школьных карт (III); аспирантура и мастерство (VI) — пока не прожито 8 карт ремесла (V). Прогресс виден на лестнице внизу.
-      <div id="rulesLadder"></div></div></div>
-    <div class="rule"><span class="ri">👶</span><div>Жизнь начинается <b>с 0 лет</b> и осознанностью <b>1%</b>. За первый год приходит <b>33 карты</b>, каждый год их всё меньше — до <b>3</b>. Год длится долго в детстве и всё короче к старости; скорость карт постоянна.</div></div>
-    <div class="rule"><span class="ri">🖱</span><div><b>Мышь — руль давления.</b> Отклони курсор от <b>середины игрового поля</b>: выше — давишь вверх, ниже — вниз. <b>Максимум при отклонении на четверть экрана.</b> Шкала слева по высоте равна всему этому ходу.
-      <span class="formula">давление = clamp( (мышь − середина) ÷ (экран ÷ 4), −1…+1 )
-сила = (0.145 → 1.06 по осознанности) × тренировки × темперамент
-скорость = давление × сила × здоровье + блуждание(осознанность)</span></div></div>
-    <div class="rule"><span class="ri">🌀</span><div>Чем ниже осознанность — тем сильнее случайное блуждание и слабее давление. Блуждание имеет нулевое среднее: все дорожки достижимы, просто держи давление дольше. <b>Тренировки</b> усиливают давление до ×1.95.</div></div>
-    <div class="rule"><span class="ri">⏱</span><div><b>Касание.</b> Удерживай душу на карте около секунды — кольцо заполняется, карта замедляется и тянется к тебе. Оторвался — прогресс тает. Холерик 0.65 с, сангвиник 0.8 с, флегматик 1.2 с, меланхолик 1.45 с.</div></div>
-    <div class="rule"><span class="ri">🌫</span><div><b>Состояния меняют колоду.</b> Нет денег — покупки подменяются долгами и бесплатными радостями. Пало настроение — карты размываются. Слабое здоровье — больше опасных карт. Наведи на плашку внизу — объясню.</div></div>
-    <div class="rule"><span class="ri">👥</span><div><b>Сетевой режим.</b> Открой игру во второй вкладке — души соединятся напрямую и пойдут фоном на своих дорожках. Работает без сервера; можно указать свой WebSocket.</div></div>
-    <div class="rule"><span class="ri">💀</span><div>Карты с красной пульсацией и пометкой «может убить» убивают. Просто не касайся их. Дожить до 96 — победа.</div></div>
-    <div class="rule"><span class="ri">🔔</span><div><span class="keys">Space</span> — пауза · <span class="keys">M</span> — звук · <span class="keys">↑/↓</span> <span class="keys">W/S</span> — полное давление.</div></div>
+    <div class="rule"><span class="ri">🪜</span><div><b>Лестница уровней.</b> У карты уровень I–VII. Высшие приходят только после низших.<div id="rulesLadder"></div></div></div>
+    <div class="rule"><span class="ri">⚖️</span><div><b>Мир жёсткий.</b> Штрафы к настроению и здоровью сильнее бонусов. Радость — редка и ценна. Береги тело и дух.</div></div>
+    <div class="rule"><span class="ri">💰</span><div><b>Деньги.</b> Работа приносит зарплату каждый год. Траты подменяются бесплатным, если денег не хватает. <b>Банк кредитует только до предела</b>: он растёт от работы, здоровья, партнёра, жилья, осознанности и кармы. Превысишь — включаются долги.</div></div>
+    <div class="rule"><span class="ri">👶</span><div>Старт в <b>0 лет</b>, осознанность <b>1%</b>. За первый год <b>33 карты</b>, дальше до <b>3</b>. Скорость карт постоянна — ускоряется время.</div></div>
+    <div class="rule"><span class="ri">🖱</span><div><b>Мышь — руль давления.</b> Отклони курсор от середины поля; четверть экрана — максимум.<span class="formula">давление = (мышь − середина) ÷ (экран ÷ 4)
+сила = осознанность × тренировки × темперамент
+скорость = давление × сила × здоровье + блуждание</span></div></div>
+    <div class="rule"><span class="ri">⏱</span><div><b>Касание.</b> Держи душу на карте ~секунду. Оторвался — прогресс тает. Длительность от темперамента.</div></div>
+    <div class="rule"><span class="ri">👥</span><div><b>Сеть душ.</b> Открой вторую вкладку — души соединятся и пойдут фоном.</div></div>
+    <div class="rule"><span class="ri">💀</span><div>Карты с красной пульсацией убивают. Не касайся их. Дожить до 96 — победа.</div></div>
+    <div class="rule"><span class="ri">🔔</span><div><span class="keys">Space</span> пауза · <span class="keys">M</span> звук · <span class="keys">↑/↓</span> полное давление.</div></div>
     <div style="text-align:right;margin-top:8px"><button class="btn primary" id="btnRulesClose">Понятно ☸</button></div>
   </div>
 </div>
@@ -564,7 +506,6 @@ body.playing #hintchip{opacity:.9}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 'use strict';
-/* ============================== UTILS ============================== */
 const $=id=>document.getElementById(id);
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 const ri=(a,b)=>Math.floor(rnd(a,b+1));
@@ -573,6 +514,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const lerp=(a,b,t)=>a+(b-a)*t;
 const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const num=v=>{const n=typeof v==='number'?v:parseFloat(v);return isFinite(n)?n:0;};
 let gSpare=null;
 function gauss(){if(gSpare!==null){const v=gSpare;gSpare=null;return v;}let u,v,s;do{u=Math.random()*2-1;v=Math.random()*2-1;s=u*u+v*v;}while(s>=1||s===0);const m=Math.sqrt(-2*Math.log(s)/s);gSpare=v*m;return u*m;}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -584,47 +526,53 @@ function css(c,a=1){return`rgba(${Math.round(c.r*255)},${Math.round(c.g*255)},${
 function lerpTo(c,t,k){c.r=lerp(c.r,t.r,k);c.g=lerp(c.g,t.g,k);c.b=lerp(c.b,t.b,k);}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 
-/* ============================== УРОВНИ КАРТ ============================== */
+/* ═════ ЖЁСТКОСТЬ МИРА: плюсы настроения/здоровья слабее минусов ═════ */
+function hardenFx(fx){
+  if(!fx)return fx;
+  const o={h:num(fx.h),m:num(fx.m),c:num(fx.c),k:num(fx.k),aw:num(fx.aw)};
+  o.m=o.m>0?o.m*.5:o.m*1.4;
+  o.h=o.h>0?o.h*.55:o.h*1.3;
+  return o;
+}
+
 const TIERS=[
- {r:'I',  n:'Пролог',    c:'#ffd9a0', d:'Первый вдох, улыбка, шаг, слово. Основа всего.'},
- {r:'II', n:'Детство',   c:'#ffb020', d:'Сад, двор, игрушки, первые друзья и ссоры.'},
- {r:'III',n:'Школа',     c:'#22d3ee', d:'Уроки, оценки, экзамены, кружки, первая любовь.'},
- {r:'IV', n:'Юность',    c:'#ff4d8d', d:'Институт, сессии, армия, первая работа и права.'},
- {r:'V',  n:'Ремесло',   c:'#4d7bff', d:'Профессия, семья, дом, кредиты, дети, переезды.'},
- {r:'VI', n:'Мастерство',c:'#b79cff', d:'Руководство, бизнес, наука, ипотека, кризисы и болезни.'},
- {r:'VII',n:'Мудрость',  c:'#efe9dc', d:'Внуки, наследие, отпускание, покой и итог.'}
+ {r:'I',n:'Пролог',c:'#ffd9a0',d:'Первый вдох, улыбка, шаг, слово.'},
+ {r:'II',n:'Детство',c:'#ffb020',d:'Сад, двор, игрушки, первые друзья.'},
+ {r:'III',n:'Школа',c:'#22d3ee',d:'Уроки, оценки, экзамены, кружки.'},
+ {r:'IV',n:'Юность',c:'#ff4d8d',d:'Институт, сессии, армия, первая работа.'},
+ {r:'V',n:'Ремесло',c:'#4d7bff',d:'Профессия, семья, дом, дети.'},
+ {r:'VI',n:'Мастерство',c:'#b79cff',d:'Руководство, бизнес, наука, кризисы.'},
+ {r:'VII',n:'Мудрость',c:'#efe9dc',d:'Внуки, наследие, отпускание, итог.'}
 ];
-/* сколько карт предыдущего уровня нужно, чтобы открыть этот */
 const TIER_REQ=[0,3,5,7,8,8,7];
 const TIER_RE=[
  /первый вдох|первый крик|открыл глаза|голос матери|первая улыбка|схватил палец|перевернулся|первый зуб|сел сам|пополз|встал у опоры|первый шаг|первое слово|первый смех|себя в зеркале|испугался громкого|спал на руках|купание|колыбельная|молоко|прорезыван|больница в первый год|проглотил монету|упал с дивана|первые шаги по двору/,
  /детский сад|садик|утренник|песочниц|каракул|игрушк|жука|голуб|лужа|снеговик|ёлка|елка|первый подарок|сказк|мультфильм|книжка с картинк|коленк|велосипед|ночник|монстр|зоопарк|первый друг|упал и встал|назвал кошку|обнял кота|пожалел|первый стыд|«не я»|первый вопрос|помог маме|первый снег|первый поезд|море впервые|разбил коленку/,
  /школ|урок|класс|двойк|пятёрк|пятерк|контрольн|домашк|шпаргалк|у доски|учител|одноклассник|перемен|линейк|сменк|рюкзак|кружок|секци|тренеровк|спортзал|плавать|лагерь|стенгазет|субботник|олимпиад|проект по|доклад по|списал|прогулял|дежур/,
  /институт|сесси|студент|общага|стипенди|егэ|выпускн|экзамен|повестк|призыв|уклонил|отсрочк|первая любовь|первый поцелуй|свидани|влюбил|права|подработк|резюме|собеседован|оффер|стажировк|первый цикл|гинеколог|голос сломался|щетина|побрился впервые|первая драка|армия|служб|контракт|дембель|ветеран/,
- /свадьба|в брак|помолвк|предложение руки|беременн|роды|кесарево|декрет|вскармливан|ребёнк|ребенк|детей|сын|дочь|отцом|матерью|квартир|купил дом|дачу|кредит|микрозайм|рассрочк|ломбард|налог|страхов|бизнес|стартап|фриланс|работ|зарплат|повышени|уволен|сокращ|командировк|релокац|переехал|развод|измена|отношени|съехались|карьер|професс|стал повар|стал водит|заказ|доход|расход|долг|вложился|инвестиц|купил/,
- /аспирантур|диссертац|профессор|патент|директор|тимлид|сеньор|эксперт|масштабирован|продал бизнес|инвестор|ипотек|первый миллион|миллионер|финансовая свобода|стеклянный потолок|кризис среднего|кризис мужской роли|выгорел|наставник|стал опорой|свадьба ребёнка|выпускной ребёнка|пустое гнездо|родители ушли|проводил родителя|ухаживал за родител|онколог|ремиссия|рецидив|пересадк|диализ|инфаркт|инсульт|протез|инвалидност|банкрот|суд|пристав|коллектор/,
- /внук|правнук|мемуар|завещан|эпитаф|прах|похорон|старост|менопауз|прилив|деменц|альцгеймер|паркинсон|пенсия|стал дедом|стала бабушкой|простил всех|отпустил сожал|поблагодарил жизнь|спасибо» жизни|умер как жил|тихий уход|вечный сон|последний вдох|последний разговор|последнее «люблю|я готов|отпустил страх смерти|итог жизн|благословил|раздал имущество|помирился со всеми/
+ /свадьба|в брак|помолвк|предложение руки|беременн|роды|кесарево|декрет|вскармливан|ребёнк|ребенк|детей|сын|дочь|отцом|матерью|квартир|купил дом|дачу|кредит|микрозайм|рассрочк|ломбард|налог|страхов|бизнес|стартап|фриланс|работ|зарплат|повышени|уволен|сокращ|командировк|релокац|переехал|развод|измена|отношени|съехались|карьер|професс|заказ|доход|расход|долг|инвестиц|купил/,
+ /аспирантур|диссертац|профессор|патент|директор|тимлид|сеньор|эксперт|масштабирован|продал бизнес|инвестор|ипотек|первый миллион|миллионер|финансовая свобода|стеклянный потолок|кризис среднего|кризис мужской роли|выгорел|наставник|стал опорой|пустое гнездо|родители ушли|проводил родителя|онколог|ремиссия|рецидив|пересадк|диализ|инфаркт|инсульт|протез|инвалидност|банкрот|суд|пристав|коллектор/,
+ /внук|правнук|мемуар|завещан|эпитаф|прах|похорон|старост|менопауз|прилив|деменц|альцгеймер|паркинсон|пенсия|стал дедом|стала бабушкой|простил всех|отпустил сожал|поблагодарил жизнь|умер как жил|тихий уход|вечный сон|последний вдох|последний разговор|я готов|отпустил страх смерти|благословил|раздал имущество|помирился со всеми/
 ];
 function deriveLevel(e){
-  if(e.lvl!=null)return clamp(e.lvl|0,0,6);
-  const t=e.t.toLowerCase();
+  if(e.lvl!=null)return clamp(Math.round(num(e.lvl)),0,6);
+  const t=String(e.t).toLowerCase();
   for(let i=0;i<7;i++)if(TIER_RE[i].test(t)){
     let L=i;
     if(e.cat==='career'||e.cat==='money')L=Math.max(L,2);
     if(e.cat==='death')L=Math.max(L,2);
     return L;
   }
-  const a=e.age[0];
+  const a=num(e.age[0]);
   let L=a<=2?0:a<=5?1:a<=11?2:a<=16?3:a<=24?4:a<=40?5:6;
   if(e.cat==='career'||e.cat==='money')L=Math.max(L,2);
   if(e.cat==='death')L=Math.max(L,2);
   return L;
 }
 
-/* ============================== ЖЕНСКИЙ РОД ============================== */
-const FEM_IRR={'умер':'умерла','родился':'родилась','женился':'вышла замуж','развёлся':'развелась','развелся':'развелась','ушёл':'ушла','ушел':'ушла','пришёл':'пришла','пришел':'пришла','нашёл':'нашла','нашел':'нашла','обрёл':'обрела','обрел':'обрела','прочёл':'прочла','прочел':'прочла','смог':'смогла','был':'была','стал':'стала','взял':'взяла','дал':'дала','жил':'жила','сел':'села','увлёкся':'увлеклась','увлекся':'увлеклась','завёл':'завела','завел':'завела','продал':'продала','поднялся':'поднялась','остался':'осталась','вернулся':'вернулась','проснулся':'проснулась'};
-const FEM_NOUN=new Set(['футбол','баскетбол','волейбол','финал','портал','журнал','сериал','материал','идеал','ритуал','вокзал','подвал','причал','терминал','карнавал','фестивал','аврал','скандал']);
-const FEM_PHRASE=[[/^Родился первый ребёнок/,'Родила первого ребёнка'],[/^Родился второй ребёнок/,'Родила второго ребёнка'],[/^Родился третий ребёнок/,'Родила третьего ребёнка'],[/^Родилась тройня/,'Родила тройню'],[/^Стал отцом/,'Стала матерью'],[/^Родились внуки/,'Появились внуки']];
+const FEM_IRR={'умер':'умерла','родился':'родилась','женился':'вышла замуж','ушёл':'ушла','пришёл':'пришла','нашёл':'нашла','стал':'стала','взял':'взяла','дал':'дала','жил':'жила','сел':'села','продал':'продала','остался':'осталась','вернулся':'вернулась'};
+const FEM_NOUN=new Set(['футбол','баскетбол','волейбол','финал','портал','журнал','сериал','материал','идеал','ритуал','вокзал','подвал','причал','терминал','карнавал','фестивал']);
+const FEM_PHRASE=[[/^Родился первый ребёнок/,'Родила первого ребёнка'],[/^Стал отцом/,'Стала матерью'],[/^Родились внуки/,'Появились внуки']];
 function capLike(s,d){return s[0]===s[0].toUpperCase()?d.charAt(0).toUpperCase()+d.slice(1):d;}
 function feminize(s){
   if(!s)return s;
@@ -641,7 +589,6 @@ function feminize(s){
 }
 const sexText=s=>(G&&G.sex==='f')?feminize(s):s;
 
-/* ============================== GEOMETRY / PACING ============================== */
 const GAP=2.15,HREQ=18.8,FOV=52;
 const CARD_W=4.26,CARD_H=1.92,TEX_W=614,TEX_H=277,TITLE_PX=45;
 const CARD_GAP=CARD_W+.6;
@@ -650,103 +597,111 @@ const YEAR_SLOW=9.0,YEAR_FAST=1.4,YEAR_POW=1.8;
 const CARDS_FIRST=33,CARDS_LAST=3;
 const TOUCH_X=CARD_W/2+.34,TOUCH_Y=GAP*.42;
 const GRIP=.42;
-const PRESS_SPAN=.25, PRESS_DEAD=.055;
-const PRESS_MIN=.145, PRESS_MAX=1.06, PRESS_CURVE=1.25;
-const WANDER_AMP=.55, WANDER_TAU=.6, WANDER_HI=1.0, WANDER_LO=.06;
+const PRESS_SPAN=.25,PRESS_DEAD=.055;
+const PRESS_MIN=.145,PRESS_MAX=1.06,PRESS_CURVE=1.25;
+const WANDER_AMP=.55,WANDER_TAU=.6,WANDER_HI=1.0,WANDER_LO=.06;
 const laneY=i=>(3-i)*GAP;
 let CROSS_TIME=5.2,fieldMidY=0;
 function cardsPerYear(age){return Math.max(CARDS_LAST,Math.round(lerp(CARDS_FIRST,CARDS_LAST,clamp(age/AGE_MAX,0,1))));}
 
-/* ============================== TEMPERAMENT ============================== */
 const TEMPER=[
- {id:'chol',n:'Холерик',ic:'🔥',d:'Вспыльчивый и быстрый. Касание короткое, душа резвее, но настроение скачет, а сносит сильнее.',dwell:.65,mood:.85,wander:1.25,aw:.95,spd:1.12},
- {id:'sang',n:'Сангвиник',ic:'🌞',d:'Лёгкий на подъём. Быстрое касание, настроение устойчивее, душу сносит заметнее.',dwell:.8,mood:1.12,wander:1.12,aw:1,spd:1},
- {id:'phle',n:'Флегматик',ic:'🌊',d:'Спокойный и ровный. Касание дольше, зато душу почти не сносит и настроение стабильно.',dwell:1.2,mood:1.2,wander:.68,aw:1,spd:.94},
- {id:'melan',n:'Меланхолик',ic:'🌙',d:'Глубокий и чувствительный. Касание самое долгое, зато осознанность растёт быстрее; туман настроения гуще.',dwell:1.45,mood:.8,wander:.95,aw:1.3,spd:.95}
+ {id:'chol',n:'Холерик',ic:'🔥',d:'Быстрый и вспыльчивый.',dwell:.65,mood:.85,wander:1.25,aw:.95,spd:1.12},
+ {id:'sang',n:'Сангвиник',ic:'🌞',d:'Лёгкий на подъём.',dwell:.8,mood:1.12,wander:1.12,aw:1,spd:1},
+ {id:'phle',n:'Флегматик',ic:'🌊',d:'Спокойный и ровный.',dwell:1.2,mood:1.2,wander:.68,aw:1,spd:.94},
+ {id:'melan',n:'Меланхолик',ic:'🌙',d:'Глубокий и чувствительный.',dwell:1.45,mood:.8,wander:.95,aw:1.3,spd:.95}
 ];
 
-/* ============================== CATEGORIES / ABILITIES ============================== */
 const CATS={love:{n:'Любовь',c:'#ff4d8d'},family:{n:'Семья',c:'#ff8a3d'},career:{n:'Карьера',c:'#4d7bff'},study:{n:'Учёба',c:'#22d3ee'},money:{n:'Деньги',c:'#ffb020'},health:{n:'Здоровье',c:'#3ddc84'},danger:{n:'Риск',c:'#ff3b30'},spirit:{n:'Дух',c:'#b79cff'},social:{n:'Люди',c:'#2dd4bf'},life:{n:'Быт',c:'#8fa3b8'},death:{n:'Смерть',c:'#efe9dc'}};
 const NEU=hx('#8d97b5');
 let SENSE_F=.5;
 function catColor(cat){return cat==='death'?hx('#efe9dc'):mixc(hx((CATS[cat]||CATS.life).c),NEU,1-SENSE_F);}
 const ABILS=[
- {id:'mind',n:'Ум',ic:'🧠',d:'Учёба даётся легче, осознанность растёт чуть быстрее.',m:{study:1.7,mind:1.6,examfail:.5,scam:.5},lines:['+ учёба и наука','+ рост осознанности']},
- {id:'charm',n:'Харизма',ic:'✨',d:'Люди тянутся к тебе. Любовь, дружба, сцена.',m:{love:1.6,social:1.5,fame:1.6},lines:['+ любовь и люди','+ слава']},
- {id:'body',n:'Здоровье',ic:'💪',d:'Крепкое тело: +15 здоровья и +10% к силе давления сразу.',m:{body:1.7,sport:1.6,illness:.55},lines:['+ сила давления','− болезни'],hp:15},
- {id:'luck',n:'Удача',ic:'🍀',d:'Монетка падает нужной стороной.',m:{luck:1.9,danger:.7,death:.6},lines:['+ счастливые случаи','− смертельные риски']},
- {id:'will',n:'Воля',ic:'🗿',d:'Стержень внутри. Касание держится крепче, пороки реже.',m:{vice:.5,spirit:1.35,career:1.2,will:1.3},lines:['− зависимости','+ дух и воля']},
- {id:'art',n:'Талант',ic:'🎭',d:'Ты видишь красоту и создаёшь её.',m:{art:1.8,fame:1.4},lines:['+ творчество','+ слава']},
- {id:'rich',n:'Наследство',ic:'💰',d:'Старт с капиталом +300к: покупки не превращаются в долги.',m:{money:1.5,buy:1.5},lines:['старт: +300к','+ деньги'],cash:300},
- {id:'sense',n:'Чутьё',ic:'🧿',d:'Цвета мира проявляются раньше; опасные события реже.',m:{danger:.6,death:.5,luck:1.35},lines:['+30 чутья','− опасность'],se:30}
+ {id:'mind',n:'Ум',ic:'🧠',d:'Учёба легче, осознанность быстрее.',m:{study:1.7,mind:1.6,examfail:.5,scam:.5},lines:['+ учёба','+ осознанность']},
+ {id:'charm',n:'Харизма',ic:'✨',d:'Люди тянутся к тебе.',m:{love:1.6,social:1.5,fame:1.6},lines:['+ любовь и люди','+ слава']},
+ {id:'body',n:'Здоровье',ic:'💪',d:'+15 здоровья, +10% к силе давления.',m:{body:1.7,sport:1.6,illness:.55},lines:['+ давление','− болезни'],hp:15},
+ {id:'luck',n:'Удача',ic:'🍀',d:'Монетка падает нужной стороной.',m:{luck:1.9,danger:.7,death:.6},lines:['+ удача','− риски']},
+ {id:'will',n:'Воля',ic:'🗿',d:'Касание крепче, пороки реже.',m:{vice:.5,spirit:1.35,career:1.2,will:1.3},lines:['− зависимости','+ дух']},
+ {id:'art',n:'Талант',ic:'🎭',d:'Создаёшь красоту.',m:{art:1.8,fame:1.4},lines:['+ творчество','+ слава']},
+ {id:'rich',n:'Наследство',ic:'💰',d:'Старт +300к.',m:{money:1.5,buy:1.5},lines:['старт: +300к','+ деньги'],cash:300},
+ {id:'sense',n:'Чутьё',ic:'🧿',d:'Цвета раньше, опасности реже.',m:{danger:.6,death:.5,luck:1.35},lines:['+30 чутья','− опасность'],se:30}
 ];
 const DIFFS={
  easy:{id:'easy',n:'Созерцание',d:'медленнее время, мягче мир',bad:.75,drain:.7,nat:.75,fatal:.7,year:1.14},
- norm:{id:'norm',n:'Жизнь',d:'как есть, без скидок',bad:1,drain:1,nat:1,fatal:1,year:1},
+ norm:{id:'norm',n:'Жизнь',d:'как есть',bad:1,drain:1,nat:1,fatal:1,year:1},
  hard:{id:'hard',n:'Сансара',d:'быстрее время, злее мир',bad:1.3,drain:1.25,nat:1.3,fatal:1.25,year:.86}
 };
-const TAGLABEL={study:'учёба',mind:'наука',love:'любовь',social:'люди',fame:'слава',body:'тело',sport:'спорт',illness:'болезни',luck:'удача',danger:'риск',death:'смерть',vice:'пороки',spirit:'дух',career:'карьера',will:'воля',art:'творчество',money:'деньги',buy:'покупки',scam:'обман',examfail:'провалы'};
+const TAGLABEL={study:'учёба',mind:'наука',love:'любовь',social:'люди',fame:'слава',body:'тело',sport:'спорт',illness:'болезни',luck:'удача',danger:'риск',death:'смерть',vice:'пороки',spirit:'дух',career:'карьера',will:'воля',art:'творчество',money:'деньги',buy:'покупки',scam:'обман',examfail:'провалы',stress:'стресс',deed:'добро',practice:'практика',book:'книги',food:'еда',trip:'дорога',holiday:'праздник',pet:'питомец',debt:'долги',invest:'вложения',income:'доход'};
 
-/* ============================== EFFECTS ============================== */
 const EFFS={};
 function ef(id,name,ic,kind,o){EFFS[id]=Object.assign({id,name,ic,kind,dur:1e9,tick:{},mods:{}},o);}
-ef('love_first','Первая любовь','💘','good',{dur:3,tick:{m:4},mods:{love:1.5},slot:'romance',flags:['hadlove'],onEnd:{t:'Первая любовь угасла',ic:'🥀',fx:{m:-6}}});
-ef('partner','Отношения','💞','good',{tick:{m:2},mods:{love:.4,affair:1.3},slot:'romance',flags:['partner','family']});
-ef('married','В браке','💍','good',{tick:{m:2,c:-3},mods:{affair:1.3,family:1.5},slot:'romance',flags:['married','partner','family']});
+ef('love_first','Первая любовь','💘','good',{dur:3,tick:{m:3},mods:{love:1.5},slot:'romance',flags:['hadlove'],onEnd:{t:'Первая любовь угасла',ic:'🥀',fx:{m:-6}}});
+ef('partner','Отношения','💞','good',{tick:{m:1},mods:{love:.4},slot:'romance',flags:['partner','family']});
+ef('married','В браке','💍','good',{tick:{m:1,c:-3},mods:{family:1.5},slot:'romance',flags:['married','partner','family']});
 ef('heartbreak','Разбитое сердце','💔','bad',{dur:3,tick:{m:-4},mods:{love:.5,spirit:1.4},slot:'romance',flags:['heartbreak']});
-ef('student','Студент','🎓','neutral',{dur:5,tick:{c:-8,m:1},mods:{study:1.9},flags:['student'],onEnd:{t:'Выпустился из института!',ic:'🎓',fx:{m:8,k:2},give:['graduate_b']}});
+ef('student','Студент','🎓','neutral',{dur:5,tick:{c:-8,m:1},mods:{study:1.9},flags:['student'],onEnd:{t:'Выпустился из института!',ic:'🎓',fx:{m:6,k:2},give:['graduate_b']}});
 ef('graduate_b','Выпускник','🎓','good',{mods:{career:1.3},flags:['graduate']});
-ef('job','Работа','💼','neutral',{tick:{c:0,m:0},slot:'job',flags:['employed']});
-ef('mortgage','Ипотека','🏠','bad',{dur:20,tick:{c:-110,m:-1},flags:['homeowner'],onEnd:{t:'Ипотека выплачена!',ic:'🎉',fx:{m:12}}});
+ef('job','Работа','💼','neutral',{tick:{},slot:'job',flags:['employed']});
+ef('mortgage','Ипотека','🏠','bad',{dur:20,tick:{c:-110,m:-1},flags:['homeowner'],onEnd:{t:'Ипотека выплачена!',ic:'🎉',fx:{m:8}}});
 ef('credit','Кредит','💳','bad',{dur:5,tick:{c:-45,m:-1},slot:'credit'});
 ef('debt','Долги','🕳','bad',{tick:{m:-3,c:-8},mods:{scam:1.2,buy:.3}});
-ef('business','Своё дело','🚀','neutral',{tick:{c:90,m:-2},mods:{money:1.4,burnout:1.4},slot:'job',flags:['business','employed']});
+ef('business','Своё дело','🚀','neutral',{tick:{c:90,m:-2},mods:{money:1.4},slot:'job',flags:['business','employed']});
 ef('pension','Пенсия','🌅','good',{tick:{c:38,m:1},flags:['retired']});
 ef('depression','Депрессия','🌧','bad',{dur:4,tick:{m:-4,h:-1},mods:{love:.6,spirit:1.3},slot:'mind'});
 ef('burnout','Выгорание','🔥','bad',{dur:3,tick:{m:-3,h:-2},slot:'mind'});
-ef('therapy','Терапия','🛋','good',{dur:3,tick:{m:3,c:-15},slot:'mind',cures:['depression','burnout']});
-ef('meditation','Медитация','🧘','good',{tick:{m:2,k:2,h:1},mods:{spirit:1.7,vice:.6},flags:['meditating']});
-ef('mindful','Осознанность','🌿','good',{dur:6,tick:{m:2,k:1},mods:{vice:.7}});
+ef('therapy','Терапия','🛋','good',{dur:3,tick:{m:2,c:-15},slot:'mind',cures:['depression','burnout']});
+ef('meditation','Медитация','🧘','good',{tick:{m:1,k:2,h:1},mods:{spirit:1.7,vice:.6},flags:['meditating']});
+ef('mindful','Осознанность','🌿','good',{dur:6,tick:{m:1,k:1},mods:{vice:.7}});
 ef('smoking','Курение','🚬','bad',{tick:{h:-2,c:-6},mods:{death:1.5,illness:1.25},flags:['smoking']});
 ef('addicted','Зависимость','🍺','bad',{tick:{h:-3,m:-2,c:-20},mods:{vice:1.5,death:1.2},flags:['addicted']});
 ef('gambling','Азарт','🎰','bad',{tick:{c:-25,m:-1},mods:{luck:.8},flags:['gambler']});
 ef('runner','Бегун','🏃','good',{tick:{h:2,m:1},mods:{sport:1.3},flags:['runner','trained']});
 ef('healthy','ЗОЖ','🥦','good',{tick:{h:2,m:1},mods:{illness:.7},flags:['healthy','trained']});
-ef('home','Своё жильё','🏡','good',{tick:{m:2},slot:'home',flags:['homeowner']});
-ef('hospital','Больница','🏥','bad',{dur:1,tick:{h:6,c:-20,m:-3},onEnd:{t:'Выписался!',ic:'🌤',fx:{h:6,m:4}}});
-ef('battle','Борьба с болезнью','🎗','bad',{dur:3,tick:{h:-4,m:-4,c:-30},onEndRoll:{deathP:.3,cause:'болезнь',win:{t:'Ремиссия! Жизнь продолжается',ic:'🌅',fx:{h:12,m:10}}}});
+ef('home','Своё жильё','🏡','good',{tick:{m:1},slot:'home',flags:['homeowner']});
+ef('hospital','Больница','🏥','bad',{dur:1,tick:{h:5,c:-20,m:-3},onEnd:{t:'Выписался!',ic:'🌤',fx:{h:4,m:3}}});
+ef('battle','Борьба с болезнью','🎗','bad',{dur:3,tick:{h:-4,m:-4,c:-30},onEndRoll:{deathP:.3,cause:'болезнь',win:{t:'Ремиссия!',ic:'🌅',fx:{h:8,m:6}}}});
 ef('fame','Известность','🌟','neutral',{tick:{m:1,c:30},mods:{fame:1.9,scam:1.4},flags:['fame']});
-ef('bff','Лучший друг','🤝','good',{tick:{m:2},flags:['bff']});
-ef('club','Клуб по интересам','🎲','good',{dur:5,tick:{m:2,c:-3},mods:{social:1.4}});
-ef('grandkids','Внуки','👶','good',{tick:{m:4},flags:['grandkids','family']});
-ef('parent','Родитель','🍼','neutral',{tick:{c:-12,m:3,h:-1},mods:{family:1.8,love:.7},flags:['parent','family']});
+ef('bff','Лучший друг','🤝','good',{tick:{m:1},flags:['bff']});
+ef('club','Клуб по интересам','🎲','good',{dur:5,tick:{m:1,c:-3},mods:{social:1.4}});
+ef('grandkids','Внуки','👶','good',{tick:{m:2},flags:['grandkids','family']});
+ef('parent','Родитель','🍼','neutral',{tick:{c:-12,m:2,h:-1},mods:{family:1.8,love:.7},flags:['parent','family']});
 ef('car','Машина','🚗','neutral',{tick:{c:-15,m:1},mods:{danger:1.25},slot:'vehicle',flags:['car']});
 ef('moto','Мотоцикл','🏍','neutral',{tick:{c:-10,m:2},mods:{death:1.35,danger:1.4},slot:'vehicle',flags:['moto']});
-ef('pet','Питомец','🐾','good',{tick:{m:2,c:-4},flags:['pet']});
+ef('pet','Питомец','🐾','good',{tick:{m:1,c:-4},flags:['pet']});
 ef('decree','Декрет','🍼','neutral',{dur:3,tick:{c:-20,m:2},slot:'job',flags:['decree']});
-ef('army','Служба','🪖','neutral',{dur:2,tick:{h:-1,m:-3,c:12},flags:['serving','trained'],onEnd:{t:'Дембель. Свобода!',ic:'🎖',fx:{m:12,k:2}}});
+ef('army','Служба','🪖','neutral',{dur:2,tick:{h:-1,m:-3,c:12},flags:['serving','trained'],onEnd:{t:'Дембель!',ic:'🎖',fx:{m:8,k:2}}});
 const AW_ADD={addicted:-.05,depression:-.035,burnout:-.025,hospital:-.015,smoking:-.01,gambling:-.02,meditation:.02,mindful:.015,student:.01,graduate_b:.015,therapy:.018,healthy:.008,runner:.008};
 const AW_REM={addicted:.035,depression:.03,burnout:.02,smoking:.015,gambling:.02};
 
-/* ============================== EVENT REGISTRY ============================== */
 const EVENTS=[],FLAG_INDEX={},OFFERS={},SUBS=[];
 let deck=[],deckSet=new Set(),filesLoaded=0;
 function normEvent(n,a){
-  const fx=a[6]||[];
-  const e={id:n*100000+(a.__i||0),t:a[0],ic:a[1],cat:a[2],age:[a[3],a[4]],w:a[5]==null?10:a[5],
-    fx:{h:fx[0]||0,m:fx[1]||0,c:fx[2]||0,k:fx[3]||0,aw:fx[4]||0},
-    tags:a[7]&&a[7].length?a[7]:[a[2]],need:a[8]||[],set:a[9]||[],
-    once:0,star:0,death:null,roll:null,give:null,rm:null,cnt:null,bio:null,cd:null,of:null,mod:null,sex:null,sub:0,lvl:null};
-  if(a[10])Object.assign(e,a[10]);
-  e.cd=e.cd==null?(e.star||e.once?4:2):e.cd;
+  const fx=Array.isArray(a[6])?a[6]:[];
+  const e={
+    id:n*100000+(a.__i||0),t:String(a[0]==null?'Событие':a[0]),ic:String(a[1]||'•'),cat:a[2],
+    age:[num(a[3]),num(a[4])],
+    w:(typeof a[5]==='number'&&isFinite(a[5])&&a[5]>0)?a[5]:10,
+    fx:{h:num(fx[0]),m:num(fx[1]),c:num(fx[2]),k:num(fx[3]),aw:num(fx[4])},
+    tags:Array.isArray(a[7])&&a[7].length?a[7]:[a[2]],
+    need:Array.isArray(a[8])?a[8]:[],set:Array.isArray(a[9])?a[9]:[],
+    once:0,star:0,death:null,roll:null,give:null,rm:null,cnt:null,bio:null,cd:null,of:null,mod:null,sex:null,sub:0,lvl:null
+  };
+  if(a[10]&&typeof a[10]==='object')Object.assign(e,a[10]);
+  if(e.age[1]<e.age[0])e.age[1]=e.age[0];
+  e.cd=e.cd==null?(e.star||e.once?4:2):num(e.cd);
   if(!CATS[e.cat])e.cat='life';
   e.lvl=deriveLevel(e);
+  if(e.of!=null)e.of=Math.round(num(e.of));
+  if(e.death&&typeof e.death==='object')e.death.p=clamp(num(e.death.p)||.5,.02,.98);
+  if(e.roll&&typeof e.roll==='object')['win','lose'].forEach(k=>{
+    const b=e.roll[k];if(b&&b.fx)b.fx={h:num(b.fx.h),m:num(b.fx.m),c:num(b.fx.c),k:num(b.fx.k),aw:num(b.fx.aw)};
+  });
   return e;
 }
 function ingest(n,list,countFile){
   const added=[];
   for(const raw of list){
-    const e=normEvent(n,raw);EVENTS.push(e);added.push(e);
+    let e;try{e=normEvent(n,raw);}catch(err){continue;}
+    EVENTS.push(e);added.push(e);
     if(e.sub)SUBS.push(e);
     for(const r of e.need)if(typeof r==='string')(FLAG_INDEX[r]||(FLAG_INDEX[r]=[])).push(e);
     if(e.of!=null)(OFFERS[e.of]||(OFFERS[e.of]=[])).push(e);
@@ -770,10 +725,7 @@ function loadEventFiles(){
     document.head.appendChild(s);
   };next();
 }
-function refreshCounts(){
-  $('deckCount').textContent=EVENTS.length.toLocaleString('ru-RU');
-  $('fileCount').textContent='файлы: '+filesLoaded+'/100';
-}
+function refreshCounts(){$('deckCount').textContent=EVENTS.length.toLocaleString('ru-RU');$('fileCount').textContent='файлы: '+filesLoaded+'/100';}
 function sexOk(e){return !e.sex||e.sex===G.sex;}
 function ageOk(e){return G.age>=e.age[0]&&G.age<=e.age[1];}
 function tierOk(e){return e.lvl<=G.frontier;}
@@ -803,6 +755,22 @@ function unlockByFlag(f){
     deck.push(e);deckSet.add(e.id);
   }
 }
+/* ═════ ПРЕДЕЛ ДОЛГА: банк кредитует только до него ═════ */
+function debtLimit(){
+  if(!G||!G.diff)return 0;
+  let lim=50;
+  const job=G.effs.find(x=>x.def.id==='job');
+  if(G.flags.has('employed'))lim+=150;
+  if(job&&job.sal!=null)lim+=num(job.sal)*.8;
+  if(G.flags.has('business'))lim+=100;
+  lim+=G.hp*1.2;
+  if(G.flags.has('partner')||G.flags.has('married'))lim+=80;
+  lim+=aw()*150;
+  lim+=Math.max(0,G.karma)*1.5;
+  if(G.flags.has('homeowner'))lim+=120;
+  if(G.flags.has('retired'))lim+=60;
+  return Math.round(lim);
+}
 const BADTAGS=['danger','illness','death','vice','examfail','scam'];
 function weightOf(e){
   let w=e.w;
@@ -812,20 +780,25 @@ function weightOf(e){
     if(BADTAGS.includes(t)){w*=G.diff.bad;break;}
   }
   for(const x of G.effs){const m=x.def.mods;if(m)for(const t of e.tags)if(m[t])w*=m[t];}
-  const cost=-(e.fx.c||0);
-  if(cost>0&&(e.tags.includes('buy')||e.tags.includes('invest')))w*=cost>G.cash+15?.06:1;
+  const cost=-num(e.fx.c);
+  if(cost>0){
+    const canAfford=G.cash-cost>=-debtLimit();
+    if(!canAfford)w*=.04;
+    if(G.flags.has('debt'))w*=.4;
+  }
+  if(e.tags.includes('income'))w*=G.cash<100?1.6:1;
+  if(e.tags.includes('career')&&e.tags.includes('money')&&!G.flags.has('employed'))w*=1.8;
   if(G.hp<40&&(e.tags.includes('illness')||e.tags.includes('danger')))w*=1.35;
   if(G.hp>78&&e.tags.includes('sport'))w*=1.45;
   if(trainK()<1.2&&e.tags.includes('sport'))w*=1.25;
   if(G.mood<30&&e.tags.includes('spirit'))w*=1.45;
   if(G.mood<30&&e.tags.includes('love'))w*=.7;
   if(G.cash<40&&e.tags.includes('debt'))w*=1.8;
-  /* текущий уровень — в приоритете, пройденные глубже — реже */
   if(e.lvl===G.frontier)w*=1.7;
   else if(e.lvl===G.frontier-1)w*=.9;
   else if(e.lvl<G.frontier-1)w*=.4;
-  if(e.mod)w*=e.mod(C);
-  return Math.max(.02,w);
+  if(e.mod){try{w*=num(e.mod(C))||1;}catch(err){}}
+  return Math.max(.02,isFinite(w)?w:.02);
 }
 function pickEvent(){
   if(!deck.length)return null;
@@ -836,29 +809,27 @@ function pickEvent(){
   for(const s of sel){r-=s[1];if(r<=0)return s[0];}
   return sel[sel.length-1][0];
 }
+/* Нехватка средств → трата заменяется БЕСПЛАТНЫМ (банк не даёт сверх лимита) */
 function substitute(e){
-  const cost=-(e.fx.c||0);
+  const cost=-num(e.fx.c);
   if(cost<=0)return e;
-  if(!(e.tags.includes('buy')||e.tags.includes('invest')||e.tags.includes('money')))return e;
-  if(cost<=G.cash+15)return e;
-  const pool=SUBS.filter(s=>ageOk(s)&&sexOk(s)&&tierOk(s)&&(!s.once||!G.done.has(s.id))&&(G.cd.get(s.id)||0)<=G.age);
+  const spending=e.tags.includes('buy')||e.tags.includes('invest')||e.tags.includes('money')||e.tags.includes('trip')||e.tags.includes('holiday')||e.tags.includes('food');
+  if(!spending)return e;
+  if(G.cash-cost>=-debtLimit())return e;
+  const pool=SUBS.filter(s=>ageOk(s)&&sexOk(s)&&tierOk(s)&&num(s.fx.c)>=0&&(!s.once||!G.done.has(s.id)));
   if(!pool.length)return e;
-  const debt=pool.filter(s=>s.tags.includes('debt')),free=pool.filter(s=>!s.tags.includes('debt'));
-  const useDebt=Math.random()<(G.flags.has('gambler')?.75:.55);
-  const p=(useDebt&&debt.length)?debt:free.length?free:pool;
   G.subst=(G.subst||0)+1;
-  return pick(p);
+  return pick(pool);
 }
 const PREVIEW=[
- {id:-1,t:'Первая любовь',ic:'💘',cat:'love',lvl:3,age:[0,96],w:1,fx:{},tags:['love'],need:[],set:[]},
- {id:-2,t:'Поступил в институт',ic:'🎓',cat:'study',lvl:3,age:[0,96],w:1,fx:{},tags:['study'],need:[],set:[]},
- {id:-3,t:'Попробовал медитацию',ic:'🧘',cat:'spirit',lvl:2,age:[0,96],w:1,fx:{},tags:['spirit'],need:[],set:[]},
- {id:-4,t:'Первая работа',ic:'💼',cat:'career',lvl:4,age:[0,96],w:1,fx:{},tags:['career'],need:[],set:[]},
- {id:-5,t:'Увидел океан',ic:'🌊',cat:'life',lvl:1,age:[0,96],w:1,fx:{},tags:['life'],need:[],set:[]},
- {id:-6,t:'Родился ребёнок',ic:'🍼',cat:'family',lvl:4,age:[0,96],w:1,fx:{},tags:['family'],need:[],set:[]}
+ {id:-1,t:'Первая любовь',ic:'💘',cat:'love',lvl:3,age:[0,96],w:1,fx:{h:0,m:0,c:0,k:0,aw:0},tags:['love'],need:[],set:[]},
+ {id:-2,t:'Поступил в институт',ic:'🎓',cat:'study',lvl:3,age:[0,96],w:1,fx:{h:0,m:0,c:0,k:0,aw:0},tags:['study'],need:[],set:[]},
+ {id:-3,t:'Попробовал медитацию',ic:'🧘',cat:'spirit',lvl:2,age:[0,96],w:1,fx:{h:0,m:0,c:0,k:0,aw:0},tags:['spirit'],need:[],set:[]},
+ {id:-4,t:'Первая работа',ic:'💼',cat:'career',lvl:4,age:[0,96],w:1,fx:{h:0,m:0,c:0,k:0,aw:0},tags:['career'],need:[],set:[]},
+ {id:-5,t:'Увидел океан',ic:'🌊',cat:'life',lvl:1,age:[0,96],w:1,fx:{h:0,m:0,c:0,k:0,aw:0},tags:['life'],need:[],set:[]}
 ];
 
-/* ============================== ЯДРО ============================== */
+/* ═════ ЯДРО: пролог + РАБОТА И ДОХОДЫ + бесплатные подмены ═════ */
 function registerCore(){
 IRL.core(E=>{
   E('Первый вдох','🌬','life',0,0,70,[3,6,0,2,1],['life','spirit'],[],['f_born'],{once:1,star:1,cd:0,lvl:0});
@@ -871,122 +842,54 @@ IRL.core(E=>{
   E('Первый зуб','🦷','health',0,1,20,[-2,3,0,1,.5],['health'],[],[],{once:1,lvl:0});
   E('Сел сам','🪑','life',0,1,20,[1,6,0,1,1],['body'],[],[],{once:1,lvl:0});
   E('Пополз','🐛','life',0,1,20,[1,6,0,1,1],['body'],[],[],{once:1,lvl:0});
-  E('Встал у опоры','🧍','life',0,1,18,[1,6,0,1,1],['body'],[],[],{once:1,lvl:0});
   E('Первый шаг','👣','life',0,2,28,[1,10,0,2,3],['body','spirit'],[],['f_firststep'],{once:1,star:1,lvl:0});
   E('Первое слово','🗣','family',0,2,28,[0,10,0,2,3],['family','mind'],[],[],{once:1,star:1,lvl:0});
   E('Первый смех','😄','family',0,1,24,[0,9,0,2,1],['family'],[],[],{once:1,lvl:0});
-  E('Узнал себя в зеркале','🪞','spirit',1,2,16,[0,6,0,3,4],['spirit','mind'],[],[],{once:1,lvl:0});
-  E('Испугался громкого','⚡','danger',0,2,16,[-1,-5,0,0,-.6],['danger'],[],[],{cd:1,lvl:0});
-  E('Спал на руках','🤱','family',0,1,22,[2,6,0,2,1],['family'],[],[],{cd:1,lvl:0});
-  E('Купание','🛁','life',0,2,20,[1,5,0,1,.5],['life'],[],[],{cd:1,lvl:0});
-  E('Колыбельная','🎶','family',0,2,20,[1,7,0,2,1.5],['family','spirit'],[],[],{cd:1,lvl:0});
-  E('Молоко','🍼','family',0,1,22,[3,5,0,1,.5],['family','health'],[],[],{cd:1,lvl:0});
-  E('Первые шаги по двору','👣','life',1,3,20,[1,7,0,1,1],['body'],[],[],{cd:1,lvl:1});
-  E('Упал и встал','🧒','life',1,4,20,[-1,4,0,2,1.5],['body','will'],[],[],{cd:1,lvl:1});
-  E('Первые каракули','🖍','life',1,4,18,[0,6,0,1,1.5],['art','mind'],[],[],{cd:1,lvl:1});
-  E('Назвал кошку','🐈','life',1,3,16,[0,7,0,2,1.5],['mind','pet'],[],[],{cd:1,lvl:1});
-  E('Погонял голубей','🕊','life',1,5,18,[1,7,0,2,1],['life','body'],[],[],{cd:1,lvl:1});
-  E('Сломалась игрушка','🧸','life',1,5,14,[0,-5,0,1,.5],['life'],[],[],{cd:1,lvl:1});
-  E('Пожалел плачущего','🤲','social',1,5,14,[0,5,0,5,2],['deed','social'],[],[],{cd:1,lvl:1});
-  E('Первый страх темноты','🌑','spirit',1,5,14,[0,-5,0,2,1],['spirit'],[],[],{cd:2,lvl:1});
-  E('Первое «не я»','🙈','social',2,5,12,[0,2,0,-3,-.8],['vice','social'],[],[],{cd:2,lvl:1});
-  E('Первый стыд','😳','spirit',2,6,12,[0,-4,0,3,1.5],['spirit','mind'],[],[],{cd:2,lvl:1});
-  E('Помог маме','🤱','family',2,6,14,[0,6,0,5,1.5],['family','deed'],[],[],{cd:1,lvl:1});
-  E('Нашёл жука','🪲','life',1,6,16,[0,6,0,2,1.5],['life','mind'],[],[],{cd:1,lvl:1});
-  E('Испугался собаки','🐕','danger',1,6,12,[-1,-5,0,1,-.5],['danger'],[],[],{cd:2,lvl:1});
-  E('Обнял кота','🐈','family',1,6,14,[0,7,0,3,1.5],['pet','family'],[],[],{cd:2,lvl:1});
   E('Первый вопрос «почему»','❓','spirit',2,6,18,[0,6,0,3,3],['spirit','mind'],[],['f_question'],{once:1,lvl:1});
   E('Детский сад','🧸','social',2,6,18,[0,5,-10,2,2],['social'],[],['f_kindergarten'],{once:1,lvl:1});
-  E('Утренник','🎭','social',2,6,14,[0,6,-3,1,1],['social'],[],[],{cd:1,lvl:1});
   E('Первый друг','🧒','social',2,6,16,[0,8,0,2,2],['social'],[],['f_friend'],{once:1,lvl:1});
-  E('Поссорился в песочнице','🏖','social',2,6,12,[0,-4,0,-1,.5],['social'],[],[],{cd:1,lvl:1});
-  E('Поделился игрушкой','🧸','social',2,6,12,[0,5,0,4,2],['deed','social'],[],[],{cd:1,lvl:1});
-  E('Забрал игрушку','😠','social',2,6,10,[0,2,0,-3,-1],['vice','social'],[],[],{cd:1,lvl:1});
-  E('Первый велосипед','🚲','life',2,6,14,[2,8,-10,1,1],['body','sport'],[],[],{once:1,lvl:1});
-  E('Разбил коленку','🩹','danger',1,6,14,[-3,-3,0,1,.5],['danger'],[],[],{cd:1,lvl:1});
-  E('Научился плавать','🏊','health',3,6,12,[4,8,-5,2,2],['sport','body'],[],[],{once:1,lvl:2});
-  E('Первый мультфильм','📺','life',2,6,14,[0,7,0,1,.5],['film'],[],[],{cd:1,lvl:1});
-  E('Книжка с картинками','📖','life',1,6,14,[0,6,0,2,2],['book','mind'],[],[],{cd:1,lvl:1});
-  E('Бабушкины сказки','👵','family',1,6,16,[1,8,0,3,2],['family','spirit'],[],[],{cd:1,lvl:1});
-  E('Первый сон про монстра','👹','spirit',2,6,12,[0,-5,0,2,1],['dream','spirit'],[],[],{cd:2,lvl:1});
-  E('Ночник','🕯','life',1,6,12,[1,5,0,1,.5],['life'],[],[],{cd:1,lvl:1});
-  E('Зоопарк','🦁','life',2,6,12,[0,9,-8,2,2],['life','trip'],[],[],{cd:2,lvl:1});
-  E('Первый поезд','🚂','life',1,6,12,[0,9,-10,2,2],['trip'],[],[],{cd:2,lvl:1});
-  E('Море впервые','🌊','life',1,6,10,[1,12,-30,3,4],['trip','spirit'],[],['f_ocean'],{once:1,star:1,lvl:1});
-  E('Первый снег','❄️','life',0,6,14,[0,8,0,2,1.5],['life'],[],[],{cd:2,lvl:1});
-  E('Лужа','💧','life',1,6,14,[0,6,0,1,1],['life'],[],[],{cd:1,lvl:1});
-  E('Ёлка','🎄','family',0,6,14,[0,9,-8,2,1],['family','holiday'],[],[],{cd:2,lvl:1});
-  E('Первый подарок','🎁','family',0,6,14,[0,8,-5,2,1],['family'],[],[],{cd:2,lvl:1});
-  E('Высокая температура','🌡','health',0,6,12,[-6,-5,-5,1,-1],['illness'],[],[],{cd:1,lvl:0});
-  E('Скорая ночью','🚑','health',0,6,6,[-4,-7,-15,2,-1.5],['illness','danger'],[],[],{give:['hospital'],cd:3,lvl:0});
-  E('Прорезывание зубов','🦷','health',0,2,14,[-3,-4,0,1,-.5],['illness'],[],[],{cd:1,lvl:0});
-  E('Простуда','🤧','health',0,6,14,[-4,-3,-3,0,-.5],['illness'],[],[],{cd:1,lvl:0});
-  E('Отит','👂','health',0,6,9,[-5,-5,-8,0,-.5],['illness'],[],[],{cd:2,lvl:0});
-  E('Аллергия','🌼','health',0,6,8,[-4,-3,-6,1,-.5],['illness'],[],[],{cd:2,lvl:0});
-  E('Упал с дивана','🛋','danger',0,3,9,[-6,-5,-3,0,-.5],['danger'],[],[],{cd:2,lvl:0});
-  E('Обжёгся','🔥','danger',0,6,6,[-7,-6,-5,0,-.5],['danger'],[],[],{cd:3,lvl:0});
-  E('Проглотил монету','🪙','danger',1,4,5,[-6,-6,-10,1,-1],['danger'],[],[],{give:['hospital'],cd:4,lvl:1});
-  E('Больница в первый год','🏥','health',0,2,6,[-8,-6,-25,2,-1],['illness'],[],[],{give:['hospital'],cd:4,lvl:0});
   E('Первый школьный день','🏫','study',6,8,26,[0,8,-10,2,3],['study'],[],['f_school'],{once:1,star:1,lvl:2});
-  E('Первая пятёрка','💯','study',6,12,20,[0,7,0,2,2],['study','mind'],['f_school'],[],{lvl:2});
-  E('Первый урок','📐','study',6,12,20,[0,4,0,1,2],['study','mind'],['f_school'],[],{lvl:2});
-  E('Школьный кружок','🛠','study',6,14,14,[0,6,-5,2,2],['study','social'],['f_school'],[],{lvl:2});
-  E('Первая любовь','💘','love',12,19,16,[0,15,0,3,3],['love'],['f_school'],['hadlove'],{once:1,star:1,lvl:3,give:['love_first']});
-  E('Выпускные экзамены','🎓','study',15,19,20,[0,0,0,2,3],['study','mind'],['f_school'],[],{once:1,star:1,lvl:3,roll:{p:c=>.45+(c.a('mind')?.3:0)+aw()*.2,win:{t:'Экзамены сданы! Дороги открыты',ic:'🎉',fx:{m:9},set:['f_exams_ok']},lose:{t:'Экзамены провалены',ic:'😞',fx:{m:-9},set:['f_exams_fail']}}});
-  E('Поступил в институт','🎓','study',17,24,22,[0,12,-30,3,4],['study','mind'],['f_school','f_exams_ok'],['f_inst'],{once:1,star:1,lvl:3,give:['student']});
-  E('Первая сессия','🧾','study',17,25,16,[0,6,0,2,3],['study','mind'],['f_inst'],[],{lvl:3});
-  E('Первая работа','💼','career',17,30,18,[0,8,60,2,3],['career','money'],['f_school'],[],{once:1,lvl:4,give:[{id:'job',sal:90,stress:1,nm:'Первая работа'}]});
-  E('Первый цикл','🌙','health',10,15,16,[-2,-4,0,3,3],['health','spirit'],['f_kindergarten'],['f_cycle'],{once:1,sex:'f',star:1,lvl:3});
-  E('Боли каждый месяц','🌡','health',12,50,10,[-4,-5,-4,1,1],['health','illness'],['f_cycle'],[],{sex:'f',cd:3,lvl:3});
-  E('Гинеколог впервые','🩺','health',13,22,10,[0,-3,-12,3,2],['health','mind'],['f_cycle'],[],{sex:'f',once:1,lvl:3});
-  E('Беременность','🤰','family',18,45,9,[2,12,-30,6,2],['family','health'],['partner'],['f_preg'],{sex:'f',cd:6,lvl:4});
-  E('Роды','🍼','family',18,46,10,[-8,18,-60,8,5],['family','health'],['f_preg'],['kids1'],{sex:'f',cnt:['kids'],give:['parent'],cd:6,star:1,lvl:4});
-  E('Послеродовая депрессия','🌧','health',18,46,5,[-5,-15,-20,4,-3],['health','mind'],['kids1'],[],{sex:'f',give:['depression'],cd:8,lvl:4});
-  E('Декрет','🍼','career',18,46,7,[1,6,-20,3,1],['career','family'],['kids1'],[],{sex:'f',give:['decree'],cd:8,lvl:4});
-  E('Менопауза','🌡','health',44,58,10,[-3,-5,-10,5,3],['health','spirit'],[],['f_meno'],{sex:'f',once:1,lvl:6});
-  E('Маммография','🔬','health',38,85,6,[2,1,-12,3,2],['health','will'],[],[],{sex:'f',cd:5,lvl:5});
-  E('Бесплодие: диагноз','📋','family',22,45,3,[-2,-14,-30,4,2],['family','health'],[],['f_infertile'],{sex:'f',once:1,lvl:4});
-  E('ЭКО: получилось','👶','family',24,46,2,[6,20,-60,9,5],['family','health'],['f_infertile'],['kids1'],{sex:'f',once:1,star:1,cnt:['kids'],give:['parent'],lvl:5});
-  E('Подруга детства','👭','social',6,16,12,[0,9,0,3,2],['social'],[],['f_gf'],{sex:'f',once:1,lvl:2});
-  E('Женский круг','🌸','spirit',20,88,5,[1,9,-10,7,3],['spirit','social'],[],[],{sex:'f',give:['club'],cd:6,lvl:4});
-  E('Дискриминация на работе','⚖️','career',20,62,5,[0,-9,-15,-2,1],['career','danger'],['employed'],[],{sex:'f',cd:7,lvl:5});
-  E('Стеклянный потолок','🧊','career',28,60,4,[0,-8,0,-1,2],['career','will'],['employed'],[],{sex:'f',cd:8,lvl:5});
-  E('Мать-одиночка','🤱','family',18,50,3,[-4,-6,-40,8,2],['family','will'],['kids1'],[],{sex:'f',rm:['partner','married'],cd:10,lvl:4});
-  E('Научилась защищать границы','🛡','spirit',16,75,6,[1,8,0,7,3],['spirit','will'],[],[],{sex:'f',cd:6,lvl:4});
-  E('Стала бабушкой','👵','family',45,85,6,[0,15,-30,7,4],['family'],['kids1'],[],{sex:'f',once:1,star:1,give:['grandkids'],lvl:6});
-  E('Голос сломался','🎙','health',12,17,14,[0,-3,0,2,2],['health','body'],[],[],{sex:'m',once:1,lvl:3});
-  E('Повестка','📋','career',17,27,14,[0,-4,0,1,1],['career','will'],['f_school'],[],{sex:'m',cd:4,lvl:3});
-  E('Армия','🪖','career',18,27,10,[-3,-8,10,3,3],['career','will','body'],['f_school'],['f_served'],{sex:'m',give:['army'],once:1,star:1,lvl:3});
-  E('Стал ветераном','🎖','spirit',20,92,4,[0,5,0,7,3],['spirit','will'],['f_served'],[],{sex:'m',once:1,lvl:5});
-  E('Простатит','🩺','health',30,85,5,[-8,-7,-25,2,-1],['health','illness'],[],[],{sex:'m',cd:8,lvl:5});
-  E('Стал отцом','👨‍👧','family',18,62,9,[0,16,-50,8,4],['family'],['partner'],['kids1'],{sex:'m',once:1,star:1,cnt:['kids'],give:['parent'],lvl:4});
-  E('Мужская дружба','🤜','social',10,92,8,[0,9,-5,4,2],['social'],[],['f_bf'],{sex:'m',cd:4,lvl:2});
-  E('Первая драка','👊','danger',7,18,8,[-5,-2,0,-2,-1],['danger','body'],[],[],{sex:'m',cd:5,lvl:2});
-  E('Рыбалка с отцом','🎣','family',6,45,7,[1,9,-5,4,2],['family','spirit'],[],[],{sex:'m',cd:5,lvl:2});
-  E('Выгорел как добытчик','🔥','health',28,62,4,[-6,-12,0,2,-2],['health','burnout'],['employed'],[],{sex:'m',give:['burnout'],cd:8,lvl:5});
-  E('Спортзал впервые','🏋️','health',14,45,7,[4,6,-10,2,2],['sport','body'],[],[],{sex:'m',give:['runner'],cd:5,lvl:3});
-  E('Инфаркт: выжил','🫀','health',40,94,2,[-18,7,-80,7,3],['health','illness'],[],[],{sex:'m',give:['hospital','battle'],cd:14,lvl:5});
-  E('Стал дедом','👴','family',45,88,6,[0,15,-30,7,4],['family'],['kids1'],[],{sex:'m',once:1,star:1,give:['grandkids'],lvl:6});
-  E('Кризис мужской роли','🌫','spirit',35,58,5,[0,-10,0,5,3],['spirit','mind'],[],[],{sex:'m',cd:8,lvl:5});
-  E('Микрозайм до зарплаты','🕳','money',16,85,1.2,[0,-5,30,-3,-1.5],['debt','money','danger'],[],['f_microloan'],{sub:1,give:['debt'],cd:4,lvl:4});
-  E('Занял у друга','🤝','money',14,85,1.2,[0,-2,40,1,-.5],['debt','money','social'],[],[],{sub:1,cd:4,lvl:3});
-  E('Кредитная карта','💳','money',18,80,1.2,[0,2,50,-1,-1],['debt','money'],[],[],{sub:1,give:['credit'],cd:5,lvl:4});
-  E('Рассрочка на год','🧾','money',18,80,1.2,[0,1,20,-1,-.5],['debt','money'],[],[],{sub:1,cd:4,lvl:4});
-  E('Сдал в ломбард','🏦','money',18,90,1.2,[0,-4,18,-1,-.5],['debt','money'],[],[],{sub:1,cd:4,lvl:4});
-  E('Занял у родителей','👪','money',14,60,1.2,[0,-3,35,0,-.5],['debt','money','family'],[],[],{sub:1,cd:4,lvl:3});
-  E('Просрочка по ЖКХ','⚠️','money',18,92,1.2,[0,-7,-12,-2,-1],['debt','money','danger'],[],[],{sub:1,cd:4,lvl:4});
-  E('Перезанял, чтобы отдать','🔁','money',18,85,1.2,[0,-8,-15,-3,-1.5],['debt','money','danger'],[],[],{sub:1,give:['debt'],cd:5,lvl:5});
-  E('Прогулка вместо покупки','🚶','life',3,96,1.2,[2,5,0,2,1.5],['life','body'],[],[],{sub:1,cd:2,lvl:1});
-  E('Библиотека вместо книги','📚','life',6,96,1.2,[0,5,0,3,2],['book','mind'],[],[],{sub:1,cd:2,lvl:2});
-  E('Пикник вместо ресторана','🧺','life',6,96,1.2,[1,6,-3,2,1.5],['food','social'],[],[],{sub:1,cd:2,lvl:2});
-  E('Велосипед вместо такси','🚴','life',8,85,1.2,[3,4,0,2,1],['body','sport'],[],[],{sub:1,cd:2,lvl:2});
-  E('Домашний ужин','🍳','life',6,96,1.2,[2,5,-2,1,1],['food','life'],[],[],{sub:1,cd:2,lvl:2});
-  E('Бесплатный концерт в парке','🎶','life',6,96,1.2,[0,8,0,2,1.5],['art','social'],[],[],{sub:1,cd:3,lvl:2});
-  E('Починил вместо купил','🔧','life',12,96,1.2,[0,6,-2,3,2],['will','life'],[],[],{sub:1,cd:3,lvl:3});
-  E('Обменялся вещами','🔄','life',10,96,1.2,[0,5,0,3,1.5],['social','life'],[],[],{sub:1,cd:3,lvl:2});
-  E('Отложил мечту на год','🌙','spirit',12,96,1.2,[0,-3,0,4,2.5],['spirit','will'],[],[],{sub:1,cd:4,lvl:3});
-  E('Нашёл бесплатное','🎁','life',6,96,1.2,[0,7,0,2,1],['luck','life'],[],[],{sub:1,cd:3,lvl:1});
-  const UNI=[['Тихий день','🌤',[0,2,0,1,.5]],['Вдох и выдох','🌬',[1,2,0,1,1]],['Смотрел в окно','🪟',[0,2,0,1,1]],['Слышал дождь','🌧',[0,3,0,1,1]],['Запах хлеба','🍞',[0,3,0,1,.5]],['Тёплый свет','☀️',[0,3,0,1,1]],['Молчание','🤍',[0,2,0,2,1.5]],['Смех рядом','😄',[0,4,0,1,1]],['Чужая доброта','🤲',[0,4,0,3,1.5]],['Прошёл день','🌗',[0,1,0,1,.5]],['Ветер в лице','🍃',[0,3,0,1,1]],['Тень на стене','🌒',[0,2,0,1,1]],['Чей-то голос','🗣',[0,2,0,1,1]],['Пылинка в луче','✨',[0,3,0,2,1.5]],['Сердце бьётся','❤️',[1,2,0,1,1]],['Просто быть','🪷',[0,3,0,2,2]]];
+  E('Выпускные экзамены','🎓','study',15,19,20,[0,0,0,2,3],['study','mind'],['f_school'],[],{once:1,star:1,lvl:3,roll:{p:c=>.45+(c.a('mind')?.3:0)+c.aw/100*.2,win:{t:'Экзамены сданы!',ic:'🎉',fx:{m:7},set:['f_exams_ok']},lose:{t:'Экзамены провалены',ic:'😞',fx:{m:-8},set:['f_exams_fail']}}});
+  E('Поступил в институт','🎓','study',17,24,22,[0,10,-30,3,4],['study','mind'],['f_school','f_exams_ok'],['f_inst'],{once:1,star:1,lvl:3,give:['student']});
+
+  /* РАБОТА И ДОХОДЫ — чтобы деньги не только утекали */
+  E('Разнорабочий','🧱','career',16,60,9,[0,3,0,1,1],['career','money','income'],['f_school'],[],{lvl:3,cd:5,give:[{id:'job',sal:60,stress:2,nm:'Разнорабочий'}]});
+  E('Курьер','🚴','career',16,55,9,[0,3,0,1,1],['career','money','income'],['f_school'],[],{lvl:3,cd:5,give:[{id:'job',sal:70,stress:2,nm:'Курьер'}]});
+  E('Продавец','🛒','career',16,60,9,[0,3,0,1,1],['career','money','income'],['f_school'],[],{lvl:3,cd:5,give:[{id:'job',sal:75,stress:2,nm:'Продавец'}]});
+  E('Официант','🍽','career',16,55,9,[0,3,0,1,1],['career','money','income'],['f_school'],[],{lvl:3,cd:5,give:[{id:'job',sal:80,stress:2,nm:'Официант'}]});
+  E('Офисный помощник','🏢','career',18,60,8,[0,3,0,1,1.5],['career','money','income'],['f_school'],[],{lvl:3,cd:5,give:[{id:'job',sal:90,stress:2,nm:'Помощник'}]});
+  E('Водитель','🚗','career',18,65,7,[0,3,0,1,1.5],['career','money','income'],['f_license'],[],{lvl:4,cd:5,give:[{id:'job',sal:110,stress:2,nm:'Водитель'}]});
+  E('Учитель','🧑‍🏫','career',22,65,6,[0,4,0,2,2],['career','money','income'],['graduate'],[],{lvl:4,cd:6,give:[{id:'job',sal:120,stress:2,nm:'Учитель'}]});
+  E('Джуниор-программист','💻','career',18,60,7,[0,4,0,2,2],['career','money','income'],['f_school'],[],{lvl:4,cd:6,give:[{id:'job',sal:150,stress:2,nm:'Программист'}]});
+  E('Работа по специальности','💼','career',21,65,7,[0,5,0,2,2],['career','money','income'],['graduate'],[],{lvl:4,cd:6,give:[{id:'job',sal:160,stress:2,nm:'Специалист'}]});
+  E('Повышение зарплаты','📈','career',20,65,6,[0,6,0,1,1],['career','money'],['employed'],[],{lvl:4,cd:4,give:[{id:'job',mul:1.2}]});
+  E('Халтура на выходные','🛠','career',16,70,7,[-1,2,30,0,.8],['career','money','income'],[],[],{lvl:3,cd:3});
+  E('Разгрузка вагонов','📦','career',16,60,6,[-2,1,25,0,.5],['career','money','income','body'],[],[],{lvl:3,cd:3});
+  E('Нашёл деньги на улице','💵','money',5,95,6,[0,4,12,1,.8],['money','income','luck'],[],[],{lvl:1,cd:4});
+  E('Вернули старый долг','🤝','money',16,95,6,[0,5,40,1,.8],['money','income'],[],[],{lvl:3,cd:4});
+  E('Кэшбэк на карту','💳','money',18,90,6,[0,3,8,0,.5],['money','income'],[],[],{lvl:3,cd:4});
+  E('Налоговый вычет','🧾','money',20,80,5,[0,4,25,1,1],['money','income','mind'],[],[],{lvl:4,cd:5});
+  E('Подарок деньгами','🎁','money',5,90,6,[0,5,20,2,.8],['money','income','family'],[],[],{lvl:1,cd:3});
+  E('Мелкий выигрыш в лотерею','🎰','money',14,90,5,[0,6,15,0,.5],['money','income','luck'],[],[],{lvl:3,cd:4});
+  E('Продал ненужные вещи','📦','money',10,90,6,[0,4,18,1,.8],['money','income'],[],[],{lvl:2,cd:3});
+  E('Годовая премия','🧧','money',20,65,6,[0,6,70,1,1],['money','income'],['employed'],[],{lvl:4,cd:5});
+  E('Возврат ошибочного списания','💳','money',18,90,5,[0,4,12,1,.5],['money','income'],[],[],{lvl:3,cd:5});
+  E('Помог соседу за плату','🤝','money',10,90,6,[0,4,10,3,1],['money','income','deed'],[],[],{lvl:2,cd:3});
+
+  /* БЕСПЛАТНЫЕ подмены (не дают минуса к деньгам) */
+  E('Прогулка вместо покупки','🚶','life',3,96,1.2,[2,5,0,2,1.5],['life','body'],[],[],{lvl:1,sub:1,cd:2});
+  E('Библиотека вместо книги','📚','life',6,96,1.2,[0,5,0,3,2],['book','mind'],[],[],{lvl:2,sub:1,cd:2});
+  E('Пикник вместо ресторана','🧺','life',6,96,1.2,[1,5,0,2,1.5],['food','social'],[],[],{lvl:2,sub:1,cd:2});
+  E('Велосипед вместо такси','🚴','life',8,85,1.2,[3,4,0,2,1],['body','sport'],[],[],{lvl:2,sub:1,cd:2});
+  E('Домашний ужин','🍳','life',6,96,1.2,[2,4,0,1,1],['food','life'],[],[],{lvl:2,sub:1,cd:2});
+  E('Бесплатный концерт в парке','🎶','life',6,96,1.2,[0,6,0,2,1.5],['art','social'],[],[],{lvl:2,sub:1,cd:3});
+  E('Починил вместо купил','🔧','life',12,96,1.2,[0,5,0,3,2],['will','life'],[],[],{lvl:3,sub:1,cd:3});
+  E('Обменялся вещами','🔄','life',10,96,1.2,[0,4,0,3,1.5],['social','life'],[],[],{lvl:2,sub:1,cd:3});
+  E('Бесплатный кружок','🎨','study',6,18,1.2,[0,6,0,3,2.5],['study','art'],[],[],{lvl:2,sub:1,cd:3});
+  E('Взял книгу в библиотеке','📖','study',6,95,1.2,[0,5,0,3,2.5],['study','book'],[],[],{lvl:2,sub:1,cd:3});
+  E('Нашёл бесплатное','🎁','life',6,96,1.2,[0,6,0,2,1],['luck','life'],[],[],{lvl:1,sub:1,cd:3});
+
+  const UNI=[['Тихий день','🌤',[0,2,0,1,.5]],['Вдох и выдох','🌬',[1,2,0,1,1]],['Смотрел в окно','🪟',[0,2,0,1,1]],['Слышал дождь','🌧',[0,3,0,1,1]],['Запах хлеба','🍞',[0,3,0,1,.5]],['Тёплый свет','☀️',[0,3,0,1,1]],['Молчание','🤍',[0,2,0,2,1.5]],['Смех рядом','😄',[0,4,0,1,1]],['Чужая доброта','🤲',[0,4,0,3,1.5]],['Прошёл день','🌗',[0,1,0,1,.5]],['Сердце бьётся','❤️',[1,2,0,1,1]],['Просто быть','🪷',[0,3,0,2,2]]];
   UNI.forEach(u=>E(u[0],u[1],'life',0,96,1.4,u[2],['life','spirit'],[],[],{cd:1,lvl:0}));
 });
 }
@@ -1019,10 +922,23 @@ function dwellNeed(){return (!G||!G.diff)?1:clamp(G.temp.dwell*lerp(1.14,.86,aw(
 function tierNeed(){return G&&G.frontier<6?TIER_REQ[G.frontier+1]:0;}
 function tierProg(){return G?G.lvlDone[G.frontier]:0;}
 function rebuildFlags(){G.flags=new Set(G.pflags);G.effs.forEach(x=>(x.def.flags||[]).forEach(f=>G.flags.add(f)));}
-function score(e){const f=e.fx||{};return(f.h||0)+(f.m||0)+(f.k||0)*1.2+(f.c||0)/40+(f.aw||0)*2+(e.star?6:0)+(e.death?-8:0);}
-function addAw(d){if(G&&d)G.awBonus=clamp(G.awBonus+d,-.4,.5);}
+function score(e){const f=e.fx||{};return num(f.h)+num(f.m)+num(f.k)*1.2+num(f.c)/40+num(f.aw)*2+(e.star?6:0)+(e.death?-8:0);}
+function guardStats(){
+  if(!G||!G.diff)return;
+  if(!isFinite(G.hp))G.hp=50;
+  if(!isFinite(G.mood))G.mood=50;
+  if(!isFinite(G.cash))G.cash=0;
+  if(!isFinite(G.karma))G.karma=0;
+  if(!isFinite(G.awBase))G.awBase=.01;
+  if(!isFinite(G.awBonus))G.awBonus=0;
+  G.hp=clamp(G.hp,0,100);G.mood=clamp(G.mood,0,100);G.karma=clamp(G.karma,-100,100);
+  G.awBase=clamp(G.awBase,.01,1);G.awBonus=clamp(G.awBonus,-.4,.5);
+  if(!isFinite(G.py))G.py=laneY(START_LANE);
+  if(!isFinite(G.ageF))G.ageF=G.age;
+}
+function addAw(d){if(G&&isFinite(d))G.awBonus=clamp(G.awBonus+d,-.4,.5);}
 function awFromCard(e,fx){
-  let d=(fx.aw||0)/100*G.temp.aw;
+  let d=num(fx.aw)/100*G.temp.aw;
   const cap=e.star?.06:.02;
   d=clamp(d,-cap,cap);
   if(e.tags.includes('vice'))d-=.008;
@@ -1033,28 +949,30 @@ function awFromCard(e,fx){
 }
 function applyFx(fx,moodK){
   if(!fx)return;
-  if(fx.h)G.hp=clamp(G.hp+fx.h,0,100);
-  if(fx.m){const k=moodK||1;G.mood=clamp(G.mood+(fx.m<0?fx.m/k:fx.m*k),0,100);}
-  if(fx.c){G.cash+=fx.c;if(G.cash>G.maxCash)G.maxCash=G.cash;}
-  if(fx.k)G.karma=clamp(G.karma+fx.k,-100,100);
+  const h=num(fx.h),m=num(fx.m),c=num(fx.c),k=num(fx.k);
+  if(h)G.hp=clamp(G.hp+h,0,100);
+  if(m){const q=num(moodK)||1;G.mood=clamp(G.mood+(m<0?m/q:m*q),0,100);}
+  if(c){G.cash+=c;if(G.cash>G.maxCash)G.maxCash=G.cash;}
+  if(k)G.karma=clamp(G.karma+k,-100,100);
+  guardStats();
 }
 function stateEffects(){
   const L=[];
   if(!G||!G.diff)return L;
-  if(G.cash<60)L.push({ic:'🪙',n:'Без денег',tip:'Дорогие карты покупок подменяются долгами, рассрочками и бесплатными радостями. Замен: '+(G.subst||0)+'.',kind:'state'});
+  if(G.cash<60)L.push({ic:'🪙',n:'Без денег',tip:'Траты подменяются бесплатным. Замен: '+(G.subst||0)+'.'});
+  if(G.cash<0)L.push({ic:'🕳',n:'В долгах '+fmtCash(Math.round(G.cash))+' из '+fmtCash(debtLimit()),tip:'Банк кредитует только до предела '+fmtCash(debtLimit())+'. Он растёт от работы, здоровья, партнёра, осознанности и кармы.'});
   const b=blurPx();
-  if(b>.25)L.push({ic:'🌫',n:'Туман '+b.toFixed(1)+'px',tip:'Чем ниже настроение, тем сильнее размытие: смысл событий труднее разглядеть.',kind:'state'});
+  if(b>.25)L.push({ic:'🌫',n:'Туман '+b.toFixed(1)+'px',tip:'Чем ниже настроение, тем сильнее размытие карт.'});
   const hk=healthK(),tk=trainK(),ww=wanderWeight();
-  if(hk<.92)L.push({ic:'🐢',n:'Слабость ×'+hk.toFixed(2),tip:'Скорость души умножается на здоровье. Болезни и старость замедляют.',kind:'state'});
-  if(tk>1.05)L.push({ic:'💪',n:'Тренировки ×'+tk.toFixed(2),tip:'Физические тренировки усиливают давление — до ×1.95.',kind:'state'});
-  if(ww>.45)L.push({ic:'🌀',n:'Блуждание ×'+ww.toFixed(2),tip:'При низкой осознанности случайное блуждание сильнее твоего давления.',kind:'state'});
-  if(G.hp<40)L.push({ic:'🦠',n:'Больше болезней',tip:'При здоровье ниже 40 опасные и болезненные карты приходят на 35% чаще.',kind:'state'});
-  if(G.mood<30)L.push({ic:'🕯',n:'Поиск смысла',tip:'При настроении ниже 30 духовные события чаще, любовные — реже.',kind:'state'});
-  if(G.effs.some(x=>x.def.id==='debt'))L.push({ic:'🕳',n:'Долговая петля',tip:'Долговые карты приходят вдвое чаще, покупки — втрое реже.',kind:'state'});
-  if(G.flags.has('addicted'))L.push({ic:'🍺',n:'Зависимость',tip:'Осознанность падает каждый год, пороки чаще.',kind:'state'});
-  if(G.effs.some(x=>x.def.id==='hospital'))L.push({ic:'🏥',n:'Больница',tip:'Душа медленнее, осознанность проседает.',kind:'state'});
-  if(G.flags.has('fame'))L.push({ic:'🌟',n:'На виду',tip:'Слава притягивает мошенников и обман.',kind:'state'});
-  if(G.frontier<6)L.push({ic:'🪜',n:'Уровень '+TIERS[G.frontier].r+' · '+tierProg()+'/'+tierNeed(),tip:'Чтобы открыть '+TIERS[G.frontier+1].r+' «'+TIERS[G.frontier+1].n+'», проживи ещё '+Math.max(0,tierNeed()-tierProg())+' '+plural(Math.max(0,tierNeed()-tierProg()),'карту','карты','карт')+' уровня '+TIERS[G.frontier].r+'. Высшие уровни не приходят раньше.',kind:'state'});
+  if(hk<.92)L.push({ic:'🐢',n:'Слабость ×'+hk.toFixed(2),tip:'Скорость души умножается на здоровье.'});
+  if(tk>1.05)L.push({ic:'💪',n:'Тренировки ×'+tk.toFixed(2),tip:'Тренировки усиливают давление до ×1.95.'});
+  if(ww>.45)L.push({ic:'🌀',n:'Блуждание ×'+ww.toFixed(2),tip:'При низкой осознанности блуждание сильнее давления.'});
+  if(G.hp<40)L.push({ic:'🦠',n:'Больше болезней',tip:'При здоровье ниже 40 опасные карты на 35% чаще.'});
+  if(G.mood<30)L.push({ic:'🕯',n:'Поиск смысла',tip:'При настроении ниже 30 духовные события чаще.'});
+  if(G.effs.some(x=>x.def.id==='debt'))L.push({ic:'🕳',n:'Долговая петля',tip:'Долговые карты вдвое чаще, покупки втрое реже.'});
+  if(G.flags.has('addicted'))L.push({ic:'🍺',n:'Зависимость',tip:'Осознанность падает каждый год.'});
+  if(G.effs.some(x=>x.def.id==='hospital'))L.push({ic:'🏥',n:'Больница',tip:'Душа медленнее, осознанность проседает.'});
+  if(G.frontier<6)L.push({ic:'🪜',n:'Уровень '+TIERS[G.frontier].r+' · '+tierProg()+'/'+tierNeed(),tip:'До '+TIERS[G.frontier+1].r+' «'+TIERS[G.frontier+1].n+'» осталось '+Math.max(0,tierNeed()-tierProg())+' карт.'});
   return L;
 }
 function renderChips(){
@@ -1071,16 +989,15 @@ function renderChips(){
     el.className='fchip '+x.def.kind;
     const dur=x.def.dur>=1e8?'∞':Math.max(1,Math.ceil(x.left))+'г';
     const parts=[];
-    if(x.def.id==='job'&&x.sal!=null){parts.push('💰+'+Math.round(x.sal*(x.mul||1))+'к');if(x.stress)parts.push('😊−'+x.stress);}
-    else{const t=x.def.tick;if(t.h)parts.push('❤️'+(t.h>0?'+':'')+t.h);if(t.m)parts.push('😊'+(t.m>0?'+':'')+t.m);if(t.c)parts.push('💰'+(t.c>0?'+':'')+Math.round(t.c*(x.mul||1))+'к');if(t.k)parts.push('☸️'+(t.k>0?'+':'')+t.k);}
+    if(x.def.id==='job'&&x.sal!=null){parts.push('💰+'+Math.round(num(x.sal)*(num(x.mul)||1))+'к');if(x.stress)parts.push('😊−'+x.stress);}
+    else{const t=x.def.tick;if(t.h)parts.push('❤️'+(t.h>0?'+':'')+t.h);if(t.m)parts.push('😊'+(t.m>0?'+':'')+t.m);if(t.c)parts.push('💰'+(t.c>0?'+':'')+Math.round(num(t.c)*(num(x.mul)||1))+'к');if(t.k)parts.push('☸️'+(t.k>0?'+':'')+t.k);}
     const nm=sexText(x.name||x.def.name);
-    el.dataset.tip=nm+'|Состояние, которое действует каждый год'+(parts.length?': '+parts.join(' '):'')+(x.def.dur<1e8?'. Осталось '+dur:'');
+    el.dataset.tip=nm+'|Действует каждый год'+(parts.length?': '+parts.join(' '):'')+(x.def.dur<1e8?'. Осталось '+dur:'');
     el.innerHTML=`<span class="ci">${x.def.ic}</span><span class="cn">${nm}</span><span class="cd">${dur}</span>`;
     box.appendChild(el);
   });
   if(!box.children.length)box.innerHTML='<span id="fxempty">Пока чисто — ни привязанностей, ни тревог</span>';
 }
-/* ---- лестница уровней ---- */
 function buildLadder(){
   const box=$('ladder');
   box.querySelectorAll('.tier').forEach(e=>e.remove());
@@ -1100,7 +1017,7 @@ function buildLadder(){
   const rl=$('rulesLadder');rl.innerHTML='';
   TIERS.forEach((t,i)=>{
     const el=document.createElement('div');el.className='rl-row';el.style.borderColor=t.c+'44';
-    el.innerHTML=`<b style="color:${t.c}">${t.r}</b><span class="rn">${t.n}</span><span style="color:#c9c0e4">${t.d}</span><span class="rr">${i?'нужно '+TIER_REQ[i]+' × '+TIERS[i-1].r:'доступен сразу'}</span>`;
+    el.innerHTML=`<b style="color:${t.c}">${t.r}</b><span class="rn">${t.n}</span><span style="color:#c9c0e4">${t.d}</span><span class="rr">${i?'нужно '+TIER_REQ[i]+' × '+TIERS[i-1].r:'сразу'}</span>`;
     rl.appendChild(el);
   });
 }
@@ -1108,26 +1025,22 @@ function updateLadder(){
   if(!G||!G.diff)return;
   const need=tierNeed(),prog=tierProg();
   document.querySelectorAll('#ladder .tier').forEach(el=>{
-    const i=+el.dataset.i,t=TIERS[i];
+    const i=+el.dataset.i;
     const done=i<G.frontier,cur=i===G.frontier,lock=i>G.frontier;
     el.classList.toggle('done',done);el.classList.toggle('cur',cur);el.classList.toggle('lock',lock);
     const fill=el.querySelector('.tfill'),pr=el.querySelector('.tprog');
     if(done){fill.style.width='100%';pr.textContent='✓ '+G.lvlDone[i];}
-    else if(cur){
-      const p=need?clamp(prog/need,0,1):1;
-      fill.style.width=(p*100)+'%';
-      pr.textContent=G.frontier>=6?'макс':prog+'/'+need;
-    }else{fill.style.width='0%';pr.textContent='🔒';}
-    let tip=t.r+' · '+t.n+'|'+t.d+' ';
-    if(lock)tip+='Закрыто: нужно прожить '+TIER_REQ[i]+' '+plural(TIER_REQ[i],'карту','карты','карт')+' уровня '+TIERS[i-1].r+' «'+TIERS[i-1].n+'». Сейчас: '+G.lvlDone[i-1]+'.';
-    else if(cur)tip+=G.frontier>=6?'Высший уровеньReached. Прожито карт: '+G.lvlDone[i]+'.':'Открыто. Прожито '+prog+' из '+need+' — до уровня '+TIERS[i+1].r+' «'+TIERS[i+1].n+'».';
-    else tip+='Пройдено: '+G.lvlDone[i]+' '+plural(G.lvlDone[i],'карта','карты','карт')+'.';
-    el.dataset.tip=tip.replace('Reached','');
+    else if(cur){fill.style.width=((need?clamp(prog/need,0,1):1)*100)+'%';pr.textContent=G.frontier>=6?'макс':prog+'/'+need;}
+    else{fill.style.width='0%';pr.textContent='🔒';}
+    let tip=TIERS[i].r+' · '+TIERS[i].n+'|'+TIERS[i].d+' ';
+    if(lock)tip+='Закрыто: нужно '+TIER_REQ[i]+' карт уровня '+TIERS[i-1].r+'. Сейчас: '+G.lvlDone[i-1]+'.';
+    else if(cur)tip+=G.frontier>=6?'Высший уровень. Прожито '+prog+'.':'Прожито '+prog+' из '+need+' до '+TIERS[i+1].r+'.';
+    else tip+='Пройдено: '+G.lvlDone[i]+'.';
+    el.dataset.tip=tip;
   });
   $('tierChip').textContent='🎓 '+TIERS[G.frontier].r;
   $('tierChip').style.color=TIERS[G.frontier].c;
   $('tierChip').style.borderColor=TIERS[G.frontier].c+'66';
-  $('tierChip').dataset.tip='🎓 Уровень '+TIERS[G.frontier].r+' · '+TIERS[G.frontier].n+'|'+(G.frontier>=6?'Высший уровень открыт. Прожито '+prog+' карт.':'Прожито '+prog+' из '+need+' карт этого уровня. Следующий — '+TIERS[G.frontier+1].r+' «'+TIERS[G.frontier+1].n+'». Высшие уровни не приходят, пока не прожиты низшие.');
 }
 function unlockTiers(){
   let guard=0;
@@ -1146,14 +1059,20 @@ function unlockTiers(){
 }
 function addEffect(g){
   const id=typeof g==='string'?g:g.id;const def=EFFS[id];if(!def)return;
-  if(id==='job'&&g.sal==null&&!G.effs.some(x=>x.def.id==='job'))return;
+  if(id==='job'&&(typeof g==='string'||g.sal==null)&&!G.effs.some(x=>x.def.id==='job'))return;
   (def.cures||[]).forEach(cid=>removeEffect(cid));
   if(def.slot)G.effs=G.effs.filter(x=>x.def.slot!==def.slot);
   const ex=G.effs.find(x=>x.def.id===id);
-  if(ex){ex.left=def.dur;if(g.mul)ex.mul=(ex.mul||1)*g.mul;if(g.sal!=null){ex.sal=g.sal;ex.stress=g.stress||0;ex.name='Работа · '+(g.nm||'');}}
-  else{
-    const inst={def,left:def.dur,mul:g.mul||1};
-    if(g.sal!=null){inst.sal=g.sal;inst.stress=g.stress||0;inst.name='Работа · '+(g.nm||'');}
+  if(ex){
+    ex.left=def.dur;
+    if(typeof g==='object'){
+      if(g.mul!=null)ex.mul=(num(ex.mul)||1)*(num(g.mul)||1);
+      if(g.sal!=null){ex.sal=num(g.sal);ex.stress=num(g.stress);ex.name='Работа · '+(g.nm||'');}
+    }
+  }else{
+    const inst={def,left:def.dur,mul:1,sal:null,stress:0};
+    if(typeof g==='object'&&g.sal!=null){inst.sal=num(g.sal);inst.stress=num(g.stress);inst.name='Работа · '+(g.nm||'');}
+    if(typeof g==='object'&&g.mul!=null)inst.mul=num(g.mul)||1;
     G.effs.push(inst);
     if(AW_ADD[id]){addAw(AW_ADD[id]);floatFx({aw:AW_ADD[id]*100});}
   }
@@ -1167,9 +1086,9 @@ function expireEffect(x){
   const d=x.def;
   if(d.onEndRoll){
     if(Math.random()<d.onEndRoll.deathP*(G.abil.includes('body')?.75:1)*G.diff.fatal){G.lastDamage=d.onEndRoll.cause;startDeath(d.onEndRoll.cause);return;}
-    const w=d.onEndRoll.win;toast(w.ic,w.t,w.fx,'good');applyFx(w.fx,G.temp.mood);sfxBell();
+    const w=d.onEndRoll.win;toast(w.ic,w.t,w.fx,'good');applyFx(hardenFx(w.fx),G.temp.mood);sfxBell();
   }else if(d.onEnd){
-    toast(d.onEnd.ic||d.ic,sexText(d.onEnd.t),d.onEnd.fx,'spirit');applyFx(d.onEnd.fx,G.temp.mood);
+    toast(d.onEnd.ic||d.ic,sexText(d.onEnd.t),d.onEnd.fx,'spirit');applyFx(hardenFx(d.onEnd.fx),G.temp.mood);
     (d.onEnd.give||[]).forEach(g=>addEffect(g));
   }
 }
@@ -1177,16 +1096,16 @@ function yearTick(){
   const a=G.age;
   for(let i=G.effs.length-1;i>=0;i--){
     const x=G.effs[i];
-    if(x.def.id==='job'&&x.sal!=null)applyFx({c:Math.round(x.sal*(x.mul||1)),m:-x.stress},G.temp.mood);
-    else{const t=x.def.tick;applyFx({h:t.h||0,m:t.m||0,c:Math.round((t.c||0)*(x.mul||1)),k:t.k||0},G.temp.mood);}
+    if(x.def.id==='job'&&x.sal!=null)applyFx(hardenFx({c:Math.round(num(x.sal)*(num(x.mul)||1)),m:-num(x.stress)}),G.temp.mood);
+    else{const t=x.def.tick;applyFx(hardenFx({h:num(t.h),m:num(t.m),c:Math.round(num(t.c)*(num(x.mul)||1)),k:num(t.k)}),G.temp.mood);}
     if(x.def.id==='meditation')G.cnt.medYears=(G.cnt.medYears||0)+1;
     x.left--;
     if(x.left<=0){G.effs.splice(i,1);expireEffect(x);if(G.state!=='play')return;}
   }
   rebuildFlags();
-  if(a>=18)applyFx({c:-(22+(G.flags.has('parent')?10:0)+(G.flags.has('homeowner')?4:14))});
-  if(a>45)applyFx({h:-(a-45)*.085*G.diff.drain});
-  applyFx({m:G.mood>50?-.8:.8,k:G.karma>0?-.6:.6});
+  if(a>=18)applyFx(hardenFx({c:-(22+(G.flags.has('parent')?10:0)+(G.flags.has('homeowner')?4:14))}));
+  if(a>45)applyFx(hardenFx({h:-(a-45)*.085*G.diff.drain}));
+  applyFx(hardenFx({m:G.mood>50?-.8:.8,k:G.karma>0?-.6:.6}));
   if(a<=AW_PEAK_AGE)G.awBase=.01+.99*(a/AW_PEAK_AGE);
   else{const illK=1+(100-G.hp)/100*2.2;G.awBase=Math.max(.04,G.awBase-.006*(1+(a-AW_PEAK_AGE)/50)*illK);}
   if(G.flags.has('addicted'))addAw(-.03);
@@ -1198,18 +1117,24 @@ function yearTick(){
   if(G.effs.some(x=>x.def.id==='mindful'))addAw(.008);
   G.awBonus*=.95;
   if(G.abil.includes('mind')&&a<=AW_PEAK_AGE)addAw(.003);
-  if(G.mood<15)applyFx({h:-2});
-  if(G.cash<-150&&!G.effs.some(x=>x.def.id==='debt')){addEffect('debt');toast('🕳','Долги давят',{},'bad');}
-  if(G.cash>60&&G.effs.some(x=>x.def.id==='debt')){removeEffect('debt');toast('✅','Долги закрыты',{m:5},'good');}
+  if(G.mood<15)applyFx(hardenFx({h:-2}));
+  /* долг сверх лимита → принудительные «Долги» */
+  const lim=debtLimit();
+  if(G.cash<-lim&&!G.effs.some(x=>x.def.id==='debt')){
+    addEffect('debt');
+    toast('🏦','Банки больше не кредитуют. Долговая петля.',{},'bad');
+  }
+  if(G.cash>60&&G.effs.some(x=>x.def.id==='debt')){removeEffect('debt');toast('✅','Долги закрыты',{m:4},'good');}
   if(G.hp<8)G.pflags.add('near_edge');
   if(G.hp>25&&G.pflags.has('near_edge'))G.pflags.add('survived_edge');
-  if(a===7&&!G.flags.has('f_school')){G.pflags.add('f_school');unlockByFlag('f_school');toast('🏫','Жизнь привела в школу',{m:3,aw:2},'spirit');applyFx({m:3});}
-  if(a===AW_PEAK_AGE)toast('🍂','Сорок. Осознанность на пике — дальше спад, и тем быстрее, чем хуже здоровье.',{},'spirit');
+  if(a===7&&!G.flags.has('f_school')){G.pflags.add('f_school');unlockByFlag('f_school');toast('🏫','Жизнь привела в школу',{m:2,aw:2},'spirit');applyFx(hardenFx({m:2}));}
+  if(a===AW_PEAK_AGE)toast('🍂','Сорок. Осознанность на пике — дальше спад.',{},'spirit');
   if(a===63&&!G.flags.has('retired'))doRetire();
   const of=OFFERS[a];
   if(of)for(const e of of)if(valid(e)&&!G.queue.some(q=>q.ev.id===e.id))G.queue.push({ev:e,until:a+2});
   if(a===18||a===35||a===55||a===75)toast('⏩','Время ускоряется',{},'spirit');
   if(a%10===0&&a>0)sfxDecade();
+  guardStats();
   if(a>=80){
     const p=(a-80)*.013*(G.abil.includes('body')?.8:1)*(G.abil.includes('luck')?.8:1)*G.diff.nat;
     if(a>=AGE_MAX||Math.random()<p){startDeath('глубокая старость',true);return;}
@@ -1217,9 +1142,9 @@ function yearTick(){
   if(G.hp<=0){startDeath(G.lastDamage||'здоровье иссякло');return;}
   fullRebuild();renderChips();updateLadder();checkAch();
 }
-function doRetire(){G.effs=G.effs.filter(x=>x.def.slot!=='job');addEffect('pension');toast('🌅','Пенсия. Глава закрыта',{m:5},'spirit');applyFx({m:5});}
+function doRetire(){G.effs=G.effs.filter(x=>x.def.slot!=='job');addEffect('pension');toast('🌅','Пенсия. Глава закрыта',{m:4},'spirit');applyFx(hardenFx({m:4}));}
 function fatalP(e){
-  let p=(e.death&&e.death.p)||.5;
+  let p=num(e.death&&e.death.p)||.5;
   p*=G.diff.fatal;
   if(G.abil.includes('luck'))p-=.12;
   if(G.abil.includes('sense'))p-=.08;
@@ -1233,16 +1158,19 @@ function collect(card){
   G.taken=(G.taken||0)+1;
   G.lvlDone[e.lvl]=(G.lvlDone[e.lvl]||0)+1;
   G.bgPulse=.55;G.bgPulseC=catColor(e.cat);
-  let fx=Object.assign({},e.fx);
+  let fx=hardenFx({h:num(e.fx.h),m:num(e.fx.m),c:num(e.fx.c),k:num(e.fx.k),aw:num(e.fx.aw)});
   let title=sexText(e.t),ic=e.ic,val=score(e);
   stopDwellTone();
   if(e.death){
     if(Math.random()<fatalP(e)){G.lastDamage=e.t;startDeath(title,!!e.death.gentle);return;}
-    fx={h:-30,m:-12,aw:-2};addEffect('hospital');title+=' — чудом выжил'+(G.sex==='f'?'а':'');val=-8;
+    fx=hardenFx({h:-30,m:-12,aw:-2});addEffect('hospital');title+=' — чудом выжил'+(G.sex==='f'?'а':'');val=-8;
     toast('🫀',title,fx,'bad');sfxBad();shake(.4);dmgFlash();addAw(-.02);
   }else if(e.roll){
-    const ok=Math.random()<e.roll.p(C);const br=ok?e.roll.win:e.roll.lose;
-    fx=br.fx||{};title=sexText(br.t);ic=br.ic||e.ic;val=score({fx});
+    let ok=false;
+    try{ok=Math.random()<num(e.roll.p(C));}catch(err){ok=Math.random()<.5;}
+    const br=(ok?e.roll.win:e.roll.lose)||{};
+    fx=hardenFx({h:num(br.fx&&br.fx.h),m:num(br.fx&&br.fx.m),c:num(br.fx&&br.fx.c),k:num(br.fx&&br.fx.k),aw:num(br.fx&&br.fx.aw)});
+    title=sexText(br.t||e.t);ic=br.ic||e.ic;val=score({fx});
     (br.set||[]).forEach(f=>{G.pflags.add(f);unlockByFlag(f);});
     (br.give||[]).forEach(g=>addEffect(g));
     toast(ic,title,fx,ok?'good':'bad');ok?sfxGood(2):sfxBad();if(!ok){shake(.25);dmgFlash();}
@@ -1250,7 +1178,7 @@ function collect(card){
   }else{
     toast(ic,title,fx,val>=3?'good':val<=-3?'bad':e.cat==='spirit'?'spirit':'good');
     if(val>=3)sfxGood(Object.keys(CATS).indexOf(e.cat)%6);else if(val<=-3){sfxBad();shake(.25);dmgFlash();}else sfxGood(5);
-    if(fx.c&&fx.c>=50)sfxCoin();
+    if(fx.c>=50)sfxCoin();
     addAw(awFromCard(e,fx));
   }
   applyFx(fx,G.temp.mood);
@@ -1258,19 +1186,17 @@ function collect(card){
   (e.rm||[]).forEach(id=>removeEffect(id));
   (e.give||[]).forEach(g=>addEffect(g));
   if(e.once)G.done.add(e.id);
-  G.cd.set(e.id,G.age+(e.cd||2));
+  G.cd.set(e.id,G.age+(num(e.cd)||2));
   G.cnt[e.cat]=(G.cnt[e.cat]||0)+1;
   const hadTrain=trainK();
   e.tags.forEach(t=>G.cnt[t]=(G.cnt[t]||0)+1);
   (e.cnt||[]).forEach(k=>G.cnt[k]=(G.cnt[k]||0)+1);
-  if(e.tags.includes('sport')&&trainK()-hadTrain>.004)toast('💪','Тренировка: сила давления ×'+trainK().toFixed(2),{},'good');
+  if(e.tags.includes('sport')&&trainK()-hadTrain>.004)toast('💪','Тренировка: сила ×'+trainK().toFixed(2),{},'good');
   G.log.push({age:G.age,t:title,bio:sexText(e.bio||lc(e.t)),score:Math.abs(score(e)),star:e.star,cat:e.cat,lvl:e.lvl});
   G.lastEvent={t:title,ic:e.ic,age:G.age,lvl:e.lvl};
   floatFx(fx);
   burst(playerX,G.py,catColor(e.cat),e.star?40:24);
-  rebuildFlags();
-  unlockTiers();
-  renderChips();checkAch();
+  rebuildFlags();unlockTiers();renderChips();checkAch();guardStats();
   if(G.hp<=0){G.lastDamage=title;startDeath('подорванное здоровье');}
 }
 function startDeath(cause,gentle){
@@ -1283,25 +1209,23 @@ function startDeath(cause,gentle){
 function finishRun(){G.finished=true;G.state='end';checkAch();buildEnd();showScreen('scrEnd');}
 const ACH=[
  {id:'first',n:'Первый шаг',ic:'🐣',d:'Сделать первый шаг',c:g=>g.flags.has('f_firststep')},
- {id:'t2',n:'Детство',ic:'🧸',d:'Открыть уровень II',c:g=>g.frontier>=1},
- {id:'t3',n:'Школяр',ic:'🏫',d:'Открыть уровень III · Школа',c:g=>g.frontier>=2},
- {id:'t4',n:'Студент',ic:'🎓',d:'Открыть уровень IV · Юность',c:g=>g.frontier>=3},
- {id:'t5',n:'Ремесленник',ic:'💼',d:'Открыть уровень V · Ремесло',c:g=>g.frontier>=4},
- {id:'t6',n:'Мастер',ic:'🏆',d:'Открыть уровень VI · Мастерство',c:g=>g.frontier>=5},
- {id:'t7',n:'Мудрость',ic:'🪷',d:'Открыть уровень VII · Мудрость',c:g=>g.frontier>=6},
+ {id:'t3',n:'Школяр',ic:'🏫',d:'Открыть уровень III',c:g=>g.frontier>=2},
+ {id:'t4',n:'Студент',ic:'🎓',d:'Открыть уровень IV',c:g=>g.frontier>=3},
+ {id:'t5',n:'Ремесленник',ic:'💼',d:'Открыть уровень V',c:g=>g.frontier>=4},
+ {id:'t7',n:'Мудрость',ic:'🪷',d:'Открыть уровень VII',c:g=>g.frontier>=6},
  {id:'love',n:'Первая любовь',ic:'💘',d:'Встретить первую любовь',c:g=>g.flags.has('hadlove')},
  {id:'peak',n:'Полная осознанность',ic:'☯',d:'Дойти до 100%',c:g=>aw()>=.995},
  {id:'clear',n:'Ясное око',ic:'🧿',d:'Чутьё 90',c:g=>senseVal()>=90},
- {id:'touch',n:'Долгое касание',ic:'⏱',d:'Прожить 40 событий касанием',c:g=>(g.taken||0)>=40},
- {id:'train',n:'Тело ведёт',ic:'💪',d:'Сила давления ×1.5 от тренировок',c:g=>trainK()>=1.5},
+ {id:'touch',n:'Долгое касание',ic:'⏱',d:'Прожить 40 событий',c:g=>(g.taken||0)>=40},
+ {id:'train',n:'Тело ведёт',ic:'💪',d:'Сила давления ×1.5',c:g=>trainK()>=1.5},
+ {id:'job',n:'Кормилец',ic:'💼',d:'Получить работу',c:g=>g.flags.has('employed')},
+ {id:'rich',n:'Магнат',ic:'💰',d:'Капитал 2М',c:g=>g.maxCash>=2000},
  {id:'parent',n:'Родитель',ic:'🍼',d:'Родить ребёнка',c:g=>(g.cnt.kids||0)>=1},
- {id:'net',n:'Сеть душ',ic:'👥',d:'Встретить реальную душу в сети',c:g=>g.netPeaks>=1},
- {id:'rich',n:'Магнат',ic:'💰',d:'Капитал 2М на пике',c:g=>g.maxCash>=2000},
+ {id:'net',n:'Сеть душ',ic:'👥',d:'Встретить душу в сети',c:g=>g.netPeaks>=1},
  {id:'light',n:'Просветлённый',ic:'☸️',d:'Карма +80',c:g=>g.karma>=80},
  {id:'elder',n:'Долгожитель',ic:'🐢',d:'Дожить до 85',c:g=>g.age>=85},
  {id:'dodge',n:'Танцующий со смертью',ic:'💀',d:'Обойти 3 карты смерти',c:g=>(g.cnt.dodgedDeath||0)>=3},
- {id:'book',n:'Книжный червь',ic:'📚',d:'8 книг',c:g=>(g.cnt.book||0)>=8},
- {id:'samsara',n:'Сансара пройдена',ic:'🌀',d:'Прожить жизнь на «Сансаре»',c:g=>g.finished&&g.diff.id==='hard'}
+ {id:'samsara',n:'Сансара пройдена',ic:'🌀',d:'Прожить на «Сансаре»',c:g=>g.finished&&g.diff.id==='hard'}
 ];
 function checkAch(){
   ACH.forEach(a=>{
@@ -1313,7 +1237,6 @@ function checkAch(){
   });
 }
 
-/* ============================== BIOGRAPHY ============================== */
 const STAGES=[
  {n:'Младенчество',r:[0,2],fl:'Первые годы — свет, голоса и тепло рук.'},
  {n:'Детство',r:[3,13],fl:'Годы текли тихо, как вода под мостом.'},
@@ -1328,9 +1251,9 @@ function buildBio(){
   const abn=G.abil.map(id=>ABILS.find(a=>a.id===id).n.toLowerCase()).join(', ');
   const diffFl={easy:f?'Мир был к ней мягок.':'Мир был к нему мягок.',norm:'Мир не делал скидок.',hard:'Сансара не знала пощады.'}[G.diff.id];
   const html=[],plain=[];
-  const intro=`«${G.name}» ${f?'вошла':'вошёл'} в эту жизнь с темпераментом «${G.temp.n}» и дарами: ${abn}. ${diffFl}`;
-  html.push(`<p>${intro}</p>`);plain.push(intro);
-  const ladder='Лестница жизни: '+TIERS.slice(0,G.frontier+1).map((t,i)=>t.r+' '+t.n+' ('+G.lvlDone[i]+')').join(' → ')+'.';
+  html.push(`<p>«${G.name}» ${f?'вошла':'вошёл'} в эту жизнь с темпераментом «${G.temp.n}» и дарами: ${abn}. ${diffFl}</p>`);
+  plain.push(`«${G.name}», ${G.temp.n}, дары: ${abn}. ${diffFl}`);
+  const ladder='Лестница: '+TIERS.slice(0,G.frontier+1).map((t,i)=>t.r+' '+t.n+' ('+G.lvlDone[i]+')').join(' → ')+'.';
   html.push(`<p style="color:#b79cff">${ladder}</p>`);plain.push(ladder);
   STAGES.forEach(st=>{
     let es=G.log.filter(l=>l.age>=st.r[0]&&l.age<=st.r[1]);
@@ -1342,29 +1265,29 @@ function buildBio(){
   });
   const kt=G.karma>=50?0:G.karma<=-40?2:1,mt=G.mood>=65?0:G.mood<=35?2:1;
   const V=f?[
-    ['Уходила легко и светло: карма чиста, сердце полно. Редкая жизнь.','Не всё было гладко, но совесть чиста. Этого достаточно.','Мир был тяжёл, но она не озлобилась. Тихий подвиг.'],
-    ['Обычная жизнь, прожитая счастливо. Возможно, это и есть мастерство.','Жизнь как жизнь: потери, находки, немного смысла посередине.','Много усталости и мало света. Но она дошла до конца — уже что-то.'],
-    ['Счастье было, но куплено дорого. Карма помнит каждую сделку.','Она брала больше, чем отдавала. Мир вернул счёт в конце.','Тяжёлая жизнь и тяжёлые следы. Сансара предложит ещё один круг.']
+    ['Уходила легко и светло.','Не всё гладко, но совесть чиста.','Мир был тяжёл, но она не озлобилась.'],
+    ['Обычная жизнь, прожитая счастливо.','Жизнь как жизнь.','Много усталости и мало света. Но она дошла до конца.'],
+    ['Счастье куплено дорого.','Она брала больше, чем отдавала.','Тяжёлая жизнь. Сансара предложит ещё круг.']
   ]:[
-    ['Уходил легко и светло: карма чиста, сердце полно. Редкая жизнь.','Не всё было гладко, но совесть чиста. Этого достаточно.','Мир был тяжёл, но он не озлобился. Тихий подвиг.'],
-    ['Обычная жизнь, прожитая счастливо. Возможно, это и есть мастерство.','Жизнь как жизнь: потери, находки, немного смысла посередине.','Много усталости и мало света. Но он дошёл до конца — уже что-то.'],
-    ['Счастье было, но куплено дорого. Карма помнит каждую сделку.','Он брал больше, чем отдавал. Мир вернул счёт в конце.','Тяжёлая жизнь и тяжёлые следы. Сансара предложит ещё один круг.']
+    ['Уходил легко и светло.','Не всё гладко, но совесть чиста.','Мир был тяжёл, но он не озлобился.'],
+    ['Обычная жизнь, прожитая счастливо.','Жизнь как жизнь.','Много усталости и мало света. Но он дошёл до конца.'],
+    ['Счастье куплено дорого.','Он брал больше, чем отдавал.','Тяжёлая жизнь. Сансара предложит ещё круг.']
   ];
   const v=V[kt][mt];
   const ex=[];
   if(G.maxCash>=1000)ex.push('Капитал на пике: '+fmtCash(G.maxCash)+' ₽');
-  if((G.cnt.kids||0)>0)ex.push((f?'После неё остались дети (':'После него остались дети (')+G.cnt.kids+')');
-  if((G.subst||0)>0)ex.push('Нехватка денег подменила '+G.subst+' '+plural(G.subst,'покупку','покупки','покупок'));
-  if((G.cnt.sport||0)>0)ex.push('Тренировок: '+G.cnt.sport+', сила давления до ×'+G.trainPeak.toFixed(2));
-  if(G.netPeaks>0)ex.push('В сети рядом шли '+G.netPeaks+' '+plural(G.netPeaks,'душа','души','душ'));
+  if((G.cnt.kids||0)>0)ex.push('Дети: '+G.cnt.kids);
+  if((G.subst||0)>0)ex.push('Безденежье подменило '+G.subst+' трат');
+  if((G.cnt.sport||0)>0)ex.push('Тренировок: '+G.cnt.sport+', сила до ×'+G.trainPeak.toFixed(2));
+  if(G.netPeaks>0)ex.push('В сети рядом шли '+G.netPeaks+' душ');
   ex.push('Осознанность на пике: '+Math.round(G.awPeak*100)+'%');
   const cause=`Жизнь завершилась в ${G.age} ${plural(G.age,'год','года','лет')}: ${G.cause}.`;
   html.push(`<h4>Итог</h4><p>${cause} ${v}</p>`);plain.push('ИТОГ: '+cause+' '+v);
   html.push(`<p>${ex.join('. ')}.</p>`);plain.push(ex.join('. ')+'.');
   const dom=['spirit','money','love','mind','body','career','art','social','study'].sort((a,b)=>(G.cnt[b]||0)-(G.cnt[a]||0))[0];
-  const EP=f?{spirit:'«Всё приходит и уходит. Она научилась отпускать.»',money:'«Она знала цену всему — и почти научилась не путать её со смыслом.»',love:'«Её главной валютой были люди.»',mind:'«Она так и не перестала задавать вопросы.»',body:'«Тело несло её далеко — и всегда возвращало домой.»',career:'«Она строила, пока хватало сил. Потом просто смотрела.»',art:'«Она оставила после себя больше красоты, чем нашла.»',social:'«Двери её дома редко закрывались.»',study:'«Она всю жизнь оставалась ученицей — и в этом её сила.»'}
-  :{spirit:'«Всё приходит и уходит. Он научился отпускать.»',money:'«Он знал цену всему — и почти научился не путать её со смыслом.»',love:'«Его главной валютой были люди.»',mind:'«Он так и не перестал задавать вопросы.»',body:'«Тело несло его далеко — и всегда возвращало домой.»',career:'«Он строил, пока хватало сил. Потом просто смотрел.»',art:'«Он оставил после себя больше красоты, чем нашёл.»',social:'«Двери его дома редко закрывались.»',study:'«Он всю жизнь оставался учеником — и в этом его сила.»'};
-  const epit=EP[dom]||(f?'«Она была здесь. Этого достаточно.»':'«Он был здесь. Этого достаточно.»');
+  const EP=f?{spirit:'«Она научилась отпускать.»',money:'«Она знала цену всему.»',love:'«Её главной валютой были люди.»',mind:'«Она не переставала спрашивать.»',body:'«Тело несло её далеко.»',career:'«Она строила, пока хватало сил.»',art:'«Она оставила больше красоты.»',social:'«Двери её дома редко закрывались.»',study:'«Она всю жизнь оставалась ученицей.»'}
+  :{spirit:'«Он научился отпускать.»',money:'«Он знал цену всему.»',love:'«Его главной валютой были люди.»',mind:'«Он не переставал спрашивать.»',body:'«Тело несло его далеко.»',career:'«Он строил, пока хватало сил.»',art:'«Он оставил больше красоты.»',social:'«Двери его дома редко закрывались.»',study:'«Он всю жизнь оставался учеником.»'};
+  const epit=EP[dom]||(f?'«Она была здесь.»':'«Он был здесь.»');
   html.push(`<blockquote>${epit}</blockquote>`);plain.push(epit);
   const un=ACH.filter(a=>G.unlocked.has(a.id)).map(a=>a.ic+' '+a.n).join(' · ');
   if(un)plain.push('Достижения: '+un);
@@ -1438,8 +1361,7 @@ function startDwellTone(){
   dwellGain=AC.createGain();dwellGain.gain.value=0;
   const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1200;
   dwellOsc.connect(lp);lp.connect(dwellGain);dwellGain.connect(sfxG);
-  dwellOsc.start();
-  dwellGain.gain.setTargetAtTime(.05,AC.currentTime,.08);
+  dwellOsc.start();dwellGain.gain.setTargetAtTime(.05,AC.currentTime,.08);
 }
 function updDwellTone(p){if(dwellOsc&&AC)dwellOsc.frequency.setTargetAtTime(210+p*340,AC.currentTime,.05);}
 function stopDwellTone(){
@@ -1527,22 +1449,19 @@ const NET={
       try{
         this.bc=new BroadcastChannel('irl-room-'+this.room);
         this.bc.onmessage=e=>this.recv(e.data);
-        this.transport='BroadcastChannel';
-        this.hello();updateNetUI();return;
+        this.transport='BroadcastChannel';this.hello();updateNetUI();return;
       }catch(e){}
     }
     this.storageKey='irl-net-'+this.room;
     this._onStorage=e=>{if(e.key===this.storageKey&&e.newValue){try{this.recv(JSON.parse(e.newValue));}catch(err){}}};
     addEventListener('storage',this._onStorage);
-    this.transport='localStorage';
-    this.hello();updateNetUI();
+    this.transport='localStorage';this.hello();updateNetUI();
   },
   stop(){
     if(this.bc){try{this.send({k:'bye',id:this.id});this.bc.close();}catch(e){}this.bc=null;}
     if(this.ws){try{this.ws.close();}catch(e){}this.ws=null;}
     if(this._onStorage){removeEventListener('storage',this._onStorage);this._onStorage=null;}
-    this.peers.forEach(p=>destroyPeer(p));this.peers.clear();
-    updateNetUI();
+    this.peers.forEach(p=>destroyPeer(p));this.peers.clear();updateNetUI();
   },
   send(o){
     if(!this.on)return;
@@ -1560,8 +1479,8 @@ const NET={
       if(G&&G.state==='play'){toast('👥','Рядом появилась душа: '+(m.n||'Странник'),{},'net');G.netPeaks=Math.max(G.netPeaks,this.peers.size);checkAch();}
       updateNetUI();this.hello();
     }
-    p.name=m.n||p.name;p.sex=m.s||'m';p.age=m.a||0;p.aw=m.w||0;p.hp=m.h||0;p.mood=m.m||0;p.tier=m.t||0;
-    p.lane=clamp(m.l==null?3:m.l,0,6);p.ty=laneY(p.lane);p.ev=m.e||null;p.seen=performance.now();
+    p.name=m.n||p.name;p.age=num(m.a);p.tier=clamp(Math.round(num(m.t)),0,6);
+    p.lane=clamp(Math.round(num(m.l==null?3:m.l)),0,6);p.ty=laneY(p.lane);p.seen=performance.now();
   },
   tick(dt){
     if(!this.on)return;
@@ -1571,7 +1490,7 @@ const NET={
     this.lastSend-=dt;
     if(this.lastSend<=0&&G&&G.diff&&G.state!=='title'&&G.state!=='setup'){
       this.lastSend=.14;
-      this.send({k:'s',id:this.id,n:G.name,s:G.sex,a:G.age,t:G.frontier,l:clamp(Math.round(3-G.py/GAP),0,6),w:Math.round(aw()*100),h:Math.round(G.hp),m:Math.round(G.mood),f:G.flags.has('family')?1:0,e:G.lastEvent?G.lastEvent.ic+G.lastEvent.t.slice(0,22):null});
+      this.send({k:'s',id:this.id,n:G.name,s:G.sex,a:G.age,t:G.frontier,l:clamp(Math.round(3-G.py/GAP),0,6),w:Math.round(aw()*100)});
     }
     let i=0;
     this.peers.forEach(p=>{
@@ -1586,8 +1505,8 @@ const PEER_HUES=['#ff4d8d','#22d3ee','#b79cff','#3ddc84','#ffb020','#2dd4bf','#4
 let peerIdx=0;
 function createPeer(m){
   const hue=PEER_HUES[peerIdx++%PEER_HUES.length];
-  const lane=clamp(m.l==null?3:m.l,0,6);
-  const p={name:m.n||'Странник',sex:m.s||'m',age:m.a||0,aw:m.w||0,hp:m.h||0,mood:m.m||0,tier:m.t||0,lane,py:laneY(lane),ty:laneY(lane),x:0,hue,seen:performance.now(),orb:null,label:null,ev:null,_lt:''};
+  const lane=clamp(Math.round(num(m.l==null?3:m.l)),0,6);
+  const p={name:m.n||'Странник',age:num(m.a),tier:clamp(Math.round(num(m.t)),0,6),lane,py:laneY(lane),ty:laneY(lane),x:0,hue,seen:performance.now(),orb:null,label:null,_lt:''};
   if(R3){
     const c=hx(hue);
     p.orb=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:new THREE.Color(c.r,c.g,c.b),transparent:true,opacity:.34,depthWrite:false,blending:THREE.AdditiveBlending}));
@@ -1609,21 +1528,21 @@ function refreshPeerLabels(){
 }
 function netDesc(){
   const n=NET.peers.size;
-  return NET.on?('транспорт: '+NET.transport+' · комната «'+NET.room+'» · '+(n?n+' '+plural(n,'душа','души','душ')+' рядом':'никого нет — открой вторую вкладку')):'сетевой режим выключен';
+  return NET.on?('транспорт: '+NET.transport+' · комната «'+NET.room+'» · '+(n?n+' '+plural(n,'душа','души','душ')+' рядом':'никого нет')):'сетевой режим выключен';
 }
 function updateNetUI(){
   const n=NET.peers.size;
   const b=$('btnNet');b.textContent='👥 '+n;b.classList.toggle('off',!NET.on);b.classList.toggle('live',n>0);
-  b.dataset.tip='👥 Сеть душ|'+netDesc()+'. Нажми, чтобы открыть панель сети.';
+  b.dataset.tip='👥 Сеть душ|'+netDesc();
   ['netStatus','netStatus2'].forEach(id=>{const e=$(id);if(e)e.textContent=netDesc();});
   ['netPeers','netPeers2'].forEach(id=>{
     const box=$(id);if(!box)return;box.innerHTML='';
     NET.peers.forEach(p=>{
       const el=document.createElement('div');el.className='peerchip';
-      el.innerHTML=`<span class="pd" style="background:${p.hue}"></span>${p.name} · ${p.age} ${plural(p.age,'год','года','лет')} · ${TIERS[p.tier].r} · ☯${Math.round(p.aw)}%`;
+      el.innerHTML=`<span class="pd" style="background:${p.hue}"></span>${p.name} · ${p.age} · ${TIERS[p.tier].r}`;
       box.appendChild(el);
     });
-    if(!NET.peers.size){const el=document.createElement('div');el.style.cssText='font-size:11px;color:var(--muted);font-style:italic';el.textContent='Пока никого. Открой вторую вкладку — души соединятся.';box.appendChild(el);}
+    if(!NET.peers.size){const el=document.createElement('div');el.style.cssText='font-size:11px;color:var(--muted);font-style:italic';el.textContent='Пока никого. Открой вторую вкладку.';box.appendChild(el);}
   });
   ['netSwitch','netSwitch2'].forEach(id=>{const e=$(id);if(e)e.classList.toggle('on',NET.on);});
 }
@@ -1674,8 +1593,7 @@ void main(){
   vec2 p=vUv*2.0-1.0;float r=length(p);
   float ring=smoothstep(0.60,0.66,r)*(1.0-smoothstep(0.88,0.94,r));
   float a=atan(p.x,p.y);a=a<0.0?a+6.2831853:a;a/=6.2831853;
-  float arc=step(a,uProg);
-  float alpha=(ring*0.16+ring*arc*0.95)*uOpacity;
+  float alpha=(ring*0.16+ring*step(a,uProg)*0.95)*uOpacity;
   if(alpha<0.004)discard;
   gl_FragColor=vec4(uColor,alpha);
 }`;
@@ -1687,7 +1605,7 @@ function radialCanvas(){
 }
 function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 function wrapBig(c,text,max,maxLines){
-  const out=[];let line='',consumed=0;const words=text.split(' ');
+  const out=[];let line='',consumed=0;const words=String(text).split(' ');
   for(let wi=0;wi<words.length;wi++){
     const w=words[wi],test=line?line+' '+w:w;
     if(c.measureText(test).width<=max){line=test;consumed=wi+1;continue;}
@@ -1722,9 +1640,8 @@ function drawCardCanvas(e){
   if(e.death){c.shadowColor='rgba(255,59,48,.9)';c.shadowBlur=18;}
   roundRect(c,5,5,TEX_W-10,TEX_H-10,26);c.stroke();c.shadowBlur=0;
   c.fillStyle=e.death?'#ff3b30':css(cc,.95);roundRect(c,5,5,9,TEX_H-10,4);c.fill();
-  /* бейдж уровня */
   const bw=58,bh=32,bx=TEX_W-30-bw,by=18;
-  roundRect(c,bx,by,bw,bh,10);c.fillStyle=hx(tc).r!==undefined?css(hx(tc),.16):'rgba(255,255,255,.1)';c.fill();
+  roundRect(c,bx,by,bw,bh,10);c.fillStyle=css(hx(tc),.16);c.fill();
   c.lineWidth=2;c.strokeStyle=css(hx(tc),.85);roundRect(c,bx,by,bw,bh,10);c.stroke();
   c.textAlign='center';c.textBaseline='middle';
   c.font='900 19px Unbounded, Manrope, Arial';c.fillStyle=tc;
@@ -1928,8 +1845,7 @@ function layoutPressGuide(){
   $('pgTopL').style.top=(fieldMidY-q)+'px';
   $('pgBotL').style.top=(fieldMidY+q)+'px';
   const g=$('gauge');
-  g.style.top=(fieldMidY-q)+'px';
-  g.style.height=(q*2)+'px';
+  g.style.top=(fieldMidY-q)+'px';g.style.height=(q*2)+'px';
   const dockH=$('bottomDock').offsetHeight||90;
   $('pressReadout').style.top=(fieldMidY+q+58>H-dockH-14)?'-46px':'calc(100% + 16px)';
 }
@@ -2005,11 +1921,11 @@ function render3D(t,dt,ups){
   playerGrp.visible=playing;
   if(playing){
     playerGrp.position.set(playerX,G.py,.55);
-    const v=G.vel;
+    const v=num(G.vel);
     playerCore.scale.set(1-Math.min(.22,Math.abs(v)*.05),1+Math.min(.3,Math.abs(v)*.07),1);
     playerRing.scale.setScalar(1+.12*Math.sin(t*4));
     playerGlow.material.opacity=G.state==='dying'?Math.max(0,.55-G.deathT*.3):.55;
-    const s=G.steer;
+    const s=num(G.steer);
     steerArrow.visible=G.state==='play'&&Math.abs(s)>.06;
     if(steerArrow.visible){
       steerArrow.position.set(playerX,G.py+(s<0?1.15:-1.15),.6);
@@ -2037,7 +1953,7 @@ function render3D(t,dt,ups){
   burstGeo.attributes.position.needsUpdate=true;burstGeo.attributes.color.needsUpdate=true;
   DUST.forEach((d,i)=>{dustPos[i*3]=d.x;dustPos[i*3+1]=d.y;dustPos[i*3+2]=d.z;});
   dustGeo.attributes.position.needsUpdate=true;
-  const sh=G?G.shake:0;
+  const sh=num(G&&G.shake);
   const bz=cam.userData.z-(G&&G.state==='dying'?Math.min(2.5,G.deathT*1.5):0);
   cam.position.set((Math.random()-.5)*sh,-.9+(Math.random()-.5)*sh,bz);
   cam.lookAt(0,.35,0);
@@ -2130,7 +2046,7 @@ function toast(ic,title,fx,kind){
   el.className='toast '+(kind||'good');
   let dh='';
   if(fx)[['h','❤️'],['m','😊'],['c','💰'],['k','☸️'],['aw','☯']].forEach(p=>{
-    const v=fx[p[0]];if(!v)return;
+    const v=num(fx[p[0]]);if(!v)return;
     dh+=`<span class="${v>0?'up':'dn'}">${p[1]}${v>0?'+':'−'}${p[0]==='c'?fmtCash(Math.abs(v)):Math.abs(Math.round(v*10)/10)}</span>`;
   });
   el.innerHTML=`<span class="ti">${ic}</span><div><div class="tt">${title}</div>${dh?`<div class="td">${dh}</div>`:''}</div>`;
@@ -2141,7 +2057,7 @@ function floatFx(fx){
   if(!fx||!G)return;
   let i=0;
   [['h','❤️'],['m','😊'],['c','💰'],['k','☸️'],['aw','☯']].forEach(p=>{
-    const v=fx[p[0]];if(!v||i>3)return;
+    const v=num(fx[p[0]]);if(!v||i>3)return;
     const el=document.createElement('span');
     el.className='floatn '+(v>0?'up':'dn');
     el.textContent=(v>0?'+':'−')+Math.abs(p[0]==='c'?Math.round(v):Math.round(v*10)/10)+' '+p[1];
@@ -2172,17 +2088,16 @@ function updateHUD(dt){
   $('stageLabel').textContent=`${STAGES[stageOf(G.age)].n} · ${G.age} ${plural(G.age,'год','года','лет')} ${G.sex==='f'?'♀':'♂'}`;
   $('tlMarker').style.left=clamp(G.ageF/AGE_MAX*100,0,100)+'%';
   $('speedChip').textContent='⚡ ×'+(9/yearLen(G.ageF)).toFixed(1);
-  const s=G.steer,ap=Math.abs(s)*50;
+  const s=num(G.steer),ap=Math.abs(s)*50;
   const f=$('steerFill');
-  f.style.height=ap+'%';
-  f.style.top=(s<0?50-ap:50)+'%';
+  f.style.height=ap+'%';f.style.top=(s<0?50-ap:50)+'%';
   f.style.background=s<0?'linear-gradient(180deg,var(--cyan),var(--teal))':'linear-gradient(180deg,var(--teal),var(--cyan))';
-  const gc=$('gaugeCursor'),cur=$('pgCur');
+  const gc=$('gaugeCursor'),cur2=$('pgCur');
   if(PTR.active&&PTR.y!=null&&!PTR.chrome){
     const dev=clamp((PTR.y-fieldMidY)/(H*PRESS_SPAN),-1,1);
     gc.style.opacity='1';gc.style.top=(50+dev*50)+'%';
-    cur.style.opacity='.85';cur.style.top=PTR.y+'px';
-  }else{gc.style.opacity='0';cur.style.opacity='0';}
+    cur2.style.opacity='.85';cur2.style.top=PTR.y+'px';
+  }else{gc.style.opacity='0';cur2.style.opacity='0';}
   $('prVal').textContent=(s<-.02?'▲ ':s>.02?'▼ ':'· ')+Math.round(Math.abs(s)*100)+'%';
   $('prForce').textContent='сила ×'+(pressForce()*healthK()).toFixed(2);
 }
@@ -2202,7 +2117,7 @@ function bgTargets(dt){
 }
 function dmgFlash(){const el=$('dmg');el.style.transition='none';el.style.opacity=.7;requestAnimationFrame(()=>{el.style.transition='opacity .7s';el.style.opacity=0;});}
 function flashScreen(op,color){const el=$('flash');el.style.background=color||'#fff';el.style.transition='none';el.style.opacity=op;requestAnimationFrame(()=>{el.style.transition='opacity 1.2s';el.style.opacity=0;});}
-function shake(a){if(G)G.shake=Math.max(G.shake,RM?a*.25:a);}
+function shake(a){if(G)G.shake=Math.max(num(G.shake),RM?a*.25:a);}
 function showScreen(id){['scrTitle','scrSetup','scrPause','scrEnd','modalRules'].forEach(s=>$(s).classList.toggle('hidden',s!==id));}
 function hideScreens(){showScreen(null);}
 let tipTimer=0;
@@ -2237,8 +2152,8 @@ function initTips(){
 }
 function buildSetup(){
   const sr=$('sexRow');sr.innerHTML='';
-  [{id:'f',ic:'♀',n:'Женский',d:'Свой набор событий: цикл, беременность, роды, менопауза, женские круги и барьеры.'},
-   {id:'m',ic:'♂',n:'Мужской',d:'Свой набор событий: призыв и служба, отцовство, мужская дружба и роль добытчика.'}].forEach(s=>{
+  [{id:'f',ic:'♀',n:'Женский',d:'Свои события: цикл, беременность, роды, барьеры.'},
+   {id:'m',ic:'♂',n:'Мужской',d:'Свои события: призыв и служба, отцовство, мужская дружба.'}].forEach(s=>{
     const el=document.createElement('button');el.className='sexcard';el.dataset.sex=s.id;
     el.innerHTML=`<span class="si">${s.ic}</span><div><div class="sn">${s.n}</div><div class="sd">${s.d}</div></div>`;
     el.onclick=()=>{sfxClick();selSex=s.id;refreshSetup();};sr.appendChild(el);
@@ -2298,19 +2213,18 @@ function buildEnd(){
   const stats=[
     ['Прожито',G.age+' '+plural(G.age,'год','года','лет')],
     ['Уровень',TIERS[G.frontier].r+' · '+TIERS[G.frontier].n],
-    ['Прожито касанием',G.taken||0],
+    ['Касанием',G.taken||0],
     ['Обошёл смерть',(G.cnt.dodgedDeath||0)+'×'],
     ['Пик капитала',fmtCash(Math.round(G.maxCash))+' ₽'],
     ['Карма',(G.karma>0?'+':'')+Math.round(G.karma)],
     ['☯ Пик',Math.round(G.awPeak*100)+'%'],
-    ['💪 Сила',G.trainPeak.toFixed(2)],
-    ['👥 Душ в сети',G.netPeaks]
+    ['💪 Сила',G.trainPeak.toFixed(2)]
   ];
   $('endStats').innerHTML=stats.map(s=>`<span class="estat">${s[0]}: <b>${s[1]}</b></span>`).join('');
   const ag=$('achGrid');ag.innerHTML='';
   ACH.forEach(a=>{
     const got=G.unlocked.has(a.id);
-    const el=document.createElement('div');el.className='ach'+(got?' got new':'');el.title=a.d;
+    const el=document.createElement('div');el.className='ach'+(got?' got':'');el.title=a.d;
     el.innerHTML=`<span class="aci">${a.ic}</span><div class="acn">${a.n}</div>`;ag.appendChild(el);
   });
   $('achCount').textContent=G.unlocked.size+'/'+ACH.length;
@@ -2318,10 +2232,9 @@ function buildEnd(){
 }
 function refreshCollection(){
   const col=store.get('irl_ach',[]);
-  $('collectionBadge').textContent=col.length?`☸ Коллекция душ: ${col.length}/${ACH.length} достижений открыто за все жизни`:'';
+  $('collectionBadge').textContent=col.length?`☸ Коллекция душ: ${col.length}/${ACH.length}`:'';
 }
 
-/* ============================== RUN CONTROL ============================== */
 function yearLen(age){
   const t=clamp(age/90,0,1);
   return (YEAR_FAST+(YEAR_SLOW-YEAR_FAST)*Math.pow(1-t,YEAR_POW))*(G&&G.diff?G.diff.year:1);
@@ -2345,22 +2258,21 @@ function startRun(){
     pflags:new Set(),flags:new Set(),cnt:{},done:new Set(),cd:new Map(),effs:[],log:[],
     queue:[],unlocked:new Set(),shake:0,bgPulse:0,bgPulseC:{r:1,g:1,b:1},
     lastDamage:'',deathT:0,cause:'',finished:false,lastEvent:null,_chipT:0};
-  newCtx();rebuildFlags();fullRebuild();renderChips();updateLadder();
+  newCtx();rebuildFlags();fullRebuild();renderChips();updateLadder();guardStats();
   G.trainPeak=trainK();
   disp={hp:G.hp,mood:G.mood,cash:G.cash,karma:0,aw:1,se:senseVal()};lastPulse={...disp};
   document.body.classList.add('playing');
   hideScreens();duckMusic(false);
   $('btnPause').textContent='⏸';
-  NET.start();updateNetUI();
-  layoutPressGuide();
+  NET.start();updateNetUI();layoutPressGuide();
   toast('🪜','Уровень I · Пролог. Проживи 3 карты, чтобы открыть Детство.',{},'tier');
-  setTimeout(()=>{if(G&&G.state==='play')toast('🖱','Держи мышь выше или ниже середины поля и удерживай касание карты.',{},'spirit');},3200);
+  setTimeout(()=>{if(G&&G.state==='play')toast('💼','Работа приносит доход каждый год. Банк кредитует только до предела.',{},'spirit');},3200);
   sfxGong(.25);
 }
 function pauseGame(){
   if(!G||G.state!=='play')return;
   G.state='pause';duckMusic(true);stopDwellTone();
-  $('pauseStats').innerHTML=[['❤️',Math.round(G.hp)],['😊',Math.round(G.mood)],['💰',fmtCash(Math.round(G.cash))],['☸️',Math.round(G.karma)],['☯',Math.round(aw()*100)+'%'],['🪜',TIERS[G.frontier].r],['🎂',G.age+' '+plural(G.age,'год','года','лет')]].map(s=>`<span class="estat">${s[0]} <b>${s[1]}</b></span>`).join('');
+  $('pauseStats').innerHTML=[['❤️',Math.round(G.hp)],['😊',Math.round(G.mood)],['💰',fmtCash(Math.round(G.cash))],['☸️',Math.round(G.karma)],['☯',Math.round(aw()*100)+'%'],['🪜',TIERS[G.frontier].r],['🎂',G.age]].map(s=>`<span class="estat">${s[0]} <b>${s[1]}</b></span>`).join('');
   updateNetUI();showScreen('scrPause');$('btnPause').textContent='▶';
 }
 function resumeGame(){if(!G||G.state!=='pause')return;G.state='play';duckMusic(false);hideScreens();$('btnPause').textContent='⏸';}
@@ -2391,6 +2303,7 @@ function soulUpdate(dt){
   const v=G.steer*pressForce()*healthK()+wanderWeight()*G.wv;
   G.vel=v;
   G.py=clamp(G.py-v*GAP*dt,laneY(6),laneY(0));
+  if(!isFinite(G.py)){G.py=laneY(START_LANE);G.wv=0;G.vel=0;}
 }
 function yearSpawns(){
   const phase=G.ageF-G.age;
@@ -2409,7 +2322,6 @@ function yearSpawns(){
   }
 }
 
-/* ============================== INPUT ============================== */
 function initInput(){
   const unlock=()=>{initAudio();if(AC&&AC.state==='suspended')AC.resume();};
   addEventListener('pointerdown',unlock,{passive:true});
@@ -2432,12 +2344,7 @@ function initInput(){
   });
   addEventListener('blur',()=>{PTR.active=false;if(G){G.keyUp=false;G.keyDown=false;G.holdDir=0;}});
   const onChrome=t=>!!(t&&t.closest&&t.closest('#hud,#bottomDock,#touchpad,#gauge,.screen,#tip'));
-  const track=e=>{
-    PTR.kind=e.pointerType||'mouse';
-    PTR.chrome=onChrome(e.target);
-    PTR.y=e.clientY;
-    PTR.active=true;
-  };
+  const track=e=>{PTR.kind=e.pointerType||'mouse';PTR.chrome=onChrome(e.target);PTR.y=e.clientY;PTR.active=true;};
   addEventListener('pointermove',track,{passive:true});
   addEventListener('pointerdown',track,{passive:true});
   addEventListener('pointerup',e=>{if((e.pointerType||'mouse')!=='mouse')PTR.active=false;},{passive:true});
@@ -2491,7 +2398,6 @@ function initInput(){
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.state==='play')pauseGame();});
 }
 
-/* ============================== LOOP ============================== */
 let perfT=0,lastT=performance.now();
 function loop(now){
   requestAnimationFrame(loop);
@@ -2557,6 +2463,7 @@ function loop(now){
     if(st==='dying'){G.deathT+=dt;if(G.deathT>1.9)finishRun();}
     G.bgPulse*=Math.exp(-dt*2.2);
     G.shake*=Math.exp(-dt*5);
+    guardStats();
     updateHUD(dt);
     if(perfT-G._chipT>1.2){G._chipT=perfT;renderChips();updateLadder();}
   }else if(st==='title'||st==='setup'){
@@ -2577,7 +2484,7 @@ function loop(now){
     if(t.ttl<.4)t.el.classList.add('out');
     if(t.ttl<=0){t.el.remove();toasts.splice(i,1);}
   }
-  const py=G?(G.py||0):0;
+  const py=G?num(G.py):0;
   let px;
   if(R3){const v=new THREE.Vector3(playerX,py,.5).project(cam);px={x:(v.x+1)/2*W,y:(1-v.y)/2*H};}
   else px={x:sx(playerX),y:sy(py)};
@@ -2592,7 +2499,6 @@ function loop(now){
   else if(ctx2d)render2D(perfT,dt,ups);
 }
 
-/* ============================== INIT ============================== */
 function initTimeline(){
   const tl=$('timeline');
   [[0,3,'#ffd9a0'],[3,14,'#ffb020'],[14,22,'#ff4d8d'],[22,36,'#4d7bff'],[36,56,'#2dd4bf'],[56,96,'#b79cff']].forEach(s=>{
